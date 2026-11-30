@@ -94,7 +94,7 @@ namespace HuesoOxido.UI
             }
             if (AnyOpen)
             {
-                bool closeKey = _input.CancelPressed || _input.InventoryPressed || (_input.MapPressed && _map.IsOpen) || (_input.JournalPressed && _journal != null && _journal.IsOpen);
+                bool closeKey = _input.CancelPressed || _input.InventoryPressed || (_inventory.IsOpen && _input.InteractAnyPressed) || (_input.MapPressed && _map.IsOpen) || (_input.JournalPressed && _journal != null && _journal.IsOpen);
                 if (closeKey) CloseAll();
             }
             else

@@ -2,6 +2,9 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using HuesoOxido.Collection;
+using HuesoOxido.Economy;
+using HuesoOxido.Inventory;
 using HuesoOxido.UI;
 
 namespace HuesoOxido.Core.EditorTools
@@ -26,6 +29,18 @@ namespace HuesoOxido.Core.EditorTools
             public void LoadGame() { }
             public void ReturnToMainMenu() { }
             public void QuitGame() { }
+        }
+
+        sealed class FakeInv : IInventoryActions
+        {
+            public InventoryModel Back;
+            public bool TrunkReachable => true;
+            public InventoryModel Trunk => Back;
+            public void Drop(string uid) { }
+            public void MoveToTrunk(string uid) { }
+            public void TakeFromTrunk(string uid) { }
+            public void DepositAll() { }
+            public string BackpackName => "Mochila de explorador";
         }
 
         public static void RunBatch()
@@ -79,6 +94,43 @@ namespace HuesoOxido.Core.EditorTools
             menu.OpenPause();
             Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "04_pausa");
+            menu.Close();
+
+            // Mochila (cuadricula) y baul
+            var catalog = DefaultItems.CreateCatalog();
+            var wallet = new Wallet(520); var coll = new CollectionLog(); var trade = new TradingService(catalog, wallet, coll);
+            var packModel = new InventoryModel("Mochila", 22f, catalog); packModel.SetMaxSlots(24);
+            var trunkModel = new InventoryModel("Baul", 40f, catalog); trunkModel.SetMaxSlots(36);
+            string[] ids = { "flint_arrowhead", "pottery_shard", "iron_nail", "shark_tooth", "bronze_fibula", "ammonite", "medieval_key", "roman_denarius", "bronze_axe", "expedition_journal", "trilobite_slab", "relic_gold_tunjo", "golden_torc" };
+            var rnd = new System.Random(3);
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var it = new ItemInstance("p" + i, ids[i], 0.35f + (float)rnd.NextDouble() * 0.5f);
+                if (!packModel.TryAdd(it)) trunkModel.TryAdd(it);
+            }
+            trunkModel.TryAdd(new ItemInstance("t0", "relic_jade_pendant", 0.7f));
+            var inv = new GameObject("Inventory").AddComponent<InventoryView>();
+            var fake = new FakeInv { Back = trunkModel };
+            inv.Initialize(canvas.transform, packModel, fake, catalog, coll, trade);
+            inv.Open(); inv.PreviewRefresh();
+            Shot(cam, outDir, "05_mochila");
+            inv.PreviewRefresh("p5");
+            Shot(cam, outDir, "06_mochila_objeto_en_mano");
+            inv.Close();
+
+            // Mostrador: pestaña de mochilas (nivel 4, $520: la de explorador ya es suya; la siguiente pide nivel 7)
+            var progress = new PlayerProgress(); progress.Restore(PlayerProgress.XpForLevel(4));
+            var pack = new BackpackService(progress, wallet); pack.Restore(2);
+            var shop = new GameObject("Shop").AddComponent<ShopView>();
+            shop.Initialize(canvas.transform, new ShopView.Deps
+            {
+                Trade = trade, Upgrades = new UpgradeService(DefaultUpgrades.Create()), Permits = new PermitService(PermitService.ForBiomes()), Collection = coll, Wallet = wallet,
+                Lookup = catalog, AllItems = new System.Collections.Generic.List<IItemInfo>(), Backpack = packModel, Trunk = trunkModel, Pack = pack, Progress = progress,
+                CurrentBiome = () => Biomes.ForestId, Travel = _ => { }, GetSensitivity = () => 1f, SetSensitivity = _ => { },
+            });
+            shop.PreviewBackpacks();
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "07_mostrador_mochilas");
             Debug.Log("[HUD] listo");
         }
 

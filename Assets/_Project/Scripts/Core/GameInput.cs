@@ -77,6 +77,8 @@ namespace HuesoOxido.Core
         public bool RadialPressed => !_uiMode && _radial.WasPressedThisFrame();
         public bool RadialHeld => _radial.IsPressed();
         public bool RadialReleased => _radial.WasReleasedThisFrame();
+        /// <summary>E, se lee tambien con un menu abierto (cierra la mochila, como en Minecraft).</summary>
+        public bool InteractAnyPressed => _interact.WasPressedThisFrame();
         public bool SavePressed => _save.WasPressedThisFrame();
         // Estas se leen incluso con la UI abierta para poder cerrarla.
         public bool InventoryPressed => _inventory.WasPressedThisFrame();

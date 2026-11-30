@@ -72,6 +72,8 @@ namespace HuesoOxido.SaveSystem
         public string BiomeId;         // null/vacio = bosque (guardados viejos)
         public int WorldSeed;          // 0 = guardado viejo sin semilla
         public ToolsDto Tools = new ToolsDto();   // desgaste de herramientas y bateria (guardados viejos: nuevo)
+        public int Xp;                 // experiencia del jugador (guardados viejos: 0 = se estima de la coleccion)
+        public int BackpackTier;       // mochila actual (0 = la vieja)
         public float GroundWetness;    // 0..1: suelo mojado por lluvia reciente (guardados viejos: 0)
         public int SiteSeed;           // semilla de los sitios enterrados; 0 = disposicion fija anterior (guardados viejos)
         public string QuestId;

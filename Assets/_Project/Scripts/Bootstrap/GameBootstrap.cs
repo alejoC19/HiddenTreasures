@@ -218,7 +218,7 @@ namespace HuesoOxido.Core
             var hud = uiGo.AddComponent<HudView>();
             hud.Initialize(canvas, new HudContext
             {
-                Energy = s.Energy, Backpack = s.Backpack, Wallet = s.Wallet, Clock = s.Clock, Weather = s.Weather,
+                Progress = s.Progress, Energy = s.Energy, Backpack = s.Backpack, Wallet = s.Wallet, Clock = s.Clock, Weather = s.Weather,
                 Detector = ctx.Detector, Dig = ctx.Dig, Sensor = ctx.Sensor, Vehicle = ctx.Vehicle, Notifier = s.Notifier, Input = ctx.Input, Quests = s.Quests, PlayerFsm = ctx.PlayerState.Machine, Hidden = () => ctx.Ui.MenuMode == MenuView.Mode.Main,
                 VehicleNote = () => ctx.Vehicle.TerrainLabel.Length == 0 ? "" : ctx.Vehicle.TerrainLabel + " · agarre " + Mathf.RoundToInt(ctx.Vehicle.TerrainGrip * 100f) + "%" + (ctx.Vehicle.TerrainIsHard ? " (!)" : ""),
             });
@@ -232,7 +232,7 @@ namespace HuesoOxido.Core
             var shop = uiGo.AddComponent<ShopView>();
             shop.Initialize(canvas, new ShopView.Deps
             {
-                Tools = s.Tools, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
+                Tools = s.Tools, Pack = s.Pack, Progress = s.Progress, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
                 Lookup = s.Catalog, AllItems = allItems, Backpack = s.Backpack, Trunk = s.Trunk, Session = director.Session,
                 CurrentBiome = () => ctx.World.Biome.Id, Travel = director.Session.TravelTo,
                 GetSensitivity = () => ctx.Look.Sensitivity,

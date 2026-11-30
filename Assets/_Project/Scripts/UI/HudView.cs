@@ -25,6 +25,7 @@ namespace HuesoOxido.UI
         public DigController Dig;
         public InteractionSensor Sensor;
         public VehicleController Vehicle;
+        public PlayerProgress Progress;
         /// <summary>Terreno y agarre bajo el vehiculo (se muestra junto a la velocidad).</summary>
         public System.Func<string> VehicleNote;
         public Notifier Notifier;
@@ -43,6 +44,7 @@ namespace HuesoOxido.UI
         GameObject _hudRoot;
         Text _questTitle, _questProgress;
         Text _energyText, _packText, _moneyText, _timeText, _prompt, _digMessage, _toastText, _speedText, _help;
+        RectTransform _levelFill;
         RectTransform _energyFill, _packFill, _signalFill, _digFill, _fuelFill;
         GameObject _digRoot, _vehicleRoot, _signalRoot;
         readonly List<Toast> _toasts = new List<Toast>();
@@ -56,18 +58,19 @@ namespace HuesoOxido.UI
 
             // Panel de estado (arriba a la izquierda)
             var status = UiFactory.Panel(root, "Status", new Color(0.04f, 0.04f, 0.03f, 0.55f));
-            UiFactory.Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(430f, 196f));
+            UiFactory.Place(status.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(430f, 224f));
 
             _energyText = Line(status.transform, 12f, "Energía");
             _energyFill = BarAt(status.transform, 38f, UiFactory.Good);
             _packText = Line(status.transform, 66f, "Mochila");
             _packFill = BarAt(status.transform, 92f, UiFactory.Accent);
             _moneyText = Line(status.transform, 122f, "");
-            _timeText = Line(status.transform, 152f, "");
+            _levelFill = BarAt(status.transform, 156f, UiFactory.Good);
+            _timeText = Line(status.transform, 180f, "");
 
             // Mision (debajo del panel de estado, sin superponerse)
             var quest = UiFactory.Panel(root, "Quest", new Color(0.04f, 0.04f, 0.03f, 0.55f));
-            UiFactory.Place(quest.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -232f), new Vector2(430f, 86f));
+            UiFactory.Place(quest.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -260f), new Vector2(430f, 86f));
             var qHead = UiFactory.Label(quest.transform, "OBJETIVO", 13, UiFactory.Muted, TextAnchor.UpperLeft, FontStyle.Bold);
             UiFactory.Place(qHead.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -6f), new Vector2(400f, 18f));
             _questTitle = UiFactory.Label(quest.transform, "", 19, UiFactory.TextColor, TextAnchor.UpperLeft);
@@ -178,7 +181,9 @@ namespace HuesoOxido.UI
             _packText.text = "Mochila  " + b.TotalWeight.ToString("0.0") + " / " + b.CapacityKg.ToString("0.0") + " kg";
             UiFactory.SetBar(_packFill, b.LoadFraction, b.LoadFraction > 0.85f ? UiFactory.Bad : UiFactory.Accent);
 
-            _moneyText.text = "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _c.Wallet.Money + "</color>";
+            var pr = _c.Progress;
+            _moneyText.text = (pr != null ? "Nivel <b>" + pr.Level + "</b>   " : "") + "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _c.Wallet.Money + "</color>";
+            if (pr != null) UiFactory.SetBar(_levelFill, pr.Progress01, UiFactory.Good);
             _timeText.text = "Día " + _c.Clock.Day + "  " + _c.Clock.Format() + "  ·  " + WeatherName(_c.Weather.Current)
                              + (_c.Clock.IsNight ? "  ·  Noche" : "");
 

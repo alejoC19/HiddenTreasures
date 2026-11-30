@@ -50,5 +50,13 @@ namespace HuesoOxido.Tests
             Assert.AreEqual("key_9", ToolIcons.KeyOf(8));
             Assert.IsNull(ToolIcons.KeyOf(9));
         }
+
+        [Test]
+        public void EveryCatalogItemHasAnIcon_AndUnknownOnesGetTheGenericRock()
+        {
+            foreach (var spec in DefaultItems.Specs()) Assert.IsNotEmpty(ToolIcons.OfItem(spec.Id), spec.Id);
+            Assert.AreEqual("rock", ToolIcons.OfItem("cosa_rara"));
+            Assert.AreEqual("rock", ToolIcons.OfItem(null));
+        }
     }
 }

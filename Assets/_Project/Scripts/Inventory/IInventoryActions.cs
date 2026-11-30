@@ -10,5 +10,7 @@ namespace HuesoOxido.Inventory
         void MoveToTrunk(string uid);
         void TakeFromTrunk(string uid);
         void DepositAll();
+        /// <summary>Nombre de la mochila actual (se compra otra, mas grande, en el mostrador).</summary>
+        string BackpackName { get; }
     }
 }

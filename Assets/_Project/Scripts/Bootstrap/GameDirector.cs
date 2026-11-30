@@ -63,6 +63,8 @@ namespace HuesoOxido.Core
                 if (from == PlayerAction.Cleaning && _pendingCard != null) { _c.FindCard.Show(_pendingCard); _pendingCard = null; }
             };
             _s.Quests.Completed += OnQuestCompleted;
+            _s.Pack.Changed += ApplyUpgrades;
+            _s.Progress.LevelUp += OnLevelUp;
             _s.Trade.Sold += OnSold;
             if (!_s.Quests.HasQuest) _s.Quests.Start(QuestManager.RelicHunt());
             _c.Dig.Stroke += pos => DirtBit.Burst(pos + Vector3.up * 0.1f, 5, _dirt);
@@ -149,6 +151,7 @@ namespace HuesoOxido.Core
             }
             var res = _s.Collection.RegisterFind(item.DefinitionId);
             _s.Catalog.TryGet(item.DefinitionId, out var info);
+            _s.Progress.Add(PlayerProgress.XpForFind(info != null ? info.Rarity : Rarity.Common, !res.IsDuplicate, item.DefinitionId != null && item.DefinitionId.StartsWith(QuestManager.RelicPrefix, StringComparison.Ordinal)));
             string name = info != null ? info.DisplayName : item.DefinitionId;
             string color = info != null ? UiFactory.Hex(RarityStyle.ColorOf(info.Rarity)) : "ffffff";
             string rarity = info != null ? RarityStyle.NameOf(info.Rarity) : "";
@@ -189,13 +192,22 @@ namespace HuesoOxido.Core
         /// <summary>Al vender: aviso con el total y guardado automatico (el dinero y el inventario quedan a salvo).</summary>
         void OnSold(int total, int count)
         {
+            _s.Progress.Add(PlayerProgress.XpForSale(total));
             _s.Notifier.Post("Vendiste " + count + (count == 1 ? " objeto" : " objetos") + " por <color=#" + UiFactory.Hex(UiFactory.Accent) + ">$" + total + "</color>");
             _c.Save.Save();
             _lastAutosave = Time.time;
         }
 
+        void OnLevelUp(int level)
+        {
+            string unlock = "";
+            foreach (var t in Backpacks.All) if (t.MinLevel == level) unlock = "  Ya podés comprar: " + t.Name;
+            _s.Notifier.Post("<color=#" + UiFactory.Hex(UiFactory.Good) + ">¡Subiste al nivel " + level + "!</color>" + unlock);
+        }
+
         void OnQuestCompleted(QuestDefinition quest)
         {
+            _s.Progress.Add(150);
             _s.Wallet.Add(quest.RewardMoney);
             _s.Notifier.Post("<color=#" + UiFactory.Hex(UiFactory.Good) + ">¡Misión cumplida!</color> " + quest.Title + " · recompensa $" + quest.RewardMoney);
         }
@@ -248,7 +260,9 @@ namespace HuesoOxido.Core
         void ApplyUpgrades()
         {
             var u = _s.Upgrades;
-            _s.Backpack.SetCapacity(GameServices.BaseBackpackKg + u.Bonus(UpgradeKind.BackpackCapacity));
+            _s.Pack.SetLegacyBonus(u.Bonus(UpgradeKind.BackpackCapacity));       // lo comprado como "mochila reforzada" en guardados viejos
+            _s.Backpack.SetCapacity(_s.Pack.CapacityKg);
+            _s.Backpack.SetMaxSlots(_s.Pack.Slots);
             _s.Trunk.SetCapacity(GameServices.BaseTrunkKg + u.Bonus(UpgradeKind.TrunkCapacity));
             _c.Detector.SetRangeBonus(u.Bonus(UpgradeKind.DetectorRange));
             _s.Energy.SetMax(GameServices.BaseEnergy + u.Bonus(UpgradeKind.EnergyMax));
@@ -333,6 +347,8 @@ namespace HuesoOxido.Core
             _s.Clock.Set(17f, 1);
             _s.Weather.Set(WeatherKind.Clear);
             _s.Wetness.Set(0f);
+            _s.Progress.Restore(0);
+            _s.Pack.Restore(0);
             var start = Loadout.ExplorerStart().Snapshot();
             _s.Loadout.Restore(start.owned, start.equipped, start.water, start.rations);
             _s.Belt.RestoreState(null, -1f);
@@ -365,6 +381,8 @@ namespace HuesoOxido.Core
                 data.WorldSeed = _d._worldSeed;
                 data.SiteSeed = c.World.SiteSeed;
                 data.GroundWetness = s.Wetness.Value;
+                data.Xp = s.Progress.Xp;
+                data.BackpackTier = s.Pack.Tier;
                 data.Tools = new ToolsDto { Has = true, Battery = s.Belt.BatterySeconds };
                 foreach (var kv in s.Belt.DurabilitySnapshot()) { data.Tools.Kinds.Add(kv.Key.ToString()); data.Tools.Levels.Add(kv.Value); }
                 data.Tools.Layout.AddRange(s.Belt.LayoutSnapshot());
@@ -402,6 +420,15 @@ namespace HuesoOxido.Core
                 _d._worldDirty = true;
                 GameSaveCodec.Restore(data, s.SaveState, _d.ApplyUpgrades);
                 s.Wetness.Set(data.GroundWetness);
+                s.Pack.Restore(data.BackpackTier);
+                if (data.Xp > 0) s.Progress.Restore(data.Xp);
+                else
+                {
+                    // Guardado anterior (sin experiencia): se estima de lo ya coleccionado para no volver al nivel 1
+                    var counts = new int[5];
+                    foreach (var e in s.Collection.Entries) if (e.TimesFound > 0 && s.Catalog.TryGet(e.Id, out var ci)) counts[(int)ci.Rarity]++;
+                    s.Progress.Restore(PlayerProgress.EstimateFromCollection(counts));
+                }
                 // Guardado anterior (sin equipo): se le da la linterna y la brujula del juego
                 if (data.Loadout == null || !data.Loadout.Has) { foreach (var id in new[] { "eq_flashlight", "eq_compass" }) { s.Loadout.Grant(id); s.Loadout.Equip(id); } }
                 var wear = new List<KeyValuePair<EquipmentKind, float>>();
@@ -466,6 +493,7 @@ namespace HuesoOxido.Core
             }
 
             public void DepositAll() => _d.DepositAll();
+            public string BackpackName => _d._s.Pack.Current.Name;
         }
 
         sealed class MenuActionsImpl : IMenuActions

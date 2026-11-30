@@ -32,13 +32,52 @@ namespace HuesoOxido.Inventory
             }
         }
 
+        /// <summary>Cantidad maxima de objetos distintos (ranuras). Por defecto sin limite (el baul del vehiculo).</summary>
+        public int MaxSlots { get; private set; } = int.MaxValue;
+        public int FreeSlots => MaxSlots == int.MaxValue ? int.MaxValue : Math.Max(0, MaxSlots - _items.Count);
+
+        public void SetMaxSlots(int slots)
+        {
+            slots = Math.Max(1, slots);
+            if (slots == MaxSlots) return;
+            MaxSlots = slots;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Pone un objeto en otra posicion de la lista (la cuadricula muestra los objetos en ese orden). Pasarse del final lo manda al final.</summary>
+        public bool MoveToIndex(string uid, int index)
+        {
+            int from = IndexOf(uid);
+            if (from < 0) return false;
+            var it = _items[from];
+            _items.RemoveAt(from);
+            _items.Insert(Math.Max(0, Math.Min(_items.Count, index)), it);
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool Swap(string uidA, string uidB)
+        {
+            int a = IndexOf(uidA), b = IndexOf(uidB);
+            if (a < 0 || b < 0) return false;
+            var t = _items[a]; _items[a] = _items[b]; _items[b] = t;
+            Changed?.Invoke();
+            return true;
+        }
+
+        int IndexOf(string uid)
+        {
+            for (int i = 0; i < _items.Count; i++) if (_items[i].Uid == uid) return i;
+            return -1;
+        }
+
         public float FreeWeight => Math.Max(0f, CapacityKg - TotalWeight);
         public float LoadFraction => CapacityKg <= 0f ? 1f : Math.Min(1f, TotalWeight / CapacityKg);
 
         public float WeightOf(ItemInstance item)
             => _lookup.TryGet(item.DefinitionId, out var info) ? info.WeightKg : 0f;
 
-        public bool CanAdd(ItemInstance item) => item != null && TotalWeight + WeightOf(item) <= CapacityKg + 1e-4f;
+        public bool CanAdd(ItemInstance item) => item != null && _items.Count < MaxSlots && TotalWeight + WeightOf(item) <= CapacityKg + 1e-4f;
 
         public bool TryAdd(ItemInstance item)
         {

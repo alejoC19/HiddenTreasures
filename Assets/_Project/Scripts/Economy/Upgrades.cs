@@ -7,6 +7,9 @@ namespace HuesoOxido.Economy
 
     public static class UpgradeKinds
     {
+        /// <summary>Mejoras que ya no se venden (se reemplazaron por las mochilas con nivel); sus niveles ya comprados siguen contando.</summary>
+        public static bool IsRetired(UpgradeKind k) => k == UpgradeKind.BackpackCapacity;
+
         /// <summary>Mejoras que se compran en el taller del vehiculo (menu de pausa) y no en el mostrador.</summary>
         public static bool IsGarage(UpgradeKind k) =>
             k == UpgradeKind.VehicleEngine || k == UpgradeKind.VehicleTires || k == UpgradeKind.VehicleBattery

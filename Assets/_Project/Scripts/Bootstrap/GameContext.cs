@@ -36,6 +36,9 @@ namespace HuesoOxido.Core
         /// <summary>Cuanto esta empapado el suelo (lluvia reciente): empeora el manejo del vehiculo.</summary>
         public readonly GroundWetness Wetness = new GroundWetness();
         public readonly Economy.GarageService Garage;
+        /// <summary>Nivel del jugador (XP por hallazgos y ventas) y mochilas (se compran con nivel y dinero).</summary>
+        public readonly PlayerProgress Progress = new PlayerProgress();
+        public readonly Economy.BackpackService Pack;
         /// <summary>Equipo del explorador y su barra de herramientas (teclas 1 a 9).</summary>
         public readonly Loadout Loadout = Loadout.ExplorerStart();
         public readonly ToolBelt Belt;
@@ -56,6 +59,9 @@ namespace HuesoOxido.Core
             Weather = new WeatherModel(seed);
             Trade = new TradingService(Catalog, Wallet, Collection);
             Garage = new Economy.GarageService(Upgrades, Wallet);
+            Pack = new Economy.BackpackService(Progress, Wallet);
+            Backpack.SetMaxSlots(Pack.Slots);
+            Trunk.SetMaxSlots(36);
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
             Belt.TrySelect(Belt.SlotOf(EquipmentKind.Detector));   // empieza con el detector en la mano

@@ -46,6 +46,30 @@ namespace HuesoOxido.Core
             }
         }
 
+        /// <summary>Icono (Resources/UI/Icons) de un objeto del catalogo; una roca generica si no tiene uno propio.</summary>
+        public static string OfItem(string itemId)
+        {
+            switch (itemId)
+            {
+                case "flint_arrowhead": return "arrowhead";
+                case "pottery_shard": return "broken-pottery";
+                case "iron_nail": return "nails";
+                case "shark_tooth": return "tooth";
+                case "bronze_fibula": return "ring";
+                case "ammonite": return "ammonite";
+                case "medieval_key": return "key";
+                case "roman_denarius": return "two-coins";
+                case "bronze_axe": return "battle-axe";
+                case "expedition_journal": return "book-cover";
+                case "trilobite_slab": return "trilobite";
+                case "relic_gold_tunjo": return "totem";
+                case "relic_ceramic_vessel": return "amphora";
+                case "relic_jade_pendant": return "gem-pendant";
+                case "golden_torc": return "ring";
+                default: return "rock";
+            }
+        }
+
         /// <summary>Imagen de la tecla de la ranura (0..8 -> "key_1".."key_9").</summary>
         public static string KeyOf(int slot) => slot >= 0 && slot < 9 ? "key_" + (slot + 1) : null;
     }

@@ -13,7 +13,7 @@ namespace HuesoOxido.UI
     /// <summary>Mostrador del campamento: vender, restaurar, mejoras, permisos, museo y partida. Solo llama a los servicios.</summary>
     public sealed class ShopView : MonoBehaviour
     {
-        enum Page { Sell, Restore, Upgrades, Equipment, Permits, Travel, Museum, Game }
+        enum Page { Sell, Restore, Backpacks, Upgrades, Equipment, Permits, Travel, Museum, Game }
 
         public sealed class Deps
         {
@@ -23,6 +23,8 @@ namespace HuesoOxido.UI
             public InventoryModel Backpack; public InventoryModel Trunk;
             public ISessionActions Session;
             public ToolShop Tools;
+            public BackpackService Pack;
+            public PlayerProgress Progress;
             public Func<string> CurrentBiome;
             public Action<string> Travel;
             public Func<float> GetSensitivity;
@@ -59,6 +61,7 @@ namespace HuesoOxido.UI
             h.spacing = 8f; h.childControlWidth = true; h.childControlHeight = true; h.childForceExpandWidth = true; h.childForceExpandHeight = true;
             AddTab(tabRow, Page.Sell, "Vender");
             AddTab(tabRow, Page.Restore, "Restaurar");
+            AddTab(tabRow, Page.Backpacks, "Mochilas");
             AddTab(tabRow, Page.Upgrades, "Mejoras");
             AddTab(tabRow, Page.Equipment, "Equipo");
             AddTab(tabRow, Page.Permits, "Permisos");
@@ -74,6 +77,8 @@ namespace HuesoOxido.UI
 
             _d.Wallet.Changed += _ => MarkDirty();
             _d.Upgrades.Changed += MarkDirty;
+            if (_d.Pack != null) _d.Pack.Changed += MarkDirty;
+            if (_d.Progress != null) _d.Progress.Changed += MarkDirty;
             _d.Permits.Changed += MarkDirty;
             _d.Collection.Changed += MarkDirty;
             _d.Backpack.Changed += MarkDirty;
@@ -90,6 +95,9 @@ namespace HuesoOxido.UI
         void MarkDirty() { _dirty = true; }
 
         public void Open() { _open = true; _root.SetActive(true); _dirty = true; }
+        /// <summary>Solo para la herramienta de comprobacion en modo edicion: abre directo la pestaña de mochilas.</summary>
+        public void PreviewBackpacks() { _page = Page.Backpacks; Open(); _dirty = false; Rebuild(); }
+
         public void OpenMuseum() { _page = Page.Museum; Open(); }
         public void Close() { _open = false; _confirmNew = false; _root.SetActive(false); }
 
@@ -106,6 +114,7 @@ namespace HuesoOxido.UI
             {
                 case Page.Sell: BuildSell(); break;
                 case Page.Restore: BuildRestore(); break;
+                case Page.Backpacks: BuildBackpacks(); break;
                 case Page.Upgrades: BuildUpgrades(); break;
                 case Page.Equipment: BuildEquipment(); break;
                 case Page.Permits: BuildPermits(); break;
@@ -189,6 +198,40 @@ namespace HuesoOxido.UI
             if (!any) UiFactory.Label(_content, "Nada para restaurar. Restaurar sube el valor de venta de una pieza hasta el máximo.", 20, UiFactory.Muted);
         }
 
+        /// <summary>Mochilas: cada una aguanta mas peso y tiene mas ranuras; se compran en orden con el nivel y el dinero que piden.</summary>
+        void BuildBackpacks()
+        {
+            if (_d.Pack == null) return;
+            int lvl = _d.Progress != null ? _d.Progress.Level : 1;
+            var head = UiFactory.Label(_content, "Tu nivel: <b>" + lvl + "</b>   ·   Tu mochila: <b>" + _d.Pack.Current.Name + "</b>   (" + _d.Pack.CapacityKg.ToString("0") + " kg, " + _d.Pack.Slots + " ranuras)", 22, UiFactory.TextColor);
+            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+            foreach (var r in _d.Pack.Rows())
+            {
+                var t = r.Tier;
+                var row = UiFactory.Row(_content, 72f);
+                var ic = UiFactory.Panel(row, "Icon", new Color(0.93f, 0.9f, 0.82f, r.State == BackpackState.Later ? 0.4f : 1f));
+                ic.sprite = UiSkin.Icon(t.Index >= 3 ? "backpack" : "knapsack");
+                ic.preserveAspect = true; ic.raycastTarget = false;
+                var ile = ic.gameObject.AddComponent<LayoutElement>(); ile.preferredWidth = 54f; ile.preferredHeight = 54f;
+                string state = r.State == BackpackState.Owned ? (t.Index == _d.Pack.Tier ? "  <color=#" + UiFactory.Hex(UiFactory.Good) + ">EN USO</color>" : "  <color=#" + UiFactory.Hex(UiFactory.Muted) + ">(la superaste)</color>") : "";
+                UiFactory.RowText(row, "<b>" + t.Name + "</b>" + state + "\n<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + t.CapacityKg.ToString("0") + " kg  ·  " + t.Slots + " ranuras  ·  " + t.Description + "</color>", 19);
+                string label; bool can = false;
+                switch (r.State)
+                {
+                    case BackpackState.Owned: label = "TENÉS"; break;
+                    case BackpackState.Available: label = "Comprar  $" + t.Cost; can = true; break;
+                    case BackpackState.NeedsLevel: label = "Nivel " + t.MinLevel; break;
+                    case BackpackState.NeedsMoney: label = "$" + t.Cost + "  (te falta plata)"; break;
+                    default: label = "Nivel " + t.MinLevel + "  ·  $" + t.Cost; break;
+                }
+                var b = UiFactory.MakeButton(row, label, () => _d.Pack.BuyNext(), 230f, 46f, 17);
+                b.interactable = can;
+                if (r.State == BackpackState.Available) UiFactory.SetStyle(b, ButtonStyle.Green);
+            }
+            var tip = UiFactory.Label(_content, "Subís de nivel con lo que encontrás y vendés. Las mochilas se compran en orden.", 17, UiFactory.Muted);
+            tip.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
+        }
+
         /// <summary>Herramientas para la barra (teclas 4 a 9 y linterna 2) y reparaciones de las gastadas.</summary>
         void BuildEquipment()
         {
@@ -220,7 +263,7 @@ namespace HuesoOxido.UI
         {
             foreach (var def in _d.Upgrades.Definitions)
             {
-                if (UpgradeKinds.IsGarage(def.Kind)) continue;   // las mejoras del vehiculo se compran en el taller (menu de pausa)
+                if (UpgradeKinds.IsGarage(def.Kind) || UpgradeKinds.IsRetired(def.Kind)) continue;   // las mejoras del vehiculo se compran en el taller (menu de pausa)
                 string id = def.Id;
                 int lvl = _d.Upgrades.Level(id);
                 int cost = _d.Upgrades.NextCost(id);
