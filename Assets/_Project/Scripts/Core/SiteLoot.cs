@@ -11,6 +11,20 @@ namespace HuesoOxido.Core
     {
         public const string Prefix = "junk_";
 
+        static Dictionary<string, string> _names;
+
+        /// <summary>Nombre visible de una chatarra por su id; null si no es chatarra.</summary>
+        public static string NameOf(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (_names == null)
+            {
+                _names = new Dictionary<string, string>();
+                foreach (var s in Specs()) _names[s.Id] = s.DisplayName;
+            }
+            return _names.TryGetValue(id, out var n) ? n : null;
+        }
+
         public static List<ItemSpec> Specs()
         {
             const string note = "Chatarra comun: la mayoria de las señales de un detector no son tesoros.";
@@ -36,6 +50,8 @@ namespace HuesoOxido.Core
     {
         /// <summary>Probabilidad base de que una señal sea chatarra. Punto de partida: se ajusta jugando.</summary>
         public const float DefaultJunkChance = 0.70f;
+
+        public static bool IsJunkId(string id) => id != null && id.StartsWith(JunkItems.Prefix, StringComparison.Ordinal);
 
         public static bool IsJunk(IItemInfo info) => info != null && info.Id != null && info.Id.StartsWith(JunkItems.Prefix, StringComparison.Ordinal);
 

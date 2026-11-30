@@ -74,14 +74,17 @@ namespace HuesoOxido.SaveSystem
         public void DeleteSave() => _store.Delete();
 
         /// <summary>Ecosistema del guardado (sin restaurar nada). Vacio si no hay guardado o es de una version vieja (bosque).</summary>
-        public string PeekBiomeId()
+        public string PeekBiomeId() => Peek()?.BiomeId;
+
+        /// <summary>Semilla de sitios del guardado (sin restaurar nada). 0 = disposicion fija de guardados viejos o sin guardado.</summary>
+        public int PeekSiteSeed() => Peek()?.SiteSeed ?? 0;
+
+        SaveData Peek()
         {
             try
             {
                 string json = _store.Read();
-                if (string.IsNullOrEmpty(json)) return null;
-                var d = JsonUtility.FromJson<SaveData>(json);
-                return d != null ? d.BiomeId : null;
+                return string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<SaveData>(json);
             }
             catch (Exception) { return null; }
         }

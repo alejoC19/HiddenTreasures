@@ -49,7 +49,7 @@ namespace HuesoOxido.Core
             var allItems = new List<IItemInfo>();
             foreach (var d in s.Catalog.Items) allItems.Add(d);
             var biome = BiomeSelection.Current;
-            ctx.World = new WorldBuilder(worldSeed + biome.SeedOffset, biome).Build(allItems, worldRoot, s.Clock);
+            ctx.World = new WorldBuilder(worldSeed + biome.SeedOffset, biome) { SiteSeed = BiomeSelection.SiteSeed }.Build(allItems, worldRoot, s.Clock);
 
             // Jugador
             ctx.Player = new GameObject("Player");

@@ -9,6 +9,8 @@ namespace HuesoOxido.Core
         public RoadPath Road;
         public GameObject Ground;
         public InstancedVegetation Vegetation;
+        /// <summary>Semilla con la que se colocaron los sitios (0 = disposicion fija anterior).</summary>
+        public int SiteSeed;
 
         public float HeightAt(float x, float z) => Field.HeightAt(x, z);
         public float HeightAt(Vector3 p) => Field.HeightAt(p.x, p.z);

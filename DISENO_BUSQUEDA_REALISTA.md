@@ -40,3 +40,12 @@ Principiantes: la mayor parte de lo que se desentierra es chatarra; se recomiend
 - Después lo que **sí necesita juego**: agacharse, animaciones, linterna/luces, reloj en pantalla, color por mapa.
 - Riesgo: cambiar la semilla invalida la posición de sitios en guardados viejos. Solución: guardados anteriores conservan su semilla fija (1337).
 - Riesgo de ritmo: demasiada basura aburre. Hay que probarlo y ajustar los porcentajes.
+
+## 6. Estado de implementación (actualizado)
+**Conectado (compila y pasa 164 tests de lógica; NO probado jugando):**
+- `WorldBuilder.PlaceSites`: con `SiteSeed != 0` reparte 60 sitios distintos en cada partida; cerca de 70 % es chatarra (`SiteLoot`/`JunkItems`); las pistas visibles bajan a ~25 % y no delatan el valor; las reliquias de la misión también cambian de lugar. Con `SiteSeed == 0` queda exactamente la disposición anterior.
+- `SaveData.SiteSeed` (campo nuevo): un guardado anterior no lo trae (0) y conserva su disposición fija de 28 sitios, sin chatarra.
+- Partida nueva: si el mundo ya se jugó o es de un guardado viejo, se regenera con semilla nueva. "Continuar" regenera el mundo con la semilla del guardado si no coincide.
+- Chatarra al excavar: se descarta con un aviso ("Solo chatarra: ..."), sin ocupar mochila, sin tarjeta, sin animación de limpieza, sin tocar colección ni misión. El diario ignora la chatarra.
+**Sin implementar:** agacharse, minipala/mano, herramientas distintas, reloj/brújula/linterna en pantalla, luz de excavación, color por mapa.
+**Para probar en Unity:** nueva partida dos veces y comparar dónde están los sitios; excavar varias señales y comprobar que la mayoría da aviso de chatarra; guardar, salir y continuar (mismos sitios); cargar un guardado anterior (mismos 28 sitios, sin chatarra).

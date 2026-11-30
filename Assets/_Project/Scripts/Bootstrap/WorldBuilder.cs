@@ -29,11 +29,13 @@ namespace HuesoOxido.Core
         public WorldBuilder(int seed, BiomeProfile biome = null) { _bp = biome ?? Biomes.Forest; _seed = seed; _rng = new System.Random(seed); _noise = new PerlinNoise(seed); }
 
         public BiomeProfile Biome => _bp;
+        /// <summary>0 = disposicion fija de siempre (guardados viejos). Distinto de 0 = sitios y chatarra segun esta semilla.</summary>
+        public int SiteSeed;
         static Color C(Rgb c) => new Color(c.R, c.G, c.B);
 
         public WorldData Build(IReadOnlyList<IItemInfo> items, Transform parent, HuesoOxido.Survival.GameClock clock = null)
         {
-            var data = new WorldData();
+            var data = new WorldData { SiteSeed = SiteSeed };
             _night = clock != null ? (System.Func<float>)(() => HuesoOxido.Survival.NightLight.NightFactor(clock.Hour)) : null;
             _forestMask = new float[MapRes, MapRes];
             data.Road = WorldLayout.CreateRoad(_noise);
@@ -543,28 +545,39 @@ namespace HuesoOxido.Core
                 Add(root, data, placed, _ruins + new Vector2(-3.2f, -10.5f), LootTable.Pick(picks, _rng).Id, _bp.SitePrefix + "ruin_b", 0.7f, true);
             }
 
+            // SiteSeed != 0: cada partida reparte los sitios de otra forma y la mayoria de las señales es chatarra.
+            // SiteSeed == 0: la disposicion fija de siempre, para no mover sitios de guardados viejos.
+            bool fresh = SiteSeed != 0;
+            var srng = fresh ? new System.Random(unchecked(SiteSeed * 7919 + _bp.SeedOffset)) : _rng;
+            float R(float a, float b) => a + (float)srng.NextDouble() * (b - a);
+            var junk = fresh ? new List<IItemInfo>(JunkItems.Specs()) : null;
+            int target = fresh ? 60 : 28, maxAttempts = fresh ? 2400 : 900;
+
             int n = 0;
-            for (int attempt = 0; attempt < 900 && n < 28; attempt++)
+            for (int attempt = 0; attempt < maxAttempts && n < target; attempt++)
             {
-                bool nearRuins = _rng.NextDouble() < 0.6;
+                bool nearRuins = srng.NextDouble() < 0.6;
                 Vector2 p = nearRuins
-                    ? _ruins + new Vector2(Rnd(-34f, 34f), Rnd(-34f, 34f))
-                    : new Vector2(Rnd(-Size * 0.42f, Size * 0.42f), Rnd(-Size * 0.42f, Size * 0.42f));
+                    ? _ruins + new Vector2(R(-34f, 34f), R(-34f, 34f))
+                    : new Vector2(R(-Size * 0.42f, Size * 0.42f), R(-Size * 0.42f, Size * 0.42f));
                 if (Vector2.Distance(p, _camp) < 30f || Slope(p) > 24f || RoadDistance(p) < 2.5f || Underwater(p)) continue;
                 if (nearRuins && Mathf.Abs(p.x - _ruins.x) < 9f && Mathf.Abs(p.y - _ruins.y) < 9f) continue;
                 if (TooClose(placed, p, 5f) || NearTree(p, 1.6f)) continue;
-                var info = LootTable.Pick(picks, _rng);
-                Add(root, data, placed, p, info.Id, _bp.SitePrefix + n.ToString("00"), 0.3f + (int)info.Rarity * 0.12f + Rnd(0f, 0.15f), _rng.NextDouble() < 0.5);
+                var info = fresh ? SiteLoot.Roll(srng, picks, junk) : LootTable.Pick(picks, srng);
+                bool isJunk = SiteLoot.IsJunk(info);
+                float depth = isJunk ? 0.12f + R(0f, 0.2f) : 0.3f + (int)info.Rarity * 0.12f + R(0f, 0.15f);
+                bool hint = fresh ? srng.NextDouble() < 0.25 : srng.NextDouble() < 0.5;   // en partidas nuevas la pista no delata el valor
+                Add(root, data, placed, p, info.Id, _bp.SitePrefix + n.ToString("00"), depth, hint);
                 n++;
             }
-            if (_bp.IsDefault) PlaceRelics(root, data, placed, items);   // las reliquias de la mision principal solo estan en el bosque
+            if (_bp.IsDefault) PlaceRelics(root, data, placed, items, srng);   // las reliquias de la mision principal solo estan en el bosque
         }
 
         /// <summary>
         /// Las reliquias de la mision principal: un sitio por reliquia, repartidos al azar por todo el mapa (alturas del terreno
         /// reales), lejos del campamento, del camino y entre si, en suelo llano.
         /// </summary>
-        void PlaceRelics(Transform root, WorldData data, List<Vector2> placed, IReadOnlyList<IItemInfo> items)
+        void PlaceRelics(Transform root, WorldData data, List<Vector2> placed, IReadOnlyList<IItemInfo> items, System.Random rng)
         {
             var relicPositions = new List<Vector2>();
             int index = 0;
@@ -573,7 +586,7 @@ namespace HuesoOxido.Core
                 if (!info.Id.StartsWith(QuestManager.RelicPrefix, System.StringComparison.Ordinal)) continue;
                 for (int attempt = 0; attempt < 1500; attempt++)
                 {
-                    var p = new Vector2(Rnd(-Size * 0.4f, Size * 0.4f), Rnd(-Size * 0.4f, Size * 0.4f));
+                    var p = new Vector2(-Size * 0.4f + (float)rng.NextDouble() * Size * 0.8f, -Size * 0.4f + (float)rng.NextDouble() * Size * 0.8f);
                     if (Vector2.Distance(p, _camp) < 55f || Vector2.Distance(p, _ruins) < 14f) continue;
                     if (Slope(p) > 20f || RoadDistance(p) < 3f) continue;
                     if (TooClose(relicPositions, p, 55f) || TooClose(placed, p, 6f) || NearTree(p, 1.8f)) continue;

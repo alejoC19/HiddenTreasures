@@ -43,6 +43,7 @@ namespace HuesoOxido.Core
             int relicNo = 0, findNo = 0;
             foreach (var s in sites)
             {
+                if (SiteLoot.IsJunkId(s.ItemId)) continue;   // la chatarra no cuenta como hallazgo
                 bool relic = s.ItemId != null && s.ItemId.StartsWith(QuestManager.RelicPrefix, StringComparison.Ordinal);
                 var e = new JournalEntry { IsRelic = relic, Discovered = s.Excavated, Name = Hidden, Description = "" };
                 if (relic) { e.Number = ++relicNo; e.Title = "Reliquia " + e.Number; }

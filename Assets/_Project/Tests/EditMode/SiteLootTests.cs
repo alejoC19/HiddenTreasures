@@ -77,5 +77,30 @@ namespace HuesoOxido.Tests
             Assert.Throws<ArgumentException>(() => SiteLoot.Roll(rng, new List<IItemInfo>(), Junk));
             Assert.Throws<ArgumentException>(() => SiteLoot.Roll(rng, Treasures, new List<IItemInfo>()));
         }
+
+        [Test]
+        public void IsJunkId_AndNameOf_RecognizeOnlyJunk()
+        {
+            Assert.IsTrue(SiteLoot.IsJunkId("junk_tin_can"));
+            Assert.IsFalse(SiteLoot.IsJunkId("flint_arrowhead"));
+            Assert.IsFalse(SiteLoot.IsJunkId(null));
+            Assert.AreEqual("Lata oxidada", JunkItems.NameOf("junk_tin_can"));
+            Assert.IsNull(JunkItems.NameOf("flint_arrowhead"));
+            Assert.IsNull(JunkItems.NameOf(null));
+        }
+
+        [Test]
+        public void Journal_IgnoresJunkSites()
+        {
+            var sites = new List<JournalSite>
+            {
+                new JournalSite { SiteId = "a", ItemId = "junk_tin_can", Excavated = true },
+                new JournalSite { SiteId = "b", ItemId = "flint_arrowhead", Excavated = true },
+                new JournalSite { SiteId = "c", ItemId = "junk_foil", Excavated = false },
+            };
+            var sum = FieldJournal.Build(sites, null);
+            Assert.AreEqual(1, sum.Finds.Count);
+            Assert.AreEqual(1, sum.FindsFound);
+        }
     }
 }

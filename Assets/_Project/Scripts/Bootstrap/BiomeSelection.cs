@@ -14,15 +14,23 @@ namespace HuesoOxido.Core
     {
         public static BiomeProfile Current { get; private set; } = Biomes.Forest;
         public static StartMode Mode { get; private set; } = StartMode.Menu;
+        /// <summary>Semilla de los sitios enterrados del mundo que se construye. 0 = disposicion fija anterior (guardados viejos).</summary>
+        public static int SiteSeed { get; private set; } = NewSeed();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetOnPlay() { Current = Biomes.Forest; Mode = StartMode.Menu; }
+        static void ResetOnPlay() { Current = Biomes.Forest; Mode = StartMode.Menu; SiteSeed = NewSeed(); }
 
-        /// <summary>Cambia de ecosistema y recarga la escena activa.</summary>
-        public static void SwitchTo(string biomeId, StartMode mode)
+        /// <summary>Semilla nueva, siempre distinta de 0 (0 significa "disposicion vieja").</summary>
+        public static int NewSeed() => new System.Random(unchecked(System.Environment.TickCount * 31 + System.Guid.NewGuid().GetHashCode())).Next(1, int.MaxValue);
+
+        /// <summary>Cambia de ecosistema (misma partida: conserva la semilla de sitios) y recarga la escena activa.</summary>
+        public static void SwitchTo(string biomeId, StartMode mode) => SwitchTo(biomeId, mode, SiteSeed);
+
+        public static void SwitchTo(string biomeId, StartMode mode, int siteSeed)
         {
             Current = Biomes.ById(biomeId);
             Mode = mode;
+            SiteSeed = siteSeed;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 

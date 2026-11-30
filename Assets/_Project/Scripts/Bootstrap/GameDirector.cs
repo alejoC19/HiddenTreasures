@@ -32,6 +32,8 @@ namespace HuesoOxido.Core
         readonly HashSet<string> _otherSites = new HashSet<string>();
         FindCardData _pendingCard;
         int _worldSeed = 1337;
+        /// <summary>true si este mundo ya se jugo o se cargo una partida: una partida nueva necesita regenerarlo con otra semilla de sitios.</summary>
+        bool _worldDirty;
         public void SetWorldSeed(int seed) { _worldSeed = seed; }
 
         public IInventoryActions InventoryActions { get; private set; }
@@ -53,7 +55,7 @@ namespace HuesoOxido.Core
             foreach (var site in _c.World.Sites.Sites) _initialHints[site.SiteId] = site.HasHint;
 
             _c.Dig.FindUnearthed += OnFound;
-            _c.Dig.FindUnearthed += (_, __) => _c.PlayerState.Machine.NotifyFind();
+            _c.Dig.FindUnearthed += (_, item) => { if (!SiteLoot.IsJunkId(item.DefinitionId)) _c.PlayerState.Machine.NotifyFind(); };
             AddRelicMarkers();
             // La tarjeta de hallazgo aparece al terminar de limpiar la pieza (tras recoger y cepillar).
             _c.PlayerState.Machine.Changed += (from, to) =>
@@ -137,6 +139,13 @@ namespace HuesoOxido.Core
         // ---------- Reglas ----------
         void OnFound(BuriedSite site, ItemInstance item)
         {
+            _worldDirty = true;
+            if (SiteLoot.IsJunkId(item.DefinitionId))
+            {
+                // Chatarra: se descarta en el acto (no ocupa mochila, no entra a la coleccion ni a la mision).
+                _s.Notifier.Post("Solo chatarra: " + (JunkItems.NameOf(item.DefinitionId) ?? "metal viejo") + ". La descartaste.");
+                return;
+            }
             var res = _s.Collection.RegisterFind(item.DefinitionId);
             _s.Catalog.TryGet(item.DefinitionId, out var info);
             string name = info != null ? info.DisplayName : item.DefinitionId;
@@ -291,20 +300,21 @@ namespace HuesoOxido.Core
         /// <summary>Si el guardado es de otro ecosistema, lo construye (recarga la escena) y devuelve true.</summary>
         bool SwitchToSavedBiome()
         {
-            string saved = _c.Save.PeekBiomeId();
-            var target = Biomes.ById(saved);
-            if (!_c.Save.HasSave || target == _c.World.Biome) return false;
-            BiomeSelection.SwitchTo(target.Id, StartMode.Continue);
+            if (!_c.Save.HasSave) return false;
+            var target = Biomes.ById(_c.Save.PeekBiomeId());
+            int savedSeed = _c.Save.PeekSiteSeed();   // 0 = guardado viejo: conserva la disposicion fija de sitios
+            if (target == _c.World.Biome && savedSeed == _c.World.SiteSeed) return false;
+            BiomeSelection.SwitchTo(target.Id, StartMode.Continue, savedSeed);
             return true;
         }
 
         void NewGame()
         {
-            if (!_c.World.Biome.IsDefault)
+            if (!_c.World.Biome.IsDefault || _worldDirty || _c.World.SiteSeed == 0)
             {
-                // La partida nueva empieza en el bosque: se borra el guardado y se regenera el mundo.
+                // La partida nueva empieza en el bosque con sitios nuevos: se borra el guardado y se regenera el mundo.
                 _c.Save.DeleteSave();
-                BiomeSelection.SwitchTo(Biomes.ForestId, StartMode.NewGame);
+                BiomeSelection.SwitchTo(Biomes.ForestId, StartMode.NewGame, BiomeSelection.NewSeed());
                 return;
             }
             _otherSites.Clear();
@@ -346,6 +356,7 @@ namespace HuesoOxido.Core
                 var s = _d._s; var c = _d._c;
                 GameSaveCodec.Capture(data, s.SaveState);
                 data.WorldSeed = _d._worldSeed;
+                data.SiteSeed = c.World.SiteSeed;
                 data.BiomeId = c.World.Biome.Id;
                 data.ExcavatedSites.AddRange(c.World.Sites.ExcavatedIds());
                 foreach (var other in _d._otherSites) if (!data.ExcavatedSites.Contains(other)) data.ExcavatedSites.Add(other);
@@ -377,6 +388,7 @@ namespace HuesoOxido.Core
                 if (c.Vehicle.HasDriver) c.Vehicle.ExitVehicle();
                 c.Ui.CloseAll();
 
+                _d._worldDirty = true;
                 GameSaveCodec.Restore(data, s.SaveState, _d.ApplyUpgrades);
                 if (data.WorldSeed != 0 && data.WorldSeed != _d._worldSeed && string.IsNullOrEmpty(data.BiomeId))
                     Debug.LogWarning("[Guardado] La partida se creo con otra semilla de mundo (" + data.WorldSeed + "): los sitios excavados pueden no coincidir.");
