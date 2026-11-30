@@ -100,7 +100,7 @@ namespace HuesoOxido.UI
             UiFactory.Clear(_content);
             _money.text = "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _d.Wallet.Money + "</color>";
             foreach (var kv in _tabs)
-                kv.Value.GetComponent<Image>().color = kv.Key == _page ? new Color(0.5f, 0.36f, 0.14f, 1f) : UiFactory.ButtonColor;
+                UiFactory.SetStyle(kv.Value, kv.Key == _page ? ButtonStyle.Yellow : ButtonStyle.Grey);
 
             switch (_page)
             {

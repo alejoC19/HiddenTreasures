@@ -45,6 +45,16 @@ namespace HuesoOxido.Core.EditorTools
             var rs = root.GetComponentsInChildren<Renderer>();
             var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
             Debug.Log("[VEHICLE] caja=" + b.size.ToString("F2") + " base=" + b.min.y.ToString("F3"));
+            // Vista del conductor (primera persona): la camara en PlaceholderVehicle.DriverEye mirando hacia delante, y un poco a la izquierda y a la derecha
+            var drv = root.TransformPoint(PlaceholderVehicle.DriverEye);
+            cam.fieldOfView = 72f; cam.nearClipPlane = 0.05f;
+            foreach (var (yaw, nm) in new[] { (0f, "driver_0"), (-55f, "driver_izq"), (55f, "driver_der"), (180f, "driver_atras") })
+            {
+                cam.transform.position = drv; cam.transform.rotation = Quaternion.Euler(4f, yaw, 0f);
+                PreviewRenderer.Capture(cam, Path.Combine(outDir, nm + ".png"));
+            }
+            cam.fieldOfView = 35f;
+            Debug.Log("[VEHICLE] ojos del conductor local=" + PlaceholderVehicle.DriverEye.ToString("F3"));
             Vector3[] dirs = { new Vector3(0.8f, 0.3f, 1f), new Vector3(-0.9f, 0.25f, -0.8f), new Vector3(1f, 0.05f, 0f), new Vector3(0f, 0.08f, 1f) };
             float dist = b.size.magnitude / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad)) * 1.15f;
             for (int v = 0; v < dirs.Length; v++)

@@ -41,3 +41,8 @@ No empezar de cero; no duplicar sistemas; no acumular scripts sin integración; 
 - **Mecánicas buenas pero NO complejas**: cada sistema debe entenderse en un minuto. Se evita la microgestión.
 - **Progresión como motor**: el jugador siempre debe sentir que sube de nivel y desbloquea algo (herramientas, zonas, mejoras del vehículo).
 - **Vehículo**: auto viejo pero con buen aspecto (ni foto-real ni "Mario 64"); **mejorable en un taller** (motor, neumáticos, batería, carga, estética). El Willys actual **no** cumple el nivel visual pedido: se busca un modelo mejor (ver AUDITORIA_PERSONAJE_Y_HERRAMIENTAS.md §7).
+
+## Decisión de cámara (fundador, 2026-11-30): solo primera persona
+- El juego se juega **solo en primera persona**. No se invierte tiempo en un personaje en tercera persona. La tecla V no hace nada (`CameraRig.firstPersonOnly = true`).
+- En el vehículo la cámara va en el **puesto del conductor** (`PlaceholderVehicle.DriverEye`, calculado de los cristales de la camioneta); la vista gira con el vehículo y se puede mirar alrededor.
+- El personaje en tercera persona (`PlaceholderCharacter`, animaciones, herramientas en la mano del modelo) y la cámara al hombro **se conservan apagados** por si más adelante hay multijugador y se quiere ver a otros jugadores. Todo lo nuevo (herramientas, reloj, brújula) se hace pensando primero en primera persona, pero sin romper esa posibilidad.

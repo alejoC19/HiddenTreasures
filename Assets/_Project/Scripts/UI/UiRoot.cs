@@ -44,6 +44,8 @@ namespace HuesoOxido.UI
             }
         }
 
+        /// <summary>Si devuelve true, UiRoot no abre la pausa ni otros paneles (lo usa el menu radial, que tambien usa Esc).</summary>
+        public System.Func<bool> Blocked { get; set; }
         public MenuView.Mode MenuMode => _menu != null ? _menu.Current : MenuView.Mode.None;
 
         public void Bind(InventoryView inventory, ShopView shop, MapView map, MenuView menu, JournalView journal = null)
@@ -97,6 +99,7 @@ namespace HuesoOxido.UI
             }
             else
             {
+                if (Blocked != null && Blocked()) return;
                 if (_input.CancelPressed) OpenPause();
                 else if (_input.InventoryPressed) OpenInventory();
                 else if (_input.MapPressed) OpenMap();

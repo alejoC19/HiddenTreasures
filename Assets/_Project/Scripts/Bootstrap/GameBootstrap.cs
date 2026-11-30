@@ -265,12 +265,21 @@ namespace HuesoOxido.Core
                 Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
                 Hour = () => s.Clock.Hour, Heading = () => ctx.Cam.transform.eulerAngles.y,
             });
-            Object.FindFirstObjectByType<ToolBeltController>().OnCompass = watchCompass.ToggleCompass;   // la ranura con la brujula la abre y la cierra
+            var toolController = Object.FindFirstObjectByType<ToolBeltController>();
+            toolController.OnCompass = watchCompass.ToggleCompass;
+            var radial = uiGo.AddComponent<RadialMenuView>();
+            radial.Initialize(canvas, new RadialMenuView.Deps
+            {
+                Belt = s.Belt, Input = ctx.Input, UseSlot = toolController.Press,
+                CanOpen = () => !ctx.Input.UiMode && !ctx.Vehicle.HasDriver && ctx.Ui.MenuMode == MenuView.Mode.None,
+                CompassOn = () => watchCompass.CompassOn, WorkLightOn = () => _fieldTools != null && _fieldTools.WorkLight.Placed,
+            });
+            ctx.Ui.Blocked = () => radial.IsOpen;   // la ranura con la brujula la abre y la cierra
             var hotbar = uiGo.AddComponent<HotbarView>();
             hotbar.Initialize(canvas, new HotbarView.Deps
             {
                 Belt = s.Belt, CompassOn = () => watchCompass.CompassOn, WorkLightOn = () => _fieldTools != null && _fieldTools.WorkLight.Placed,
-                Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
+                Visible = () => (radial.IsOpen || !ctx.Input.UiMode) && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
             ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal);
         }

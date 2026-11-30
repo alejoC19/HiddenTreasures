@@ -99,7 +99,18 @@ namespace HuesoOxido.Core
                 if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Clamp01((1f - mi.roughness) * smoothnessScale));
                 if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", mi.metallic);
             }
-            if (mi.alphaMode == "MASK" || mi.alphaMode == "BLEND")
+            if (mi.alphaMode == "BLEND" && mi.name != null && mi.name.ToLowerInvariant().Contains("glass"))
+            {
+                // Cristales (parabrisas, ventanas): transparentes de verdad; con el recorte de follaje salian como una chapa opaca
+                GltfMaterials.MakeTransparent(m);
+                var gc = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+                gc.a = 0.38f;
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", gc);
+                if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.95f);
+                if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+                if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+            }
+            else if (mi.alphaMode == "MASK" || mi.alphaMode == "BLEND")
             {
                 float cut = mi.alphaMode == "MASK" ? Mathf.Clamp(mi.cutoff, 0.2f, 0.7f) : 0.45f;
                 if (m.HasProperty("_AlphaClip")) m.SetFloat("_AlphaClip", 1f);

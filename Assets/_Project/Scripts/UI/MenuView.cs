@@ -28,11 +28,11 @@ namespace HuesoOxido.UI
 
         const string ControlsText =
             "<b>Moverse</b>   W A S D\n<b>Mirar</b>   mouse\n<b>Correr</b>   Shift\n<b>Agacharse</b>   C o Ctrl\n"
-          + "<b>Cámara 1ª / 3ª persona</b>   V\n<b>Excavar</b>   mantener clic izquierdo sobre una señal fuerte\n"
+          + "<b>Excavar</b>   mantener clic izquierdo sobre una señal fuerte\n"
           + "<b>Interactuar</b>   E (mostrador, carpa, surtidor, museo, vehículo, baúl, objetos del suelo)\n"
           + "<b>Inventario</b>   Tab        <b>Mapa</b>   M        <b>Libreta</b>   J        <b>Guardar</b>   F5        <b>Pausa</b>   Esc\n"
           + "<b>Brújula</b>   1        <b>Linterna</b>   2        <b>Herramientas</b>   3 a 9 o rueda del mouse        <b>Reloj</b>   N\n\n"
-          + "<b>Vehículo:</b> W/S acelerar y frenar, A/D girar, E bajar (a baja velocidad).\n\n"
+          + "<b>Vehículo:</b> W/S acelerar y frenar, A/D girar, V cambiar la cámara (cabina o exterior), E bajar (a baja velocidad).\n\n"
           + "<color=#F0A845>Tu decisión de siempre: ¿volvés a asegurar lo que encontraste, o arriesgás por una pieza más?</color>";
 
         IMenuActions _a;
@@ -186,7 +186,7 @@ namespace HuesoOxido.UI
         const string CreditsText =
             "<b>Modelos 3D (Sketchfab, CC BY 4.0; modificados: optimizados y escalados)</b>\n"
           + "Pine Tree [Game-ready] - Wenedi (^-^)/\nBeech tree - evolveduk\nDead Tree - MaX3Dd\nMid Poly Dead Pine Tree - sujirour\nStone Arch Pillars - Ruins - Unreal Designer\nOld Ruined Temple - Muhammet Gündel\nModular Ancient Stone Archway - PBR Game Ready - Hardframe\nBig Rock 1B - Andrei.D\nRockcliff - DJMaesen\nCliff - DJMaesen\nDesert Cliff 6 - WireframeArt\nPine Tree Fallen Trunk Scan 02 - Pers Scans\nLog Pile (Game Ready / 2K PBR) - Meerschaum Digital\nAncient Ruined Sandstone Archway & Gate - mana5677\nRealistic HD Saguaro cactus (27/30) - PlantCatalog\nMetal Detector - Tr0n\nGrass Bushes (game ready asset) - Aparicio Silva 3D\nVintage Gas Pump - Rescue3D Assets\nMilitary Tent - Khata\nMedieval Market Stall - AspectStudios\nGame Ready Jerry Cans - Liam3D" + "\n\n<b>Poly Haven y ambientCG (CC0)</b>: texturas, rocas, tocones, plantas y props.\n"
-          + "<b>Camionetas</b>: Chevrolet Silverado y An old pickup truck - creosine (Sketchfab, CC BY 4.0). Detalle completo en CREDITS_ASSETS.md.";
+          + "<b>Camionetas</b>: Chevrolet Silverado y An old pickup truck - creosine (Sketchfab, CC BY 4.0).\n<b>Interfaz</b>: Kenney UI Pack e Input Prompts (CC0). Iconos de game-icons.net: Lorc y Delapouite (CC BY 3.0). Detalle completo en CREDITS_ASSETS.md.";
 
         void BuildCredits()
         {

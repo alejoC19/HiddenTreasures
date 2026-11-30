@@ -95,6 +95,9 @@ namespace HuesoOxido.Core
             return o;
         }
 
+        /// <summary>Vidrio y demas superficies transparentes de los modelos (mezcla por alfa, sin escribir profundidad).</summary>
+        public static void MakeTransparent(Material m) => SetTransparent(m);
+
         static void SetTransparent(Material m)
         {
             if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);

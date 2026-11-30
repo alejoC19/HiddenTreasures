@@ -115,3 +115,10 @@ Variante nevada del pino (`pine_snow`): derivada de Pine Tree [Game-ready] (Wene
 | `pickup_c10` (etapa intermedia, restaurada) | [Low Poly Car - Chevrolet C10 Pickup 1963](https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995) | ROH3D |
 
 Procesados con `tools/art/prep.mjs` (LODs, texturas aparte). `pickup_old` se separó en carrocería y rueda con `tools/art/prep_vehicle.mjs` (`pickup_old_body`, `pickup_old_wheel`, medidas en `Resources/Art/Vehicles/pickup_old_vehicle.json`). Las cubiertas usan `old_tyre` de Poly Haven (CC0). `pickup_c10` está importada pero no se usa todavía.
+
+### Interfaz (menú radial, barra de herramientas, botones, barras, tipografía)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| Medallones, botones, barras (`Resources/UI/Kit`) y tipografía Kenney Future Narrow (`Resources/UI/Fonts`) | [Kenney UI Pack](https://kenney.nl/assets/ui-pack) — Kenney | CC0 |
+| Imágenes de teclas (`Resources/UI/Keys`) | [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) — Kenney | CC0 |
+| Iconos de herramientas (`Resources/UI/Icons`) | [game-icons.net](https://game-icons.net): *compass*, *spade*, *mining*… de **Lorc**; *metal-detector*, *flashlight*, *trowel*, *war-pick*, *paint-brush*, *photo-camera*, *lantern*… de **Delapouite** (radar-sweep: Lorc) | **CC BY 3.0** (atribución obligatoria: https://creativecommons.org/licenses/by/3.0/) |

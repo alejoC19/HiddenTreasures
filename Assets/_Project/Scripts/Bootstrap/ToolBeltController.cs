@@ -68,7 +68,8 @@ namespace HuesoOxido.Core
         }
 
         /// <summary>Lo que hace una tecla depende de lo que el jugador puso en esa ranura (menu de herramientas).</summary>
-        void Press(int slot)
+        /// <summary>Hace lo mismo que apretar la tecla de esa ranura (lo usa tambien el menu radial).</summary>
+        public void Press(int slot)
         {
             var kindOpt = _belt.KindAt(slot);
             if (!kindOpt.HasValue) { _toast("Ranura " + (slot + 1) + " vacía"); return; }

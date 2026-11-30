@@ -23,6 +23,8 @@ namespace HuesoOxido.UI
             get
             {
                 if (_font != null) return _font;
+                _font = UiSkin.Font;
+                if (_font != null) return _font;
                 try { _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (Exception) { }
                 if (_font == null) { try { _font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (Exception) { } }
                 return _font;
@@ -74,7 +76,24 @@ namespace HuesoOxido.UI
             var r = Rect(name, parent);
             var img = r.gameObject.AddComponent<Image>();
             img.color = color;
+            // Los paneles principales usan el marco redondeado del kit (los velos y filas translucidas quedan lisos)
+            if (color == PanelColor || color == DarkPanel)
+            {
+                var s = UiSkin.Get("Kit/panel_grey", 24f, 160f);
+                if (s != null) { img.sprite = s; img.type = Image.Type.Sliced; }
+            }
             return img;
+        }
+
+        static string StyleName(ButtonStyle s) { switch (s) { case ButtonStyle.Yellow: return "yellow"; case ButtonStyle.Green: return "green"; case ButtonStyle.Red: return "red"; default: return "grey"; } }
+
+        /// <summary>Cambia el color del boton (gris normal, amarillo seleccionado, verde activo, rojo roto) usando el sprite del kit.</summary>
+        public static void SetStyle(Button b, ButtonStyle style)
+        {
+            var img = b.GetComponent<Image>();
+            var s = UiSkin.Get("Kit/rect_" + StyleName(style), 24f, 160f);
+            if (s != null) img.sprite = s;
+            img.color = Color.white;
         }
 
         public static Text Label(Transform parent, string text, int size, Color color,
@@ -98,17 +117,19 @@ namespace HuesoOxido.UI
         public static Button MakeButton(Transform parent, string text, Action onClick, float width = 140f, float height = 40f, int fontSize = 20)
         {
             var img = Panel(parent, "Button_" + text, ButtonColor);
+            var skin = UiSkin.Get("Kit/rect_grey", 24f, 160f);
+            if (skin != null) { img.sprite = skin; img.type = Image.Type.Sliced; img.color = Color.white; }
             var btn = img.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
             var colors = btn.colors;
             colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.25f, 1.15f, 0.9f);
-            colors.pressedColor = new Color(0.8f, 0.7f, 0.5f);
+            colors.highlightedColor = skin != null ? new Color(1.12f, 1.06f, 0.9f) : new Color(1.25f, 1.15f, 0.9f);
+            colors.pressedColor = skin != null ? new Color(0.78f, 0.74f, 0.66f) : new Color(0.8f, 0.7f, 0.5f);
             colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.6f);
             btn.colors = colors;
             var le = img.gameObject.AddComponent<LayoutElement>();
             le.preferredWidth = width; le.preferredHeight = height; le.minWidth = width;
-            var label = Label(img.transform, text, fontSize, TextColor, TextAnchor.MiddleCenter);
+            var label = Label(img.transform, text, fontSize, skin != null ? UiSkin.ButtonText : TextColor, TextAnchor.MiddleCenter);
             Stretch(label.rectTransform);
             if (onClick != null) btn.onClick.AddListener(() => onClick());
             return btn;
@@ -118,7 +139,10 @@ namespace HuesoOxido.UI
         public static RectTransform Bar(Transform parent, string name, Color fill, out Image backImage)
         {
             backImage = Panel(parent, name, new Color(0f, 0f, 0f, 0.55f));
+            var back = UiSkin.Get("Kit/bar_back", 7f, 120f);
+            if (back != null) { backImage.sprite = back; backImage.type = Image.Type.Sliced; backImage.color = Color.white; }
             var f = Panel(backImage.transform, "Fill", fill);
+            ApplyBarSprite(f, fill);
             f.rectTransform.anchorMin = new Vector2(0f, 0f);
             f.rectTransform.anchorMax = new Vector2(1f, 1f);
             f.rectTransform.offsetMin = new Vector2(2f, 2f);
@@ -126,11 +150,20 @@ namespace HuesoOxido.UI
             return f.rectTransform;
         }
 
+        /// <summary>El relleno de las barras usa los sprites del kit (verde, amarillo o rojo segun el color pedido).</summary>
+        static void ApplyBarSprite(Image fillImage, Color c)
+        {
+            string name = c == Bad ? "bar_red" : (c == Accent ? "bar_yellow" : "bar_green");
+            var s = UiSkin.Get("Kit/" + name, 7f, 120f);
+            if (s == null) { fillImage.color = c; return; }
+            fillImage.sprite = s; fillImage.type = Image.Type.Sliced; fillImage.color = Color.white;
+        }
+
         public static void SetBar(RectTransform fill, float fraction, Color? color = null)
         {
             fraction = Mathf.Clamp01(fraction);
             fill.anchorMax = new Vector2(fraction, 1f);
-            if (color.HasValue) fill.GetComponent<Image>().color = color.Value;
+            if (color.HasValue) ApplyBarSprite(fill.GetComponent<Image>(), color.Value);
         }
 
         public static RectTransform ScrollList(Transform parent, string name, out RectTransform content)

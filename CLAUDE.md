@@ -8,7 +8,7 @@ Todo lo que se **ve u oye** se busca ya hecho antes de programarlo: modelos 3D, 
 - Licencia: guardar autor y licencia en `CREDITS_ASSETS.md` y en los créditos del juego. No inventar paquetes.
 
 ## Regla 2 — La interfaz también es arte
-Un panel de botones planos con texto **no es una interfaz aceptable** (el fundador lo rechazó: "una hoja de Excel"). Toda pantalla o menú debe usar un kit/skin real (marcos, íconos, tipografía), y **un solo estilo para todo el juego**. Menú de herramientas = **menú radial** (estilo GTA V / Minecraft) con íconos. Reloj y brújula = objetos 3D en la mano.
+Un panel de botones planos con texto **no es una interfaz aceptable** (el fundador lo rechazó: "una hoja de Excel"). Toda pantalla o menú debe usar un kit/skin real (marcos, íconos, tipografía), y **un solo estilo para todo el juego**. Menú de herramientas = **menú radial** (estilo GTA V / Minecraft) con íconos. Reloj y brújula = objetos 3D en la mano. El juego es solo en primera persona (ver GAME_VISION.md).
 
 ## Regla 3 — Mostrar antes de integrar
 Para cada pieza visual nueva: renderizar en Unity real (batch, ver `tools/*.sh` y las herramientas `*Check` de `Bootstrap/Editor`), mirar la imagen **de verdad** y mostrársela al fundador. Si se ve mal, se arregla antes de subirlo. Nunca decir "se ve bien" sin haberlo visto.

@@ -5,12 +5,15 @@ using HuesoOxido.Core;
 namespace HuesoOxido.Camera
 {
     /// <summary>
-    /// Una sola camara con dos perspectivas intercambiables (tecla V) y transicion suave.
-    /// Tercera persona: cámara al hombro con colision. En vehiculo se fuerza tercera persona.
+    /// Camara del jugador. DECISION DE DISEÑO: a pie el juego es solo en PRIMERA PERSONA (<see cref="firstPersonOnly"/>, activado). En el vehiculo
+    /// se elige con V entre la CABINA (puesto del conductor) y la camara EXTERIOR de seguimiento, al estilo de los juegos de conduccion; se recuerda
+    /// la eleccion. El codigo de tercera persona a pie (camara al hombro con colision) se conserva apagado por si mas adelante hay multijugador.
     /// </summary>
     public sealed class CameraRig : MonoBehaviour, IViewState
     {
-        [Header("Tercera persona")]
+        [Header("Modo")]
+        [SerializeField] bool firstPersonOnly = true;
+        [Header("Tercera persona (apagada)")]
         [SerializeField] float thirdDistance = 3.1f;
         [SerializeField] float shoulderOffset = 0.55f;
         [SerializeField] float thirdHeightBoost = 0.18f;
@@ -35,6 +38,9 @@ namespace HuesoOxido.Camera
         bool _vehicleMode;
         float _vehicleDistance = 6.5f;
         ViewMode _wanted = ViewMode.ThirdPerson;
+        bool _vehicleFirst, _hasCabin;
+        Vector3 _vehicleEye;
+        float _lastVehicleYaw;
 
         public ViewMode Mode => _wanted;
         public float FirstPersonWeight => _fpWeight;
@@ -49,29 +55,69 @@ namespace HuesoOxido.Camera
             _target = player; _pivotHeight = playerEyeHeight;
             _tpDistance = thirdDistance;
             _cam.nearClipPlane = 0.05f;
+            if (firstPersonOnly) _wanted = ViewMode.FirstPerson;
             _fpWeight = _wanted == ViewMode.FirstPerson ? 1f : 0f;
         }
 
         public void SetMode(ViewMode mode)
         {
-            if (_vehicleMode && mode == ViewMode.FirstPerson) return;
+            if (firstPersonOnly && mode != ViewMode.FirstPerson) return;
+            if (_vehicleMode && !_vehicleFirst && mode == ViewMode.FirstPerson) return;
             if (_wanted == mode) return;
             _wanted = mode;
             ModeChanged?.Invoke(mode);
         }
 
-        public void EnterVehicle(Transform vehicle, float distance)
+        /// <summary>
+        /// Sube al vehiculo. En primera persona (el modo del juego) la camara va en el puesto del conductor (<paramref name="driverEyeLocal"/>, en el
+        /// espacio del vehiculo) y la vista gira junto con el vehiculo; sin ese dato se usa la camara de seguimiento en tercera persona.
+        /// </summary>
+        public void EnterVehicle(Transform vehicle, float distance, Vector3? driverEyeLocal = null)
         {
             _vehicleMode = true;
-            _vehicleDistance = distance;
             _target = vehicle;
+            _vehicleDistance = distance;
             _pivotHeight = () => 1.7f;
-            if (_wanted != ViewMode.ThirdPerson) { _wanted = ViewMode.ThirdPerson; ModeChanged?.Invoke(_wanted); }
+            if (driverEyeLocal.HasValue)
+            {
+                _vehicleEye = driverEyeLocal.Value;
+                _hasCabin = true;
+                SetVehicleCamera(LoadCabinPreference());
+                return;
+            }
+            _hasCabin = false;
+            SetVehicleCamera(false);
         }
+
+        const string CabinPrefKey = "ht_vehicle_cabin";
+        static bool LoadCabinPreference() { try { return PlayerPrefs.GetInt(CabinPrefKey, 1) != 0; } catch (Exception) { return true; } }
+        static void SaveCabinPreference(bool cabin) { try { PlayerPrefs.SetInt(CabinPrefKey, cabin ? 1 : 0); PlayerPrefs.Save(); } catch (Exception) { } }
+
+        /// <summary>Cabina (puesto del conductor) o exterior (seguimiento). Si el vehiculo no tiene puesto de conductor definido, siempre exterior.</summary>
+        void SetVehicleCamera(bool cabin)
+        {
+            cabin &= _hasCabin;
+            _vehicleFirst = cabin;
+            if (cabin)
+            {
+                _lastVehicleYaw = _target.eulerAngles.y;
+                _look.SetRotation(_lastVehicleYaw, 6f);
+                _wanted = ViewMode.FirstPerson; _fpWeight = 1f; _fpVelocity = 0f;
+            }
+            else
+            {
+                if (_wanted != ViewMode.ThirdPerson) { _wanted = ViewMode.ThirdPerson; ModeChanged?.Invoke(_wanted); }
+                _fpWeight = 0f; _fpVelocity = 0f;
+                _look.SetRotation(_target.eulerAngles.y, 12f);
+            }
+        }
+
+        public bool VehicleCabinView => _vehicleMode && _vehicleFirst;
 
         public void ExitVehicle()
         {
-            _vehicleMode = false;
+            _vehicleMode = false; _vehicleFirst = false;
+            if (firstPersonOnly) { _wanted = ViewMode.FirstPerson; _fpWeight = 1f; _fpVelocity = 0f; }
             _target = _playerRoot;
             _pivotHeight = _playerEye;
         }
@@ -82,7 +128,24 @@ namespace HuesoOxido.Camera
             float dt = Time.deltaTime;
 
             if (_input != null && _input.ToggleViewPressed)
-                SetMode(_wanted == ViewMode.ThirdPerson ? ViewMode.FirstPerson : ViewMode.ThirdPerson);
+            {
+                if (_vehicleMode && _hasCabin) { bool cabin = !_vehicleFirst; SetVehicleCamera(cabin); SaveCabinPreference(cabin); }     // V en el vehiculo: cabina <-> exterior
+                else if (!firstPersonOnly) SetMode(_wanted == ViewMode.ThirdPerson ? ViewMode.FirstPerson : ViewMode.ThirdPerson);
+            }
+
+            if (_vehicleFirst)
+            {
+                // Puesto del conductor: la mirada gira con el vehiculo (la cabeza va "pegada" a la cabina) y el jugador puede mirar alrededor
+                float vy = _target.eulerAngles.y;
+                _look.SetRotation(_look.Yaw + Mathf.DeltaAngle(_lastVehicleYaw, vy), _look.Pitch);
+                _lastVehicleYaw = vy;
+                _fpWeight = 1f; _fpVelocity = 0f;
+                transform.position = _target.TransformPoint(_vehicleEye);
+                transform.rotation = Quaternion.Euler(_look.Pitch, _look.Yaw, 0f);
+                _cam.fieldOfView = firstFov;
+                _body?.SetVisible(false);
+                return;
+            }
 
             float goal = _wanted == ViewMode.FirstPerson ? 1f : 0f;
             _fpWeight = Mathf.SmoothDamp(_fpWeight, goal, ref _fpVelocity, blendTime);

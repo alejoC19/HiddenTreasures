@@ -6,7 +6,9 @@ using HuesoOxido.Core;
 namespace HuesoOxido.UI
 {
     /// <summary>
-    /// Barra de herramientas en pantalla (teclas 1 a 9): nombre, herramienta en mano, bloqueada o rota, desgaste y bateria de la linterna.
+    /// Barra de herramientas en pantalla (teclas 1 a 9): medallones con el icono de lo que el jugador puso en cada tecla (menu radial, Q).
+    /// Amarillo = herramienta en mano, verde = encendida o puesta (linterna, brujula, lampara), rojo = rota, apagado = vacia o sin tener.
+    /// Abajo, desgaste de las herramientas y bateria de la linterna. Arte: Kenney UI Pack e Input Prompts (CC0), iconos de game-icons.net (CC BY 3.0).
     /// Solo lee el <see cref="ToolBelt"/>; no cambia nada.
     /// </summary>
     public sealed class HotbarView : MonoBehaviour
@@ -20,36 +22,43 @@ namespace HuesoOxido.UI
             public Func<bool> Visible;
         }
 
-        const float CellW = 80f, CellH = 56f, Gap = 6f;
-        static readonly Color Ready = new Color(0.06f, 0.055f, 0.045f, 0.72f), Active = new Color(0.50f, 0.36f, 0.14f, 0.95f),
-                              Locked = new Color(0.03f, 0.03f, 0.03f, 0.45f), Broken = new Color(0.42f, 0.10f, 0.08f, 0.85f);
+        const float Size = 76f, Gap = 10f;
+        static readonly Color Ink = new Color(0.14f, 0.12f, 0.10f);
 
-        sealed class Cell { public Image Back; public Text Num, Name; public RectTransform Bar; public Image BarBack; public int State = -1; public EquipmentKind? Shown; public bool ShownInit; }
+        sealed class Cell
+        {
+            public Image Back, Icon, Key; public RectTransform Bar; public Image BarBack;
+            public int State = -1; public EquipmentKind? Shown; public bool ShownInit;
+        }
 
         Deps _d;
         GameObject _root;
-        readonly Cell[] _cells = new Cell[9];
+        readonly Cell[] _cells = new Cell[ToolBelt.SlotCount];
 
         public void Initialize(Transform canvas, Deps deps)
         {
             _d = deps;
             var row = UiFactory.Rect("Hotbar", canvas);
             _root = row.gameObject;
-            float total = 9 * CellW + 8 * Gap;
-            UiFactory.Place(row, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(total, CellH));
-            for (int i = 0; i < 9; i++)
+            float total = ToolBelt.SlotCount * Size + (ToolBelt.SlotCount - 1) * Gap;
+            UiFactory.Place(row, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 58f), new Vector2(total, Size + 20f));
+            for (int i = 0; i < ToolBelt.SlotCount; i++)
             {
                 var c = new Cell();
-                c.Back = UiFactory.Panel(row, "Slot" + (i + 1), Ready);
-                UiFactory.Place(c.Back.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(i * (CellW + Gap), 0f), new Vector2(CellW, CellH));
-                c.Num = UiFactory.Label(c.Back.transform, (i + 1).ToString(), 13, UiFactory.Muted, TextAnchor.UpperLeft, FontStyle.Bold);
-                UiFactory.Region(c.Num.rectTransform, 0.06f, 0.62f, 0.5f, 1f);
-                c.Name = UiFactory.Label(c.Back.transform, "", 14, UiFactory.TextColor, TextAnchor.MiddleCenter, FontStyle.Bold);
-                c.Name.horizontalOverflow = HorizontalWrapMode.Overflow; c.Name.verticalOverflow = VerticalWrapMode.Overflow;
-                UiFactory.Region(c.Name.rectTransform, 0f, 0.22f, 1f, 0.7f);
-                c.Bar = UiFactory.Bar(c.Back.transform, "Bar", UiFactory.Good, out c.BarBack);
-                UiFactory.Region(c.BarBack.rectTransform, 0.08f, 0.07f, 0.92f, 0.17f);
-                c.Bar.anchorMin = new Vector2(0f, 0f); c.Bar.anchorMax = new Vector2(1f, 0f);
+                c.Back = UiFactory.Panel(row, "Slot" + (i + 1), Color.white);
+                c.Back.sprite = UiSkin.Get("Kit/round_grey");
+                UiFactory.Place(c.Back.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(i * (Size + Gap), 0f), new Vector2(Size, Size));
+                c.Back.raycastTarget = false;
+                c.Icon = UiFactory.Panel(c.Back.transform, "Icon", Ink);
+                UiFactory.Region(c.Icon.rectTransform, 0.2f, 0.2f, 0.8f, 0.8f);
+                c.Icon.preserveAspect = true; c.Icon.raycastTarget = false;
+                c.Key = UiFactory.Panel(c.Back.transform, "Key", Color.white);
+                c.Key.sprite = UiSkin.Key(ToolIcons.KeyOf(i));
+                UiFactory.Place(c.Key.rectTransform, new Vector2(0f, 1f), new Vector2(0.45f, 0.55f), Vector2.zero, new Vector2(30f, 30f));
+                c.Key.preserveAspect = true; c.Key.raycastTarget = false;
+                c.Bar = UiFactory.Bar(row, "Bar" + (i + 1), UiFactory.Good, out c.BarBack);
+                UiFactory.Place(c.BarBack.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(i * (Size + Gap) + 8f, -Size - 4f), new Vector2(Size - 16f, 11f));
+                c.BarBack.raycastTarget = false;
                 _cells[i] = c;
             }
             _root.SetActive(false);
@@ -64,12 +73,17 @@ namespace HuesoOxido.UI
             if (_root.activeSelf != visible) _root.SetActive(visible);
             if (!visible) return;
             var belt = _d.Belt;
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < ToolBelt.SlotCount; i++)
             {
                 var c = _cells[i];
                 var av = belt.AvailabilityOfSlot(i);
                 var kindAt = belt.KindAt(i);
-                if (!c.ShownInit || kindAt != c.Shown) { c.Shown = kindAt; c.ShownInit = true; c.Name.text = kindAt.HasValue ? ToolBelt.NameOfKind(kindAt.Value) : "—"; c.State = -1; }
+                if (!c.ShownInit || kindAt != c.Shown)
+                {
+                    c.Shown = kindAt; c.ShownInit = true; c.State = -1;
+                    var icon = kindAt.HasValue ? UiSkin.Icon(ToolIcons.Of(kindAt.Value)) : UiSkin.Get("Kit/cross");
+                    c.Icon.sprite = icon; c.Icon.enabled = icon != null;
+                }
                 bool on = false;
                 if (kindAt.HasValue)
                 {
@@ -81,14 +95,18 @@ namespace HuesoOxido.UI
                         default: on = belt.ActiveSlot == i; break;
                     }
                 }
-                int state = av == ToolAvailability.Locked || av == ToolAvailability.Empty ? 0 : (av == ToolAvailability.Broken ? 1 : (on ? 3 : 2));
+                // 0 apagada, 1 rota, 2 lista, 3 en mano / encendida (amarilla), 4 encendida (verde)
+                int state = av == ToolAvailability.Locked || av == ToolAvailability.Empty ? 0 : (av == ToolAvailability.Broken ? 1 : (on ? (kindAt.Value == EquipmentKind.Flashlight || kindAt.Value == EquipmentKind.Compass || kindAt.Value == EquipmentKind.WorkLight ? 4 : 3) : 2));
                 if (state != c.State)
                 {
                     c.State = state;
-                    c.Back.color = state == 0 ? Locked : (state == 1 ? Broken : (state == 3 ? Active : Ready));
-                    c.Name.color = state == 0 ? new Color(1f, 1f, 1f, 0.35f) : UiFactory.TextColor;
+                    string sprite = state == 3 ? "round_yellow" : (state == 4 ? "round_green" : (state == 1 ? "round_red" : "round_grey"));
+                    c.Back.sprite = UiSkin.Get("Kit/" + sprite);
+                    float a = state == 0 ? 0.42f : 1f;
+                    c.Back.color = new Color(1f, 1f, 1f, a);
+                    c.Icon.color = new Color(Ink.r, Ink.g, Ink.b, a);
+                    c.Key.color = new Color(1f, 1f, 1f, a);
                 }
-                // Barra inferior: desgaste de las herramientas que se gastan, bateria de la linterna
                 var kind = kindAt ?? EquipmentKind.Radio;   // Radio: valor de relleno, no se gasta ni tiene bateria
                 if (kindAt.HasValue && ToolBelt.WearsOut(kind) && av != ToolAvailability.Locked && av != ToolAvailability.Empty)
                 {

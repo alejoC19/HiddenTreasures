@@ -2,17 +2,32 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using HuesoOxido.Survival;
 using HuesoOxido.UI;
 
 namespace HuesoOxido.Core.EditorTools
 {
     /// <summary>
-    /// Fotografia el reloj de pulsera y la brujula del HUD sobre un fondo neutro con el MISMO codigo del juego. No es gameplay.
-    /// Batch: -executeMethod HuesoOxido.Core.EditorTools.HudCheck.RunBatch (HT_HUD_OUT = carpeta de salida)
+    /// Fotografia la interfaz con el MISMO codigo del juego sobre un fondo de bosque: barra de herramientas, menu radial (rueda y cambio de tecla)
+    /// y el menu de pausa con el kit. No es gameplay. Batch: -executeMethod HuesoOxido.Core.EditorTools.HudCheck.RunBatch (HT_HUD_OUT = carpeta de salida)
     /// </summary>
     public static class HudCheck
     {
+        sealed class FakeMenu : IMenuActions
+        {
+            public bool HasSave => true;
+            public HuesoOxido.Economy.GarageService Garage => null;
+            public float Sensitivity { get; set; } = 1f;
+            public string QualityLabel => "Alta";
+            public void CycleQuality() { }
+            public void StartNewGame() { }
+            public void ContinueGame() { }
+            public void ContinueFromPause() { }
+            public void SaveGame() { }
+            public void LoadGame() { }
+            public void ReturnToMainMenu() { }
+            public void QuitGame() { }
+        }
+
         public static void RunBatch()
         {
             try { Run(); EditorApplication.Exit(0); }
@@ -32,35 +47,41 @@ namespace HuesoOxido.Core.EditorTools
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920f, 1080f); scaler.matchWidthOrHeight = 0.5f;
 
-            var view = new GameObject("WatchCompass").AddComponent<WatchCompassView>();
-            float hour = 17.7f; float heading = 47f;
-            var clock = new GameClock(hour, 3);
-            view.Initialize(canvas.transform, new WatchCompassView.Deps { Clock = clock, Heading = () => heading, Visible = () => true }, true);
-            string[] names = { "tardecita_ne", "manana_n", "noche_so" };
-            float[] hours = { 17.7f, 9.2f, 22.4f }; float[] heads = { 47f, 358f, 228f };
-            for (int i = 0; i < names.Length; i++)
-            {
-                clock.Set(hours[i], 3 + i); heading = heads[i];
-                view.SetState(true, true); view.Refresh();
-                Canvas.ForceUpdateCanvases();
-                PreviewRenderer.Capture(cam, Path.Combine(outDir, "hud_" + names[i] + ".png"));
-            }
-
-            // Barra de herramientas: pala gastada en la mano, minipala comprada, pico sin comprar, linterna encendida con bateria a medias
+            // Equipo: pala gastada en la mano, minipala, pico y lampara comprados, linterna encendida con bateria a medias, ranura 6 vacia, cepillo sin tener
             var loadout = Loadout.ExplorerStart();
             loadout.Grant("eq_trowel"); loadout.Equip("eq_trowel");
+            loadout.Grant("eq_pick"); loadout.Grant("eq_worklight");
             var belt = new ToolBelt(loadout);
+            belt.Assign(8, EquipmentKind.WorkLight); belt.Assign(5, null);
             belt.TrySelect(3);
             for (int i = 0; i < 8; i++) belt.WearFromDig(EquipmentKind.Shovel, SoilKind.Rocky);
             belt.ToggleLight(); belt.Tick(240f);
+
             var bar = new GameObject("Hotbar").AddComponent<HotbarView>();
-            bar.Initialize(canvas.transform, new HotbarView.Deps { Belt = belt, CompassOn = () => true, Visible = () => true });
+            bar.Initialize(canvas.transform, new HotbarView.Deps { Belt = belt, CompassOn = () => true, WorkLightOn = () => false, Visible = () => true });
             bar.Refresh();
-            view.SetState(true, false); view.Refresh();
-            clock.Set(21.6f, 3);
+            Shot(cam, outDir, "00_warmup");
+            Shot(cam, outDir, "01_barra");
+
+            var radial = new GameObject("Radial").AddComponent<RadialMenuView>();
+            radial.Initialize(canvas.transform, new RadialMenuView.Deps { Belt = belt, Input = null, CompassOn = () => true, WorkLightOn = () => false });
+            radial.PreviewState(false, -1, 3);
             Canvas.ForceUpdateCanvases();
-            PreviewRenderer.Capture(cam, Path.Combine(outDir, "hud_hotbar.png"));
+            Shot(cam, outDir, "02_radial_rueda");
+            radial.PreviewState(true, 5, 5);
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "03_radial_cambiar");
+            radial.gameObject.SetActive(false);
+
+            var menuGo = new GameObject("Menu");
+            var menu = menuGo.AddComponent<MenuView>();
+            menu.Initialize(canvas.transform, new FakeMenu());
+            menu.OpenPause();
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "04_pausa");
             Debug.Log("[HUD] listo");
         }
+
+        static void Shot(UnityEngine.Camera cam, string dir, string name) => PreviewRenderer.Capture(cam, Path.Combine(dir, name + ".png"));
     }
 }

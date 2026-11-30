@@ -22,6 +22,21 @@ namespace HuesoOxido.Core.EditorTools
 
         void OnPreprocessTexture()
         {
+            // Interfaz (Resources/UI: marcos y botones de Kenney, iconos de game-icons.net): nitidos, sin mipmaps ni compresion
+            if (assetPath.Replace('\\', '/').Contains("/Resources/UI/"))
+            {
+                var ui = (TextureImporter)assetImporter;
+                ui.textureType = TextureImporterType.Default;
+                ui.sRGBTexture = true;
+                ui.mipmapEnabled = false;
+                ui.wrapMode = TextureWrapMode.Clamp;
+                ui.filterMode = FilterMode.Bilinear;
+                ui.maxTextureSize = 512;
+                ui.isReadable = false;
+                ui.alphaIsTransparency = true;
+                ui.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (!assetPath.Contains("/Resources/Art/")) return;
             var ti = (TextureImporter)assetImporter;
             string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);

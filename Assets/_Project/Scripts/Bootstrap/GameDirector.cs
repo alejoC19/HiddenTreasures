@@ -71,6 +71,7 @@ namespace HuesoOxido.Core
             _s.Upgrades.Changed += ApplyUpgrades;
             _c.Vehicle.DriverChanged += driving =>
             {
+                if (driving) _s.Notifier.Post("V: cambiar la cámara (cabina / exterior)");
                 _c.Sensor.enabled = !driving;
                 _c.Detector.DetectorEnabled = !driving;
             };

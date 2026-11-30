@@ -90,7 +90,7 @@ namespace HuesoOxido.Vehicle
             _enterFrame = Time.frameCount;
             _motor.ControlEnabled = false;
             _player.SetActive(false);
-            _rig.EnterVehicle(transform, 7.2f);
+            _rig.EnterVehicle(transform, 7.2f, PlaceholderVehicle.DriverEye);
             DriverChanged?.Invoke(true);
         }
 

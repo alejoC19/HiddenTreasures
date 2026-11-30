@@ -12,6 +12,8 @@ namespace HuesoOxido.Vehicle
     public static class PlaceholderVehicle
     {
         public static float WheelRadius = 0.38f;
+        /// <summary>Donde van los ojos del conductor (espacio del vehiculo): la camara en primera persona. La camioneta vieja lo calcula de sus cristales.</summary>
+        public static Vector3 DriverEye = new Vector3(-0.38f, 1.08f, 0.25f);
         /// <summary>Posiciones (en el espacio del vehiculo) de faros delanteros y luces traseras; las llena Build.</summary>
         public static readonly Vector3[] FrontLamps = { new Vector3(-0.7f, 0.5f, 2.0f), new Vector3(0.7f, 0.5f, 2.0f) };
         public static readonly Vector3[] RearLamps = { new Vector3(-0.8f, 0.55f, -2.0f), new Vector3(0.8f, 0.55f, -2.0f) };
@@ -38,11 +40,13 @@ namespace HuesoOxido.Vehicle
 
         public const string OldPickupSpecPath = "Art/Vehicles/pickup_old_vehicle";
 
+        [System.Serializable] sealed class GlassBox { public float[] min, max; }
         [System.Serializable] sealed class WheelSet { public float[] FL, FR, RL, RR; }
         [System.Serializable] sealed class OldPickupSpec
         {
             public float length, width, height, bodyBottom, bodyTop, wheelRadius, wheelWidth;
             public WheelSet wheels;
+            public GlassBox glass;
         }
 
         /// <summary>
@@ -89,6 +93,9 @@ namespace HuesoOxido.Vehicle
                 mounts[i] = new Vector3(c.x, 0.35f, c.z);
             }
             WheelRadius = Mathf.Max(0.25f, spec.wheelRadius);
+            // Ojos del conductor: asiento izquierdo, justo detras del parabrisas, un poco por encima del borde bajo de los cristales
+            if (spec.glass != null && spec.glass.min != null && spec.glass.max != null && spec.glass.min.Length >= 3 && spec.glass.max.Length >= 3)
+                DriverEye = new Vector3(-0.36f, GroundBelowRoot + spec.glass.min[1] + 0.14f, (spec.glass.min[2] + spec.glass.max[2]) * 0.5f - 0.22f);
 
             var box = root.gameObject.AddComponent<BoxCollider>();
             float bottom = GroundBelowRoot + 0.55f, top = Mathf.Max(bottom + 0.8f, GroundBelowRoot + spec.bodyTop - 0.1f);

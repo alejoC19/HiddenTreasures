@@ -63,7 +63,10 @@ async function writeVariant(file, keep) {
 const tireIdx = nodes.indexOf(tires[0]);
 await writeVariant(`${name}_body_norm.glb`, n => !isWheel(n));
 await writeVariant(`${name}_wheel_norm.glb`, (n, i) => i === tireIdx);
-const info = { name, length: targetLength, width: bbR.size[0], height: bbR.size[1] + 0, bodyBottom, bodyTop, wheelRadius: radius, wheelWidth: width,
+// Cristales (parabrisas y ventanas): su caja en el marco final sirve para poner la camara del conductor en la cabina
+const glassR = glass.map(rot); const gb = glassR.length ? bbox(glassR) : null;
+const glassBox = gb ? { min: gb.mn.map((v, a) => +(v + T[a]).toFixed(4)), max: gb.mx.map((v, a) => +(v + T[a]).toFixed(4)) } : null;
+const info = { name, length: targetLength, glass: glassBox, width: bbR.size[0], height: bbR.size[1] + 0, bodyBottom, bodyTop, wheelRadius: radius, wheelWidth: width,
   wheels: { FL: null, FR: null, RL: null, RR: null }, frontAxis: f, scale: s };
 for (const w of wheels) { const key = (w[2] > 0 ? 'F' : 'R') + (w[0] < 0 ? 'L' : 'R'); info.wheels[key] = w.map(v => +v.toFixed(4)); }
 fs.writeFileSync(path.join(outDir, `${name}_vehicle.json`), JSON.stringify(info, null, 1));
