@@ -142,3 +142,8 @@ Procesados con `tools/art/prep.mjs` (LODs y texturas aparte); modificados: optim
 | Marcos, botones, redondeles, casillas y barras de `Resources/UI/Kit` (todo el juego) | [Kenney UI Pack - Adventure](https://kenney.nl/assets/ui-pack-adventure) — Kenney | CC0 |
 
 Se reescalaron a nueve zonas y se variaron de tono (selección, disponible, roto) con `tools/art/build_kit.py`. Reemplazan al kit gris de [Kenney UI Pack](https://kenney.nl/assets/ui-pack) usado antes.
+
+### Personaje (retrato de la pantalla de la mesa)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| `Resources/Art/Models/Human` (persona animada, provisorio) | [Animated Human](https://opengameart.org/content/animated-human-low-poly) — Quaternius | CC0 |

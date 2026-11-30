@@ -15,6 +15,9 @@ namespace HuesoOxido.UI
         UnityEngine.Camera _cam;
         RenderTexture _rt;
         Animator _anim;
+        GameObject _humanModel;
+        AnimationClip _idle;
+        float _t;
         public RawImage Image { get; private set; }
 
         public static PortraitView Create(Transform parent, int width = 480, int height = 720)
@@ -35,7 +38,25 @@ namespace HuesoOxido.UI
             _stage = new GameObject("PortraitStage");
             _stage.transform.position = new Vector3(0f, StageY, 0f);
 
-            var prefab = Resources.Load<GameObject>("Art/Models/Soldier");
+            // Persona normal (Quaternius, CC0) con su animacion de reposo; si falta, el modelo anterior
+            var human = Resources.Load<GameObject>("Art/Models/Human/Human");
+            if (human != null)
+            {
+                var hm = Instantiate(human, _stage.transform);
+                hm.transform.localPosition = Vector3.zero;
+                hm.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+                foreach (var r in hm.GetComponentsInChildren<Renderer>()) { foreach (var m in r.sharedMaterials) if (m != null && m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.15f); }
+                // Se escala a 1,8 m de alto y se apoya en el piso, sea cual sea la unidad del archivo
+                var rs = hm.GetComponentsInChildren<Renderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
+                if (bb.size.y > 1e-4f) { float k = 1.8f / bb.size.y; hm.transform.localScale *= k; }
+                bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
+                hm.transform.position += new Vector3(_stage.transform.position.x - bb.center.x, _stage.transform.position.y - bb.min.y, _stage.transform.position.z - bb.center.z);
+                _humanModel = hm;
+                foreach (var c in Resources.LoadAll<AnimationClip>("Art/Models/Human/Human")) if (c.name.Contains("Idle")) _idle = c;
+                var a = hm.GetComponentInChildren<Animator>(); if (a != null) a.enabled = false;
+                if (_idle != null) _idle.SampleAnimation(hm, 0f);
+            }
+            var prefab = human == null ? Resources.Load<GameObject>("Art/Models/Soldier") : null;
             if (prefab != null)
             {
                 var model = Instantiate(prefab, _stage.transform);
@@ -69,6 +90,13 @@ namespace HuesoOxido.UI
             _stage.SetActive(false);
         }
 
+        void Update()
+        {
+            if (_humanModel == null || _idle == null || !_stage.activeSelf) return;
+            _t += Time.unscaledDeltaTime;                                 // la pantalla pausa el juego: el reposo corre con tiempo real
+            _idle.SampleAnimation(_humanModel, _t % Mathf.Max(0.1f, _idle.length));
+        }
+
         void AddLight(Vector3 local, Color c, float intensity)
         {
             var l = new GameObject("Light").AddComponent<Light>();
@@ -82,6 +110,7 @@ namespace HuesoOxido.UI
             if (_stage != null) _stage.SetActive(on);
             if (_cam != null) _cam.enabled = on;
             if (on && _anim != null) _anim.Update(0.4f);
+            if (on && _humanModel != null && _idle != null) _idle.SampleAnimation(_humanModel, 0.3f);
         }
 
         /// <summary>Dibuja un cuadro ahora (para las herramientas de comprobacion en modo edicion, sin bucle de juego).</summary>
