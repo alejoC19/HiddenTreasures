@@ -1,0 +1,74 @@
+{
+ "name": "pickup_old_body",
+ "height": 1.641993529552848,
+ "size": [
+  1.8969386779982984,
+  1.641993529552848,
+  4.700000000000001
+ ],
+ "materials": [
+  {
+   "name": "body",
+   "diff": "pickup_old_body_body_diff.jpg",
+   "nor": "pickup_old_body_body_nor.png",
+   "mr": "pickup_old_body_body_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "glass",
+   "diff": "pickup_old_body_glass_diff.png",
+   "nor": "pickup_old_body_glass_nor.png",
+   "mr": "pickup_old_body_glass_mr.png",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "interior",
+   "diff": "pickup_old_body_interior_diff.jpg",
+   "nor": "pickup_old_body_interior_nor.png",
+   "mr": "pickup_old_body_interior_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 3173,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 1512,
+   "ratio": 0.15
+  }
+ ]
+}

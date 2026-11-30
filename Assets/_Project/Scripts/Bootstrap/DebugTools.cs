@@ -42,6 +42,14 @@ namespace HuesoOxido.Core
             }
             if (kb.f7Key.wasPressedThisFrame) { _c.Motor.Teleport(_c.World.PlayerSpawn, 200f); Flash("Campamento"); }
             if (kb.f8Key.wasPressedThisFrame) { s.Energy.RestoreFull(); Flash("Energia llena"); }
+            if (kb.f10Key.wasPressedThisFrame)
+            {
+                // Cambia el modelo del vehiculo (Silverado <-> camioneta vieja): guarda y recarga el mundo.
+                string next = VehicleChoice.Toggle();
+                Flash("Vehiculo: " + (next == VehicleChoice.OldPickup ? "camioneta vieja" : "Silverado") + " (recargando...)");
+                _c.Save.Save();
+                BiomeSelection.SwitchTo(_c.World.Biome.Id, StartMode.Continue);
+            }
         }
 
         void GoToNextRelic()
@@ -92,7 +100,7 @@ namespace HuesoOxido.Core
                 "Dinero $" + s.Wallet.Money + "  Mochila " + s.Backpack.TotalWeight.ToString("0.0") + "/" + s.Backpack.CapacityKg.ToString("0.0") + " kg\n" +
                 "Mision: " + (s.Quests.HasQuest ? s.Quests.ProgressText : "-") + "   Reliquias " + relicsFound + "/" + relics + "   Sitios " + sitesFound + "/" + sites + "\n" +
                 "Sitio sin excavar mas cercano: " + (nearest < float.MaxValue ? nearest.ToString("0") + " m" : "-") + "   Senal " + _c.Detector.Signal.ToString("0.00") + "\n" +
-                "<b>F2</b> ir a reliquia  <b>F3</b> +$1000  <b>F4</b> +3 h  <b>F6</b> clima  <b>F7</b> campamento  <b>F8</b> energia  <b>F9</b> medir FPS";
+                "<b>F2</b> ir a reliquia  <b>F3</b> +$1000  <b>F4</b> +3 h  <b>F6</b> clima  <b>F7</b> campamento  <b>F8</b> energia  <b>F9</b> medir FPS  <b>F10</b> vehiculo";
             if (Time.unscaledTime < _flashUntil) text += "\n<color=#ffd24a>" + _flash + "</color>";
             GUI.Box(new Rect(Screen.width - 560, 10, 550, 190), GUIContent.none, _box);
             GUI.Label(new Rect(Screen.width - 550, 14, 535, 184), text, _style);

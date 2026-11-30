@@ -114,4 +114,4 @@ Variante nevada del pino (`pine_snow`): derivada de Pine Tree [Game-ready] (Wene
 | `pickup_old` (vehículo inicial, desgastada) | [An old pickup truck](https://sketchfab.com/3d-models/an-old-pickup-truck-d52c6ed3b0ee4d9eb562f875b3c448a4) | creosine |
 | `pickup_c10` (etapa intermedia, restaurada) | [Low Poly Car - Chevrolet C10 Pickup 1963](https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995) | ROH3D |
 
-Procesados con `tools/art/prep.mjs` (LODs, texturas aparte). Aún NO están conectados al juego: solo están importados y fotografiados en Unity.
+Procesados con `tools/art/prep.mjs` (LODs, texturas aparte). `pickup_old` se separó en carrocería y rueda con `tools/art/prep_vehicle.mjs` (`pickup_old_body`, `pickup_old_wheel`, medidas en `Resources/Art/Vehicles/pickup_old_vehicle.json`). Las cubiertas usan `old_tyre` de Poly Haven (CC0). `pickup_c10` está importada pero no se usa todavía.

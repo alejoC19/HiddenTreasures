@@ -20,6 +20,11 @@ namespace HuesoOxido.Vehicle
         /// <summary>Crea el cuerpo y devuelve los 4 pivotes de rueda (delanteras primero). Agrega el BoxCollider.</summary>
         public static Transform[] Build(Transform root, Vector3[] mounts)
         {
+            if (VehicleChoice.UseOldPickup)
+            {
+                var old = BuildFromOldPickup(root, mounts);
+                if (old != null) return old;
+            }
             var pickup = BuildFromPickup(root, mounts);
             if (pickup != null) return pickup;
             var real = BuildFromModel(root, mounts);
@@ -30,6 +35,88 @@ namespace HuesoOxido.Vehicle
         public const string PickupPath = "Art/Models/Silverado";
         const float GroundBelowRoot = -0.402f;     // en reposo el suelo queda ~0,40 m bajo el origen del vehiculo (suspension)
         const float PickupLength = 5.75f;          // largo real de una pickup de cabina doble (m)
+
+        public const string OldPickupSpecPath = "Art/Vehicles/pickup_old_vehicle";
+
+        [System.Serializable] sealed class WheelSet { public float[] FL, FR, RL, RR; }
+        [System.Serializable] sealed class OldPickupSpec
+        {
+            public float length, width, height, bodyBottom, bodyTop, wheelRadius, wheelWidth;
+            public WheelSet wheels;
+        }
+
+        /// <summary>
+        /// Camioneta vieja (Resources/Art/World/pickup_old_body + pickup_old_wheel, CC BY, ver CREDITS_ASSETS.md; medidas en
+        /// Resources/Art/Vehicles/pickup_old_vehicle.json, generadas por tools/art/prep_vehicle.mjs). El cuerpo y cada rueda son mallas
+        /// separadas; cada rueda cuelga de un pivote que mueve la fisica. Devuelve null si falta algo (se usa entonces la Silverado).
+        /// </summary>
+        static Transform[] BuildFromOldPickup(Transform root, Vector3[] mounts)
+        {
+            var specAsset = Resources.Load<TextAsset>(OldPickupSpecPath);
+            var body = ArtLibrary.Get("pickup_old_body");
+            var wheel = ArtLibrary.Get("pickup_old_wheel");
+            var tyre = ArtLibrary.Get("old_tyre");
+            if (specAsset == null || body == null || wheel == null) { Debug.LogWarning("[Vehiculo] Faltan los modelos de la camioneta vieja: se usa la Silverado."); return null; }
+            OldPickupSpec spec;
+            try { spec = JsonUtility.FromJson<OldPickupSpec>(specAsset.text); } catch { spec = null; }
+            if (spec == null || spec.wheels == null || spec.wheels.FL == null || spec.wheels.FR == null || spec.wheels.RL == null || spec.wheels.RR == null
+                || spec.wheels.FL.Length < 3 || spec.wheels.FR.Length < 3 || spec.wheels.RL.Length < 3 || spec.wheels.RR.Length < 3)
+            { Debug.LogWarning("[Vehiculo] Medidas de la camioneta vieja ilegibles: se usa la Silverado."); return null; }
+
+            var model = new GameObject("OldPickupModel").transform;
+            model.SetParent(root, false);
+            // el modelo trae y=0 en la base de la carroceria; las llantas llegan al suelo de reposo (GroundBelowRoot)
+            AddArt(model, "Body", body, new Vector3(0f, GroundBelowRoot + spec.bodyBottom, 0f), Vector3.one, 0f);
+
+            var centers = new[] { spec.wheels.FL, spec.wheels.FR, spec.wheels.RL, spec.wheels.RR };   // mismo orden que los pivotes: FL, FR, RL, RR
+            var pivots = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var c = new Vector3(centers[i][0], GroundBelowRoot + centers[i][1], centers[i][2]);
+                var pivot = new GameObject("Wheel" + i).transform;
+                pivot.SetParent(root, false);
+                pivot.localPosition = c;
+                // Llanta redonda real (old_tyre, Poly Haven CC0) sobre el centro de la rueda original: esta solo aporta el aro y queda
+                // oculta tras la cubierta. Sin la cubierta se usa la rueda entera.
+                if (tyre != null)
+                {
+                    AddArt(pivot, "Rim", wheel, new Vector3(0f, -wheel.Size.y * 0.5f * 0.8f, 0f), new Vector3(0.7f, 0.8f, 0.8f), 0f);
+                    float k = spec.wheelRadius * 2f / Mathf.Max(0.1f, tyre.Size.y);
+                    AddArt(pivot, "Tyre", tyre, new Vector3(0f, -tyre.Size.y * 0.5f * k, 0f), Vector3.one * k, 90f);   // el eje de la cubierta es Z: girarlo a X
+                }
+                else AddArt(pivot, "Tire", wheel, new Vector3(0f, -wheel.Size.y * 0.5f, 0f), Vector3.one, 0f);
+                pivots[i] = pivot;
+                mounts[i] = new Vector3(c.x, 0.35f, c.z);
+            }
+            WheelRadius = Mathf.Max(0.25f, spec.wheelRadius);
+
+            var box = root.gameObject.AddComponent<BoxCollider>();
+            float bottom = GroundBelowRoot + 0.55f, top = Mathf.Max(bottom + 0.8f, GroundBelowRoot + spec.bodyTop - 0.1f);
+            box.center = new Vector3(0f, (bottom + top) * 0.5f, 0f);
+            box.size = new Vector3(Mathf.Min(spec.width * 0.92f, 2.1f), top - bottom, spec.length * 0.94f);
+            float lampY = GroundBelowRoot + 0.8f, halfW = Mathf.Min(spec.width * 0.28f, 0.6f);
+            FrontLamps[0] = new Vector3(-halfW, lampY, spec.length * 0.5f - 0.15f); FrontLamps[1] = new Vector3(halfW, lampY, spec.length * 0.5f - 0.15f);
+            RearLamps[0] = new Vector3(-halfW, lampY + 0.1f, -spec.length * 0.5f + 0.1f); RearLamps[1] = new Vector3(halfW, lampY + 0.1f, -spec.length * 0.5f + 0.1f);
+            return pivots;
+        }
+
+        /// <summary>Instancia las mallas del LOD0 de un modelo de ArtLibrary bajo <paramref name="parent"/>.</summary>
+        static void AddArt(Transform parent, string name, ArtModel model, Vector3 localPos, Vector3 scale, float yaw)
+        {
+            var holder = new GameObject(name).transform;
+            holder.SetParent(parent, false);
+            holder.localPosition = localPos;
+            holder.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            holder.localScale = scale;
+            for (int i = 0; i < model.Materials.Length; i++)
+            {
+                var mesh = model.Meshes[0][i]; if (mesh == null) continue;
+                var g = new GameObject("m" + i); g.transform.SetParent(holder, false);
+                g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = model.Materials[i];
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
+        }
 
         static Bounds RootBounds(Transform root, IEnumerable<MeshFilter> filters)
         {

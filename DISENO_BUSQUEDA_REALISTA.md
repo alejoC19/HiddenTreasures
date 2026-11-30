@@ -57,3 +57,9 @@ Se **reutiliza** `Equipment`/`Loadout`/`EquipmentEffects` en vez de crear un sis
 - `ToolBelt`: ranuras 1 brújula, 2 linterna, 3 detector, 4 pala, 5 minipala, 6 pico, 7 cepillo, 8 localizador, 9 cámara. Herramienta bloqueada si no se posee; desgaste de pala, pico y minipala según suelo; se rompen y se reparan en el campamento (costo proporcional al daño); batería de linterna de 10 min por nivel de calidad. Ciclar con la rueda salta lo bloqueado.
 - **Pendiente de conexión** (necesita juego): `DigController` y `DetectorVisual` consultando el `ToolBelt`; teclas 1–9 en `GameInput`; menú radial; tipo de suelo por bioma; agacharse.
 - **Arte**: ninguno de los tres modelos nuevos (minipala, localizador, lámpara) existe aún. Se buscan modelos reales con licencia CC0/CC-BY (ya hay `wooden_lantern_01` en el proyecto como referencia de lámpara); no se generan formas por código.
+
+## 8. Camioneta vieja (conectada detrás de un interruptor)
+- Por defecto **sigue la Silverado**. La camioneta vieja (`pickup_old`, Sketchfab CC BY) se activa con **F10** (panel de depuración, F1; guarda y recarga el mundo), con `-htvehicle old` en la línea de comandos o con PlayerPrefs `ht_vehicle = old_pickup`.
+- `PlaceholderVehicle.BuildFromOldPickup`: carrocería y 4 ruedas como mallas separadas (las ruedas cuelgan de los pivotes que mueve la física, igual que antes); cubierta redonda real `old_tyre` (Poly Haven CC0). Si falta cualquier archivo, cae a la Silverado con un aviso en el log.
+- `tools/art/prep_vehicle.mjs` orienta el frente a +Z (por el vidrio de la cabina), escala al largo real (4,7 m) y apoya las llantas en y=0.
+- **Verificado**: Unity real en batch (sin GPU) con `VehicleCheck`: se arma con el mismo código del juego, 4 pivotes, ruedas en su sitio, frente hacia +Z, 4,70 × 1,90 × 1,89 m. **No verificado**: manejo, suspensión, colisiones y cámara con este modelo (hay que conducirlo).

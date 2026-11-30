@@ -1,0 +1,40 @@
+{
+ "name": "old_tyre",
+ "height": 0.6000000238418579,
+ "size": [
+  0.6000000238418579,
+  0.6000000238418579,
+  0.16499999910593033
+ ],
+ "materials": [
+  {
+   "name": "old_tyre",
+   "diff": "old_tyre_old_tyre_diff.jpg",
+   "nor": "old_tyre_old_tyre_nor.jpg",
+   "mr": "old_tyre_old_tyre_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2880,
+   "ratio": 1
+  },
+  {
+   "level": 1,
+   "tris": 1152,
+   "ratio": 0.4
+  }
+ ]
+}
