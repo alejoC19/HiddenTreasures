@@ -226,7 +226,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Det.gameObject.SetActive(!digging && !st.Char.HeldTool.HasValue);
             st.Det.SetParent(null, true);
             var tp = st.Player.transform;
-            Debug.Log("[PREVIEW] mano(local jugador)=" + tp.InverseTransformPoint(st.Char.RightHand.position).ToString("0.00") + " hombro=" + tp.InverseTransformPoint(st.Char.ArmRBone.position).ToString("0.00") + " izq=" + tp.InverseTransformPoint(st.Char.ArmLBone.position).ToString("0.00") + " dir(local)=" + tp.InverseTransformDirection(dir).ToString("0.00") + " pala activa=" + st.Char.Shovel.gameObject.activeSelf);
+            Debug.Log("[PREVIEW] mano(local jugador)=" + tp.InverseTransformPoint(st.Char.RightHand.position).ToString("0.00") + " hombro=" + tp.InverseTransformPoint(st.Char.ArmRBone.position).ToString("0.00") + " izq=" + tp.InverseTransformPoint(st.Char.ArmLBone.position).ToString("0.00") + " dir(local)=" + tp.InverseTransformDirection(dir).ToString("0.00") + " pala activa=" + st.Char.Shovel.gameObject.activeSelf + " escala mano=" + st.Char.RightHand.lossyScale.ToString("0.0000") + " escala soporte=" + st.Char.Shovel.lossyScale.ToString("0.0000") + " pos soporte=" + st.Char.Shovel.position.ToString("0.00"));
             st.Det.rotation = Quaternion.LookRotation(dir, Vector3.up);
             st.Det.position = st.Char.RightHand.position - dir * 0.04f;
         }

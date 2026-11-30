@@ -144,6 +144,11 @@ namespace HuesoOxido.Detection
             _root.SetParent(firstPerson ? _fpAnchor : _tpAnchor, false);
             _root.localPosition = Vector3.zero;
             _root.localRotation = Quaternion.identity;
+            // El hueso de la mano del personaje importado viene escalado (0,01): se compensa para que el detector mida lo que mide.
+            _root.localScale = Vector3.one;
+            var ls = _root.lossyScale;
+            if (ls.x > 1e-5f && ls.y > 1e-5f && ls.z > 1e-5f && (Mathf.Abs(ls.x - 1f) > 0.01f || Mathf.Abs(ls.y - 1f) > 0.01f || Mathf.Abs(ls.z - 1f) > 0.01f))
+                _root.localScale = new Vector3(1f / ls.x, 1f / ls.y, 1f / ls.z);
         }
 
         void LateUpdate()

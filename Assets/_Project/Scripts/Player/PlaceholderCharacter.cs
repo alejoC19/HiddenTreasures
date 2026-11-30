@@ -175,6 +175,10 @@ namespace HuesoOxido.Player
         {
             var holder = new GameObject("DigTools").transform;
             holder.SetParent(hand, false);
+            // Los huesos importados pueden venir escalados (p. ej. 0,01): el soporte compensa para que las herramientas midan lo que miden.
+            var ls = hand.lossyScale;
+            if (ls.x > 1e-5f && ls.y > 1e-5f && ls.z > 1e-5f && (Mathf.Abs(ls.x - 1f) > 0.01f || Mathf.Abs(ls.y - 1f) > 0.01f || Mathf.Abs(ls.z - 1f) > 0.01f))
+                holder.localScale = new Vector3(1f / ls.x, 1f / ls.y, 1f / ls.z);
             foreach (DigTool t in System.Enum.GetValues(typeof(DigTool)))
             {
                 var spec = HandToolSpecs.For(t);
