@@ -94,8 +94,10 @@ async function writeLod(level, ratio) {
     let idx = Uint32Array.from(g.idx); const pos = Float32Array.from(g.pos);
     if (ratio < 1) {
       const target = Math.max(60, Math.floor(idx.length * ratio / 3) * 3);
-      const [simp] = MeshoptSimplifier.simplify(idx, pos, 3, target, 0.08, ['Prune']);
-      idx = simp.length >= 6 ? simp : idx;
+      try {
+        const [simp] = MeshoptSimplifier.simplify(idx, pos, 3, target, 0.08, ['Prune']);
+        idx = simp.length >= 6 ? simp : idx;
+      } catch (e) { /* mallas con indices raros: se deja el LOD sin simplificar */ }
     }
     tris += idx.length / 3;
     const k = key.replace(/[^A-Za-z0-9]/g, '_');

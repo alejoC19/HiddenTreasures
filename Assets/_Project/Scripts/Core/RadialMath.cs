@@ -25,7 +25,10 @@ namespace HuesoOxido.Core
         public static float Y(int index, int count, float radius) => radius * (float)Math.Cos(SlotAngle(index, count) * Math.PI / 180.0);
     }
 
-    /// <summary>Nombre del icono (Resources/UI/Icons, game-icons.net) de cada herramienta, y de la imagen de tecla (Resources/UI/Keys, Kenney).</summary>
+    /// <summary>
+    /// Nombre del icono de cada herramienta y de la imagen de tecla (Resources/UI/Keys, Kenney). El icono de una herramienta es una "foto" de su
+    /// MODELO 3D REAL del juego (Resources/UI/Icons3D, hecha con IconBaker); si no hay modelo se usa un dibujo de game-icons.net (Resources/UI/Icons).
+    /// </summary>
     public static class ToolIcons
     {
         public static string Of(EquipmentKind k)
@@ -34,14 +37,14 @@ namespace HuesoOxido.Core
             {
                 case EquipmentKind.Compass: return "compass";
                 case EquipmentKind.Flashlight: return "flashlight";
-                case EquipmentKind.Detector: return "metal-detector";
+                case EquipmentKind.Detector: return "detector";
                 case EquipmentKind.Shovel: return "spade";
                 case EquipmentKind.Trowel: return "trowel";
-                case EquipmentKind.Pick: return "war-pick";
-                case EquipmentKind.Brush: return "paint-brush";
-                case EquipmentKind.Pinpointer: return "radar-sweep";
-                case EquipmentKind.Camera: return "photo-camera";
-                case EquipmentKind.WorkLight: return "lantern";
+                case EquipmentKind.Pick: return "pick";
+                case EquipmentKind.Brush: return "brush";
+                case EquipmentKind.Pinpointer: return "radar-sweep";      // PROVISORIO: todavia no hay un modelo 3D de localizador de mano
+                case EquipmentKind.Camera: return "camera";
+                case EquipmentKind.WorkLight: return "worklight";
                 default: return null;
             }
         }

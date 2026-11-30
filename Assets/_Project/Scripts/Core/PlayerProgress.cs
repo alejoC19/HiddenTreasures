@@ -13,9 +13,25 @@ namespace HuesoOxido.Core
 
         public const int MaxLevel = 20;
 
+        int _claimed = 1;
+
+        /// <summary>Experiencia acumulada (sube en el campo, con hallazgos y ventas).</summary>
         public int Xp { get; private set; }
-        public int Level => LevelFor(Xp);
-        public event Action<int> LevelUp;          // nivel alcanzado
+
+        /// <summary>
+        /// Nivel que el jugador YA reclamo. La experiencia se gana afuera, pero el nivel se sube en la mesa de trabajo de la casilla: asi las mochilas
+        /// y lo demas que desbloquea cada nivel dependen de volver a casa. Nunca supera a <see cref="ReachedLevel"/>.
+        /// </summary>
+        public int Level => Math.Min(_claimed, ReachedLevel);
+
+        /// <summary>Nivel que alcanzan los puntos de experiencia (puede estar por delante del reclamado).</summary>
+        public int ReachedLevel => LevelFor(Xp);
+
+        /// <summary>Cuantos niveles esperan en la mesa de trabajo.</summary>
+        public int PendingLevels => ReachedLevel - Level;
+
+        public event Action<int> LevelReached;     // la experiencia alcanza un nuevo nivel (todavia por reclamar)
+        public event Action<int> LevelUp;          // se reclama un nivel en la mesa
         public event Action Changed;
 
         public static int XpForLevel(int level) => Thresholds[Math.Max(1, Math.Min(MaxLevel, level)) - 1];
@@ -27,34 +43,51 @@ namespace HuesoOxido.Core
             return lvl;
         }
 
-        /// <summary>Avance dentro del nivel actual: 0..1 (1 en el nivel maximo).</summary>
+        /// <summary>Avance de la experiencia dentro del nivel alcanzado: 0..1 (1 en el nivel maximo).</summary>
         public float Progress01
         {
             get
             {
-                int lvl = Level;
+                int lvl = ReachedLevel;
                 if (lvl >= MaxLevel) return 1f;
                 int a = XpForLevel(lvl), b = XpForLevel(lvl + 1);
                 return Math.Max(0f, Math.Min(1f, (Xp - a) / (float)(b - a)));
             }
         }
 
-        public int XpToNext => Level >= MaxLevel ? 0 : XpForLevel(Level + 1) - Xp;
+        public int XpToNext => ReachedLevel >= MaxLevel ? 0 : XpForLevel(ReachedLevel + 1) - Xp;
 
-        /// <summary>Suma experiencia. Devuelve cuantos niveles se subieron (0 si ninguno).</summary>
+        /// <summary>Suma experiencia. Devuelve cuantos niveles nuevos se alcanzaron (quedan por reclamar en la casilla).</summary>
         public int Add(int xp)
         {
             if (xp <= 0) return 0;
-            int before = Level;
+            int before = ReachedLevel;
             Xp = (int)Math.Min((long)Xp + xp, int.MaxValue / 2);
-            int after = Level;
-            for (int l = before + 1; l <= after; l++) LevelUp?.Invoke(l);
+            int after = ReachedLevel;
+            for (int l = before + 1; l <= after; l++) LevelReached?.Invoke(l);
             Changed?.Invoke();
             return after - before;
         }
 
-        /// <summary>Carga el valor guardado (sin avisar de subidas de nivel).</summary>
-        public void Restore(int xp) { Xp = Math.Max(0, xp); Changed?.Invoke(); }
+        /// <summary>Reclama el siguiente nivel pendiente (en la mesa de trabajo). Devuelve false si no hay ninguno.</summary>
+        public bool ClaimLevel()
+        {
+            if (PendingLevels <= 0) return false;
+            _claimed = Level + 1;
+            LevelUp?.Invoke(_claimed);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Carga lo guardado (sin avisar). <paramref name="claimedLevel"/> &lt;= 0 = guardado viejo: se reclama todo lo alcanzado.</summary>
+        public void Restore(int xp, int claimedLevel = 0)
+        {
+            Xp = Math.Max(0, xp);
+            _claimed = claimedLevel <= 0 ? ReachedLevel : Math.Max(1, Math.Min(claimedLevel, ReachedLevel));
+            Changed?.Invoke();
+        }
+
+        public int ClaimedLevelForSave => Level;
 
         // ---- Cuanta experiencia da cada cosa ----
         public static int XpForFind(Rarity rarity, bool firstTime, bool relic)

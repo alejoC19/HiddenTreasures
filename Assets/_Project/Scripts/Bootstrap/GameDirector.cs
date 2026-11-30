@@ -65,6 +65,8 @@ namespace HuesoOxido.Core
             _s.Quests.Completed += OnQuestCompleted;
             _s.Pack.Changed += ApplyUpgrades;
             _s.Progress.LevelUp += OnLevelUp;
+            _s.Progress.LevelReached += OnLevelReached;
+            _s.Home.Changed += () => { var hv = _c.World.HomeRoot != null ? _c.World.HomeRoot.GetComponent<HomeVisual>() : null; if (hv != null) hv.Show(_s.Home.Stage); };
             _s.Trade.Sold += OnSold;
             if (!_s.Quests.HasQuest) _s.Quests.Start(QuestManager.RelicHunt());
             _c.Dig.Stroke += pos => DirtBit.Burst(pos + Vector3.up * 0.1f, 5, _dirt);
@@ -117,7 +119,8 @@ namespace HuesoOxido.Core
             var w = _c.World;
             Add(w.ShopPoint, () => "Mostrador: vender, restaurar, mejoras y permisos", _ => _c.Ui.OpenShop());
             Add(w.MuseumPoint, () => "Museo del campamento", _ => _c.Ui.OpenMuseum());
-            Add(w.TentPoint, () => "Dormir hasta la mañana (guarda la partida)", _ => Sleep());
+            Add(w.TentPoint, () => "Cama: dormir hasta la mañana (guarda la partida)", _ => Sleep());
+            Add(w.TablePoint, () => _s.Progress.PendingLevels > 0 ? "Mesa de trabajo: ¡tenés un nivel para subir!" : "Mesa de trabajo: nivel, mochilas y la casa", _ => _c.Ui.OpenShop());
             Add(w.FuelPoint, () => "Cargar combustible ($" + FuelPurchase.CostToFill(_s.Fuel) + " para llenar)", _ => BuyFuel());
 
             var display = new GameObject("Display").transform;
@@ -196,6 +199,11 @@ namespace HuesoOxido.Core
             _s.Notifier.Post("Vendiste " + count + (count == 1 ? " objeto" : " objetos") + " por <color=#" + UiFactory.Hex(UiFactory.Accent) + ">$" + total + "</color>");
             _c.Save.Save();
             _lastAutosave = Time.time;
+        }
+
+        void OnLevelReached(int level)
+        {
+            _s.Notifier.Post("<color=#" + UiFactory.Hex(UiFactory.Good) + ">Nivel " + level + " alcanzado.</color> Pasá por la mesa de la casilla para subirlo.");
         }
 
         void OnLevelUp(int level)
@@ -383,6 +391,9 @@ namespace HuesoOxido.Core
                 data.GroundWetness = s.Wetness.Value;
                 data.Xp = s.Progress.Xp;
                 data.BackpackTier = s.Pack.Tier;
+                data.ClaimedLevel = s.Progress.ClaimedLevelForSave;
+                data.Home = new HomeDto { Has = true, Stage = s.Home.Stage };
+                data.Home.Features.AddRange(s.Home.FeaturesSnapshot());
                 data.Tools = new ToolsDto { Has = true, Battery = s.Belt.BatterySeconds };
                 foreach (var kv in s.Belt.DurabilitySnapshot()) { data.Tools.Kinds.Add(kv.Key.ToString()); data.Tools.Levels.Add(kv.Value); }
                 data.Tools.Layout.AddRange(s.Belt.LayoutSnapshot());
@@ -421,7 +432,10 @@ namespace HuesoOxido.Core
                 GameSaveCodec.Restore(data, s.SaveState, _d.ApplyUpgrades);
                 s.Wetness.Set(data.GroundWetness);
                 s.Pack.Restore(data.BackpackTier);
-                if (data.Xp > 0) s.Progress.Restore(data.Xp);
+                // Casa: un guardado viejo (sin bloque) conserva la casilla con lo que ya tenia disponible.
+                if (data.Home != null && data.Home.Has) s.Home.Restore(data.Home.Stage, data.Home.Features);
+                else s.Home.Restore(0, new[] { Economy.HomeCatalog.Restoration });
+                if (data.Xp > 0) s.Progress.Restore(data.Xp, data.ClaimedLevel);
                 else
                 {
                     // Guardado anterior (sin experiencia): se estima de lo ya coleccionado para no volver al nivel 1

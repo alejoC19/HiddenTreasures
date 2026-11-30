@@ -3,7 +3,7 @@ using HuesoOxido.Survival;
 
 namespace HuesoOxido.Core
 {
-    /// <summary>Campamento base: mostrador, carpa, fogata, surtidor y museo. Placeholder con primitivas.</summary>
+    /// <summary>Campamento base: mostrador, casa (casilla), mesa de trabajo, fogata, surtidor y museo. Placeholder con primitivas.</summary>
     public static class CampBuilder
     {
         public static Vector3 Build(Transform parent, Vector3 center, WorldData data, GameClock clock = null)
@@ -38,18 +38,32 @@ namespace HuesoOxido.Core
             Part(PrimitiveType.Cube, "Crate", shop, wood, new Vector3(1.0f, 1.3f, 0f), new Vector3(0.6f, 0.4f, 0.5f), false);
             data.ShopPoint = Trigger(shop, "ShopTrigger", new Vector3(0f, 1.2f, -0.6f), new Vector3(4f, 2.4f, 3f));
 
-            // Carpa de descanso.
-            var tent = new GameObject("Tent").transform;
-            tent.SetParent(root, false);
-            tent.localPosition = new Vector3(-9f, 0f, 2f);
-            if (!ArtProp(tent, "tent", Vector3.zero, 90f, 1.15f))
+            // La casa (sede principal): casilla rodante vieja que se reemplaza por una cabaña al mejorarla. Modelos reales (Sketchfab CC BY).
+            var home = new GameObject("Home").transform;
+            home.SetParent(root, false);
+            home.localPosition = new Vector3(-10f, 0f, 3f);
+            data.HomeRoot = home;
+            var visual = home.gameObject.AddComponent<HomeVisual>();
+            foreach (var st in HuesoOxido.Economy.HomeCatalog.Stages)
             {
-                Part(PrimitiveType.Cube, "RoofL", tent, cloth, new Vector3(-0.95f, 1.1f, 0f), new Vector3(2.4f, 0.06f, 3.4f), false).transform.localRotation = Quaternion.Euler(0f, 0f, 48f);
-                Part(PrimitiveType.Cube, "RoofR", tent, cloth, new Vector3(0.95f, 1.1f, 0f), new Vector3(2.4f, 0.06f, 3.4f), false).transform.localRotation = Quaternion.Euler(0f, 0f, -48f);
-                Part(PrimitiveType.Cube, "Floor", tent, wood, new Vector3(0f, 0.04f, 0f), new Vector3(3f, 0.05f, 3.4f), false);
-                Part(PrimitiveType.Cube, "Bedroll", tent, red, new Vector3(0f, 0.15f, 0f), new Vector3(0.8f, 0.2f, 2.2f), false);
+                var m = ArtLibrary.Get(st.Asset);
+                if (m == null) continue;
+                var holder = new GameObject("Stage" + st.Index).transform; holder.SetParent(home, false);
+                // El largo de la casilla corre a lo largo de Z; las cabañas se miran hacia el campamento (+X).
+                float yaw = 0f;
+                ArtScatter.Spawn(m, holder, home.position, home.rotation * Quaternion.Euler(0f, yaw, 0f), 1f, true);
+                visual.Add(st.Index, holder.gameObject);
             }
-            data.TentPoint = Trigger(tent, "TentTrigger", new Vector3(0f, 1f, 0f), new Vector3(3.6f, 2.2f, 4f));
+            visual.Show(0);
+            data.TentPoint = Trigger(home, "BedTrigger", new Vector3(3.2f, 1f, 0f), new Vector3(2.4f, 2.2f, 4f));
+
+            // Mesa de trabajo junto a la casa (nivel, mochilas, mejoras de la casa).
+            var table = new GameObject("WorkTable").transform;
+            table.SetParent(root, false);
+            table.localPosition = new Vector3(-6.2f, 0f, 3f);
+            if (PropLibrary.Spawn("painted_wooden_table", table, Vector3.zero, 90f, 1f, true) == null)
+                Part(PrimitiveType.Cube, "Table", table, wood, new Vector3(0f, 0.45f, 0f), new Vector3(2.4f, 0.9f, 1f), true);
+            data.TablePoint = Trigger(table, "TableTrigger", new Vector3(0f, 1f, 0f), new Vector3(3.2f, 2.2f, 3.2f));
 
             // Fogata.
             var fire = new GameObject("Campfire").transform;
@@ -129,9 +143,9 @@ namespace HuesoOxido.Core
             PropLibrary.Spawn("wooden_bucket_01", root, new Vector3(-1.5f, 0f, 5.4f), 25f, 1f, false);
             PropLibrary.Spawn("wooden_ladder_02", root, new Vector3(-5.2f, 0f, 14.6f), 90f, 1f, false);
             var lamp = PropLibrary.Spawn("vintage_oil_lamp", shop, new Vector3(-0.8f, 1.1f, 0.05f), 20f, 1f, false, 0.4f);
-            var lantern = PropLibrary.Spawn("wooden_lantern_01", tent, new Vector3(1.9f, 0f, 1.3f), 0f, 1f, false, 0.35f);
+            var lantern = PropLibrary.Spawn("wooden_lantern_01", table, new Vector3(0f, 0.9f, 0f), 0f, 1f, false, 0.35f);
             AddNightLight(lamp != null ? lamp.transform : shop, new Vector3(0f, 0.25f, 0f), new Color(1f, 0.72f, 0.38f), 1.6f, 9f, clock);
-            AddNightLight(lantern != null ? lantern.transform : tent, new Vector3(0f, 0.3f, 0f), new Color(1f, 0.70f, 0.35f), 1.8f, 10f, clock);
+            AddNightLight(lantern != null ? lantern.transform : table, new Vector3(0f, 0.3f, 0f), new Color(1f, 0.70f, 0.35f), 1.8f, 10f, clock);
             AddNightLight(root, new Vector3(13f, 2.4f, -2f), new Color(1f, 0.85f, 0.6f), 1.3f, 10f, clock);
 
             // Cartel de entrada.

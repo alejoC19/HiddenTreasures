@@ -70,7 +70,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
             Capture(st.Cam, Path.Combine(dir, "_warmup.png")); File.Delete(Path.Combine(dir, "_warmup.png"));
             string only = System.Environment.GetEnvironmentVariable("HT_PREVIEW_ONLY");
-            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle";
+            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home";
             if (onlyVeh)
             {
                 var vt = st.Vehicle.transform;
@@ -79,7 +79,20 @@ namespace HuesoOxido.Core.EditorTools
                 Shot(st, dir, "32_camioneta_atras", 17.0f, WeatherKind.Clear, vt.TransformPoint(new Vector3(4.5f, 1.8f, -7f)), vt.position + Vector3.up * 1.0f, 48f);
                 Shot(st, dir, "33_camioneta_ruedas", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-3.2f, 0.7f, 2.6f)), vt.TransformPoint(new Vector3(-1f, 0.45f, 1.6f)), 50f);
             }
-            if (!onlyChar && !onlyForest && !onlyVeh && only != "biome")
+            if (onlyHome)
+            {
+                var hv = st.World.HomeRoot.GetComponent<HomeVisual>();
+                for (int stage = 0; stage < 3; stage++)
+                {
+                    hv.Show(stage);
+                    Shot(st, dir, "40_casa_etapa" + stage + "_frente", 17.3f, WeatherKind.Clear, camp + new Vector3(-1f, 1.8f, -3.5f), camp + new Vector3(-9f, 1.2f, 3f), 58f);
+                    Shot(st, dir, "41_casa_etapa" + stage + "_lado", 17.3f, WeatherKind.Clear, camp + new Vector3(-14f, 2.2f, -4f), camp + new Vector3(-9f, 1.2f, 3f), 55f);
+                }
+                hv.Show(0);
+                Shot(st, dir, "42_mesa", 17.3f, WeatherKind.Clear, camp + new Vector3(-3.6f, 1.6f, 1f), camp + new Vector3(-6.2f, 0.8f, 3f), 55f);
+                Shot(st, dir, "43_casa_noche", 22.0f, WeatherKind.Clear, camp + new Vector3(-2f, 1.8f, -3f), camp + new Vector3(-8f, 1.2f, 3f), 60f);
+            }
+            if (!onlyChar && !onlyForest && !onlyVeh && !onlyHome && only != "biome")
             {
             Shot(st, dir, "01_campamento_hora_dorada", 17.2f, WeatherKind.Clear, camp + new Vector3(12f, 2.4f, -7f), camp + new Vector3(-1f, 1.6f, 6f), 62f);
             Shot(st, dir, "02_ruinas_hora_dorada", 17.4f, WeatherKind.Clear, ruins + new Vector3(7f, 2.6f, -21f), ruins + new Vector3(0f, 2.2f, 0f), 62f);

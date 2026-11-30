@@ -123,3 +123,15 @@ Procesados con `tools/art/prep.mjs` (LODs, texturas aparte). `pickup_old` se sep
 | Imágenes de teclas (`Resources/UI/Keys`) | [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) — Kenney | CC0 |
 | Iconos de herramientas (`Resources/UI/Icons`) | [game-icons.net](https://game-icons.net): *compass*, *spade*, *mining*… de **Lorc**; *metal-detector*, *flashlight*, *trowel*, *war-pick*, *paint-brush*, *photo-camera*, *lantern*… de **Delapouite** (radar-sweep: Lorc) | **CC BY 3.0** (atribución obligatoria: https://creativecommons.org/licenses/by/3.0/) |
 Iconos de objetos de la mochila (game-icons.net, CC BY 3.0): *arrowhead*, *ammonite*, *key*, *battle-axe*, *book-cover*, *trilobite*, *gem-pendant*, *tooth*, *nails*, *rock*, *knapsack* — Lorc; *broken-pottery*, *two-coins*, *totem*, *amphora*, *ring*, *backpack* — Delapouite.
+
+### La casa del jugador (casilla rodante, cabañas), cepillo y mesa de trabajo
+| Uso | Título | Autor | Licencia |
+|---|---|---|---|
+| `home_caravan` (casilla inicial) | [FREE 1950s American Caravan](https://sketchfab.com/3d-models/free-1950s-american-caravan-a414984c0fab4e9aafb67df67ff1b221) | Libau Media | CC BY 4.0 |
+| `home_cabin_wood` (mejora 1) | [Wooden Cabin](https://sketchfab.com/3d-models/wooden-cabin-c90674a377864ac1b8fd141ad1917ee3) | donnichols | CC BY 4.0 |
+| `home_cabin_log` (mejora 2) | [Log Cabin](https://sketchfab.com/3d-models/log-cabin-07363bec96644674baa5877b63268e50) | Luis Gustavo | CC BY 4.0 |
+| `tool_brush` (cepillo, también ícono) | [Paint Brush](https://sketchfab.com/3d-models/paint-brush-6a43d21e94d244898414b86c5e1a90a7) | MushyDay | CC BY 4.0 |
+| `painted_wooden_table` (mesa de trabajo) | [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table) | Kirill Sannikov (Poly Haven) | CC0 |
+
+Los íconos de herramientas de `Resources/UI/Icons3D` son renders de los propios modelos del juego (`tools/` → `IconBaker`), con las licencias de cada modelo.
+Procesados con `tools/art/prep.mjs` (LODs y texturas aparte); modificados: optimizados y escalados.

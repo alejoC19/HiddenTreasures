@@ -74,11 +74,22 @@ namespace HuesoOxido.SaveSystem
         public ToolsDto Tools = new ToolsDto();   // desgaste de herramientas y bateria (guardados viejos: nuevo)
         public int Xp;                 // experiencia del jugador (guardados viejos: 0 = se estima de la coleccion)
         public int BackpackTier;       // mochila actual (0 = la vieja)
+        public int ClaimedLevel;       // nivel reclamado en la mesa de la casilla (0 = guardado viejo: todo lo alcanzado)
+        public HomeDto Home = new HomeDto();
         public float GroundWetness;    // 0..1: suelo mojado por lluvia reciente (guardados viejos: 0)
         public int SiteSeed;           // semilla de los sitios enterrados; 0 = disposicion fija anterior (guardados viejos)
         public string QuestId;
         public int QuestProgress;
         public bool QuestCompleted;
+    }
+
+    /// <summary>La casa del jugador: etapa (casilla, cabaña...) y mejoras compradas. Guardados viejos: sin bloque = casilla con todo lo que ya existia.</summary>
+    [System.Serializable]
+    public class HomeDto
+    {
+        public bool Has;
+        public int Stage;
+        public List<string> Features = new List<string>();
     }
 
     /// <summary>Estado de la barra de herramientas: desgaste por tipo (solo lo que no esta nuevo) y bateria de la linterna.</summary>

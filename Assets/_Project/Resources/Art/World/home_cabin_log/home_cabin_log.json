@@ -1,0 +1,176 @@
+{
+ "name": "home_cabin_log",
+ "height": 3.7999999999999994,
+ "size": [
+  6.017114385128349,
+  3.7999999999999994,
+  4.931300519335723
+ ],
+ "materials": [
+  {
+   "name": "Wood_00",
+   "diff": "home_cabin_log_Wood_00_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.7934409398420684
+  },
+  {
+   "name": "Log_00",
+   "diff": "home_cabin_log_Log_00_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "MiddleLog_01",
+   "diff": "home_cabin_log_MiddleLog_01_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "MiddleLog_00",
+   "diff": "home_cabin_log_MiddleLog_00_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "Roof",
+   "diff": "home_cabin_log_Roof_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "Bricks",
+   "diff": "home_cabin_log_Bricks_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "Ashes",
+   "diff": "home_cabin_log_Ashes_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "Log_01",
+   "diff": "home_cabin_log_Log_01_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  },
+  {
+   "name": "Straw",
+   "diff": "home_cabin_log_Straw_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.8211145618000169
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 4414,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 4219,
+   "ratio": 0.15
+  }
+ ]
+}

@@ -1,0 +1,380 @@
+{
+ "name": "home_caravan",
+ "height": 2.55,
+ "size": [
+  2.31857038696011,
+  2.55,
+  6.879283145522785
+ ],
+ "materials": [
+  {
+   "name": "chrome_shiny",
+   "diff": "home_caravan_chrome_shiny_diff.jpg",
+   "nor": "home_caravan_chrome_shiny_nor.jpg",
+   "mr": "home_caravan_chrome_shiny_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Glass",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0,
+    0,
+    0,
+    0.3640769143538147
+   ],
+   "metallic": 0,
+   "roughness": 0
+  },
+  {
+   "name": "aloominum",
+   "diff": "home_caravan_aloominum_diff.jpg",
+   "nor": null,
+   "mr": "home_caravan_aloominum_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Metallic",
+   "diff": null,
+   "nor": "home_caravan_Metallic_nor.jpg",
+   "mr": "home_caravan_Metallic_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.22312964484660888,
+    0.20315053180810405,
+    0.18976092337657827,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "wood",
+   "diff": "home_caravan_wood_diff.jpg",
+   "nor": "home_caravan_wood_nor.jpg",
+   "mr": "home_caravan_wood_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "Metal_painted",
+   "diff": null,
+   "nor": "home_caravan_Metal_painted_nor.jpg",
+   "mr": "home_caravan_Metal_painted_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.12641123436692486,
+    0.08393579770987902,
+    0.07006471929599002,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "woody",
+   "diff": "home_caravan_woody_diff.jpg",
+   "nor": null,
+   "mr": "home_caravan_woody_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "wood_varnished",
+   "diff": "home_caravan_wood_varnished_diff.jpg",
+   "nor": null,
+   "mr": "home_caravan_wood_varnished_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "CHASSIS",
+   "diff": "home_caravan_CHASSIS_diff.jpg",
+   "nor": null,
+   "mr": "home_caravan_CHASSIS_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "lorrymetal",
+   "diff": null,
+   "nor": "home_caravan_lorrymetal_nor.jpg",
+   "mr": "home_caravan_lorrymetal_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.0456274,
+    0.0227657,
+    0.0159119,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "canvas",
+   "diff": "home_caravan_canvas_diff.jpg",
+   "nor": "home_caravan_canvas_nor.jpg",
+   "mr": "home_caravan_canvas_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "brass",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.5975688967343775,
+    0.5975688967343775,
+    0.5975688967343775,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.15759458377560343
+  },
+  {
+   "name": "corrugated_metal",
+   "diff": null,
+   "nor": "home_caravan_corrugated_metal_nor.jpg",
+   "mr": "home_caravan_corrugated_metal_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.3762229337995918
+  },
+  {
+   "name": "black_002",
+   "diff": "home_caravan_black_002_diff.jpg",
+   "nor": "home_caravan_black_002_nor.jpg",
+   "mr": "home_caravan_black_002_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "duvet",
+   "diff": "home_caravan_duvet_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "pillow",
+   "diff": "home_caravan_pillow_diff.jpg",
+   "nor": "home_caravan_pillow_nor.jpg",
+   "mr": "home_caravan_pillow_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "leather",
+   "diff": null,
+   "nor": null,
+   "mr": "home_caravan_leather_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.013940499999999998,
+    0.007823170000000003,
+    0.004117179999999999,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "cushion",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.0412217,
+    0.0275825,
+    0.0217578,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "number_plate_diffuse",
+   "diff": "home_caravan_number_plate_diffuse_diff.png",
+   "nor": "home_caravan_number_plate_diffuse_nor.png",
+   "mr": "home_caravan_number_plate_diffuse_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.174545
+  },
+  {
+   "name": "tyre_texture_bake",
+   "diff": "home_caravan_tyre_texture_bake_diff.png",
+   "nor": "home_caravan_tyre_texture_bake_nor.png",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.601555
+  },
+  {
+   "name": "steelies_black",
+   "diff": null,
+   "nor": "home_caravan_steelies_black_nor.png",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.00941838,
+    0.00941838,
+    0.00941838,
+    1
+   ],
+   "metallic": 0.2,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 10610,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 5599,
+   "ratio": 0.15
+  }
+ ]
+}

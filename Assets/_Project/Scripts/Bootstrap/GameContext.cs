@@ -39,6 +39,8 @@ namespace HuesoOxido.Core
         /// <summary>Nivel del jugador (XP por hallazgos y ventas) y mochilas (se compran con nivel y dinero).</summary>
         public readonly PlayerProgress Progress = new PlayerProgress();
         public readonly Economy.BackpackService Pack;
+        /// <summary>La casa (sede principal): casilla rodante que se mejora con nivel y dinero.</summary>
+        public readonly Economy.HomeService Home;
         /// <summary>Equipo del explorador y su barra de herramientas (teclas 1 a 9).</summary>
         public readonly Loadout Loadout = Loadout.ExplorerStart();
         public readonly ToolBelt Belt;
@@ -60,6 +62,7 @@ namespace HuesoOxido.Core
             Trade = new TradingService(Catalog, Wallet, Collection);
             Garage = new Economy.GarageService(Upgrades, Wallet);
             Pack = new Economy.BackpackService(Progress, Wallet);
+            Home = new Economy.HomeService(Progress, Wallet);
             Backpack.SetMaxSlots(Pack.Slots);
             Trunk.SetMaxSlots(36);
             Belt = new ToolBelt(Loadout);

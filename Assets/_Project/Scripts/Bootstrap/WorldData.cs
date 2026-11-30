@@ -45,5 +45,7 @@ namespace HuesoOxido.Core
         public Light Sun, Moon;
         public Material Skybox;
         public Transform ShopPoint, TentPoint, FuelPoint, MuseumPoint;
+        /// <summary>La mesa de trabajo de la casilla (nivel, mochilas, mejoras de la casa) y la raiz de la casa para cambiar de modelo.</summary>
+        public Transform TablePoint, HomeRoot;
     }
 }

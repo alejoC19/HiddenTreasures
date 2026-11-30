@@ -13,11 +13,11 @@ namespace HuesoOxido.Tests
         public void Level_StartsAtOne_AndFollowsTheXpThresholds()
         {
             var p = new PlayerProgress();
-            Assert.AreEqual(1, p.Level);
-            p.Add(59); Assert.AreEqual(1, p.Level);
-            p.Add(1); Assert.AreEqual(2, p.Level);
+            Assert.AreEqual(1, p.ReachedLevel);
+            p.Add(59); Assert.AreEqual(1, p.ReachedLevel);
+            p.Add(1); Assert.AreEqual(2, p.ReachedLevel);
             Assert.AreEqual(PlayerProgress.XpForLevel(2), p.Xp);
-            p.Add(100000); Assert.AreEqual(PlayerProgress.MaxLevel, p.Level);
+            p.Add(100000); Assert.AreEqual(PlayerProgress.MaxLevel, p.ReachedLevel);
             Assert.AreEqual(1f, p.Progress01);
             Assert.AreEqual(0, p.XpToNext);
         }
@@ -37,7 +37,7 @@ namespace HuesoOxido.Tests
         public void Add_ReportsEveryLevelGained_AndIgnoresNonPositive()
         {
             var p = new PlayerProgress(); var got = new System.Collections.Generic.List<int>();
-            p.LevelUp += l => got.Add(l);
+            p.LevelReached += l => got.Add(l);
             Assert.AreEqual(0, p.Add(0)); Assert.AreEqual(0, p.Add(-5));
             Assert.AreEqual(3, p.Add(PlayerProgress.XpForLevel(4)));
             CollectionAssert.AreEqual(new[] { 2, 3, 4 }, got);
@@ -55,10 +55,11 @@ namespace HuesoOxido.Tests
         [Test]
         public void Restore_DoesNotAnnounceLevelUps()
         {
-            var p = new PlayerProgress(); int calls = 0; p.LevelUp += _ => calls++;
+            var p = new PlayerProgress(); int calls = 0; p.LevelReached += _ => calls++; p.LevelUp += _ => calls++;
             p.Restore(1000);
             Assert.AreEqual(0, calls);
-            Assert.AreEqual(PlayerProgress.LevelFor(1000), p.Level);
+            Assert.AreEqual(PlayerProgress.LevelFor(1000), p.ReachedLevel);
+            Assert.AreEqual(PlayerProgress.LevelFor(1000), p.Level);          // sin nivel guardado se reclama todo lo alcanzado
             p.Restore(-4); Assert.AreEqual(0, p.Xp);
         }
 
@@ -85,10 +86,36 @@ namespace HuesoOxido.Tests
             Assert.Greater(PlayerProgress.LevelFor(xp), 1);
         }
 
+        [Test]
+        public void Level_IsClaimedAtHome_NotJustReachedInTheField()
+        {
+            var p = new PlayerProgress(); var up = new System.Collections.Generic.List<int>();
+            p.LevelUp += l => up.Add(l);
+            p.Add(PlayerProgress.XpForLevel(3));
+            Assert.AreEqual(3, p.ReachedLevel);
+            Assert.AreEqual(1, p.Level);                                       // todavia no subio: tiene que ir a la mesa
+            Assert.AreEqual(2, p.PendingLevels);
+            Assert.IsTrue(p.ClaimLevel()); Assert.AreEqual(2, p.Level);
+            Assert.IsTrue(p.ClaimLevel()); Assert.AreEqual(3, p.Level);
+            Assert.IsFalse(p.ClaimLevel());                                    // nada pendiente
+            CollectionAssert.AreEqual(new[] { 2, 3 }, up);
+            Assert.AreEqual(0, p.PendingLevels);
+        }
+
+        [Test]
+        public void Restore_KeepsTheClaimedLevelSeparateFromTheXp()
+        {
+            var p = new PlayerProgress();
+            p.Restore(PlayerProgress.XpForLevel(5), 3);
+            Assert.AreEqual(5, p.ReachedLevel); Assert.AreEqual(3, p.Level); Assert.AreEqual(2, p.PendingLevels);
+            p.Restore(PlayerProgress.XpForLevel(2), 9);                         // un nivel guardado imposible se acota
+            Assert.AreEqual(2, p.Level);
+        }
+
         // ---------- Mochilas ----------
         static (BackpackService b, PlayerProgress p, Wallet w) Make(int money, int xp = 0)
         {
-            var p = new PlayerProgress(); p.Restore(xp); var w = new Wallet(money);
+            var p = new PlayerProgress(); p.Restore(xp); var w = new Wallet(money);        // sin nivel guardado: todo lo alcanzado esta reclamado
             return (new BackpackService(p, w), p, w);
         }
 
@@ -119,6 +146,9 @@ namespace HuesoOxido.Tests
             Assert.AreEqual(1000, w.Money);
             p.Restore(PlayerProgress.XpForLevel(2));
             Assert.AreEqual(BackpackState.Available, b.StateOf(1));
+            p.Restore(PlayerProgress.XpForLevel(2), 1);                       // alcanzo el nivel 2 pero no lo reclamo: sigue bloqueada
+            Assert.AreEqual(BackpackState.NeedsLevel, b.StateOf(1));
+            p.Restore(PlayerProgress.XpForLevel(2));
             w.TrySpend(900);
             Assert.AreEqual(BackpackState.NeedsMoney, b.StateOf(1));
         }

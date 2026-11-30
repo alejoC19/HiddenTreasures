@@ -279,7 +279,7 @@ namespace HuesoOxido.UI
                 m.Back.color = new Color(1f, 1f, 1f, alpha);
                 var icon = string.IsNullOrEmpty(e.Icon) ? UiSkin.Get("Kit/cross") : UiSkin.Icon(e.Icon);
                 m.Icon.sprite = icon; m.Icon.enabled = icon != null;
-                m.Icon.color = new Color(IconInk.r, IconInk.g, IconInk.b, alpha);
+                m.Icon.color = UiSkin.IconTint(e.Icon, IconInk, alpha);
                 var key = UiSkin.Key(e.KeyImage);
                 m.Key.sprite = key; m.Key.enabled = key != null;
                 if (hov) m.Root.SetAsLastSibling();

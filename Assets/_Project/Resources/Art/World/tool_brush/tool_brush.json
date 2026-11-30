@@ -1,0 +1,108 @@
+{
+ "name": "tool_brush",
+ "height": 0.0085,
+ "size": [
+  0.0084999986080826,
+  0.0085,
+  0.21991280950798142
+ ],
+ "materials": [
+  {
+   "name": "PencilWood",
+   "diff": "tool_brush_PencilWood_diff.jpg",
+   "nor": "tool_brush_PencilWood_nor.jpg",
+   "mr": "tool_brush_PencilWood_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "PencilMetal",
+   "diff": "tool_brush_PencilMetal_diff.jpg",
+   "nor": "tool_brush_PencilMetal_nor.jpg",
+   "mr": "tool_brush_PencilMetal_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Pencil_strand_001",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.5
+  },
+  {
+   "name": "Pencil_strand",
+   "diff": "tool_brush_Pencil_strand_diff.jpg",
+   "nor": "tool_brush_Pencil_strand_nor.jpg",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.7
+  },
+  {
+   "name": "PaintDetails",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.33638951952947194,
+    0.14236112311808097,
+    0.07026209341152558,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.5185247675853808
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2960,
+   "ratio": 0.5
+  },
+  {
+   "level": 1,
+   "tris": 1943,
+   "ratio": 0.2
+  }
+ ]
+}

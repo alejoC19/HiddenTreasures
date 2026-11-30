@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using HuesoOxido.Core;
+
+namespace HuesoOxido.Economy
+{
+    public sealed class HomeStageDef
+    {
+        public int Index;
+        public string Name, Description;
+        public int Cost, MinLevel;
+        /// <summary>Modelo 3D (Resources/Art/World) con el que se ve la casa en este estado.</summary>
+        public string Asset;
+    }
+
+    public sealed class HomeFeatureDef
+    {
+        public string Id, Name, Description;
+        public int Cost, MinLevel, MinStage;
+    }
+
+    public enum HomeState { Owned, Available, NeedsLevel, NeedsStage, NeedsMoney, Later }
+
+    public sealed class HomeRow
+    {
+        public string Id, Name, Description;
+        public int Cost, MinLevel, MinStage;
+        public HomeState State;
+    }
+
+    public static class HomeCatalog
+    {
+        /// <summary>La casa del jugador: arranca como una casilla rodante vieja y se mejora con nivel y dinero.</summary>
+        public static IReadOnlyList<HomeStageDef> Stages { get; } = new[]
+        {
+            new HomeStageDef { Index = 0, Name = "Casilla rodante", Description = "Una casilla vieja de los años 50, oxidada pero con cama y techo.", Cost = 0, MinLevel = 1, Asset = "home_caravan" },
+            new HomeStageDef { Index = 1, Name = "Cabaña de madera", Description = "Cuatro paredes de verdad: lugar para la vitrina y más comodidades.", Cost = 900, MinLevel = 4, Asset = "home_cabin_wood" },
+            new HomeStageDef { Index = 2, Name = "Cabaña de troncos", Description = "Amplia, con galería y chimenea. Tu base de expediciones.", Cost = 2800, MinLevel = 8, Asset = "home_cabin_log" },
+        };
+
+        /// <summary>Mejoras de la casa que habilitan cosas: la mesa de restauración y la vitrina del museo.</summary>
+        public static IReadOnlyList<HomeFeatureDef> Features { get; } = new[]
+        {
+            new HomeFeatureDef { Id = "restauracion", Name = "Mesa de restauración", Description = "Permite restaurar tus hallazgos (sube su valor de venta).", Cost = 180, MinLevel = 2, MinStage = 0 },
+            new HomeFeatureDef { Id = "vitrina", Name = "Vitrina del museo", Description = "Habilita el museo: exhibí tus piezas y mirá tu colección.", Cost = 300, MinLevel = 3, MinStage = 1 },
+        };
+
+        public const string Restoration = "restauracion", Showcase = "vitrina";
+    }
+
+    /// <summary>La casa del jugador (sede principal): su estado (casilla, cabaña...) y las mejoras compradas. Logica pura.</summary>
+    public sealed class HomeService
+    {
+        readonly PlayerProgress _progress;
+        readonly Wallet _wallet;
+        readonly HashSet<string> _features = new HashSet<string>();
+
+        public HomeService(PlayerProgress progress, Wallet wallet) { _progress = progress; _wallet = wallet; }
+
+        public event Action Changed;
+        public int Stage { get; private set; }
+        public HomeStageDef CurrentStage => HomeCatalog.Stages[Stage];
+        public HomeStageDef NextStage => Stage >= HomeCatalog.Stages.Count - 1 ? null : HomeCatalog.Stages[Stage + 1];
+        public bool Has(string featureId) => _features.Contains(featureId);
+
+        public HomeState StageState(int index)
+        {
+            if (index <= Stage) return HomeState.Owned;
+            if (index > Stage + 1) return HomeState.Later;
+            var d = HomeCatalog.Stages[index];
+            if (_progress.Level < d.MinLevel) return HomeState.NeedsLevel;
+            if (_wallet.Money < d.Cost) return HomeState.NeedsMoney;
+            return HomeState.Available;
+        }
+
+        public HomeState FeatureState(string id)
+        {
+            var d = Find(id);
+            if (d == null) return HomeState.Later;
+            if (_features.Contains(id)) return HomeState.Owned;
+            if (Stage < d.MinStage) return HomeState.NeedsStage;
+            if (_progress.Level < d.MinLevel) return HomeState.NeedsLevel;
+            if (_wallet.Money < d.Cost) return HomeState.NeedsMoney;
+            return HomeState.Available;
+        }
+
+        static HomeFeatureDef Find(string id) { foreach (var f in HomeCatalog.Features) if (f.Id == id) return f; return null; }
+
+        public List<HomeRow> StageRows()
+        {
+            var rows = new List<HomeRow>();
+            foreach (var d in HomeCatalog.Stages) rows.Add(new HomeRow { Id = d.Index.ToString(), Name = d.Name, Description = d.Description, Cost = d.Cost, MinLevel = d.MinLevel, State = StageState(d.Index) });
+            return rows;
+        }
+
+        public List<HomeRow> FeatureRows()
+        {
+            var rows = new List<HomeRow>();
+            foreach (var d in HomeCatalog.Features) rows.Add(new HomeRow { Id = d.Id, Name = d.Name, Description = d.Description, Cost = d.Cost, MinLevel = d.MinLevel, MinStage = d.MinStage, State = FeatureState(d.Id) });
+            return rows;
+        }
+
+        public bool BuyNextStage()
+        {
+            var next = NextStage;
+            if (next == null || StageState(next.Index) != HomeState.Available) return false;
+            if (!_wallet.TrySpend(next.Cost)) return false;
+            Stage = next.Index;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool BuyFeature(string id)
+        {
+            if (FeatureState(id) != HomeState.Available) return false;
+            if (!_wallet.TrySpend(Find(id).Cost)) return false;
+            _features.Add(id);
+            Changed?.Invoke();
+            return true;
+        }
+
+        public List<string> FeaturesSnapshot() => new List<string>(_features);
+
+        public void Restore(int stage, IEnumerable<string> features)
+        {
+            Stage = Math.Max(0, Math.Min(HomeCatalog.Stages.Count - 1, stage));
+            _features.Clear();
+            if (features != null) foreach (var f in features) if (Find(f) != null) _features.Add(f);
+            Changed?.Invoke();
+        }
+    }
+}

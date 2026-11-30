@@ -104,7 +104,7 @@ namespace HuesoOxido.UI
                     c.Back.sprite = UiSkin.Get("Kit/" + sprite);
                     float a = state == 0 ? 0.42f : 1f;
                     c.Back.color = new Color(1f, 1f, 1f, a);
-                    c.Icon.color = new Color(Ink.r, Ink.g, Ink.b, a);
+                    c.Icon.color = UiSkin.IconTint(kindAt.HasValue ? ToolIcons.Of(kindAt.Value) : null, Ink, a);
                     c.Key.color = new Color(1f, 1f, 1f, a);
                 }
                 var kind = kindAt ?? EquipmentKind.Radio;   // Radio: valor de relleno, no se gasta ni tiene bateria

@@ -24,7 +24,18 @@ namespace HuesoOxido.UI
             return s;
         }
 
-        public static Sprite Icon(string name) => string.IsNullOrEmpty(name) ? null : Get("Icons/" + name);
+        /// <summary>Icono: la "foto" del modelo 3D real si existe (Icons3D, a color); si no, el dibujo de game-icons.net (Icons, blanco).</summary>
+        public static Sprite Icon(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            return Get("Icons3D/" + name) ?? Get("Icons/" + name);
+        }
+
+        /// <summary>True si el icono es la foto de un modelo 3D (ya trae sus colores: no se tine).</summary>
+        public static bool IconIsColored(string name) => !string.IsNullOrEmpty(name) && Get("Icons3D/" + name) != null;
+
+        /// <summary>Color con el que dibujar un icono: blanco (sin tinte) para las fotos 3D; la tinta oscura para los dibujos planos.</summary>
+        public static Color IconTint(string name, Color ink, float alpha) => IconIsColored(name) ? new Color(1f, 1f, 1f, alpha) : new Color(ink.r, ink.g, ink.b, alpha);
         public static Sprite Key(string name) => string.IsNullOrEmpty(name) ? null : Get("Keys/" + name);
 
         /// <summary>Kenney Future Narrow; null si no esta (entonces se usa la fuente por defecto de Unity).</summary>
