@@ -1,0 +1,42 @@
+# Diseño: búsqueda de tesoros realista (borrador para aprobar)
+
+Pedido del fundador (2026-11-30): pensar como un buscador de tesoros real. **Es diseño, no está implementado.** Todo lo "propuesto" debe aprobarse y luego probarse jugando.
+
+## 1. Estado actual (verificado leyendo el código)
+- Existen: reloj del mundo (`WorldClock`), ciclo día/noche (`DayNightCycle`, niebla de día y de atardecer por bioma), `NightLight`, y en `Equipment.cs` ya hay **Linterna, Brújula, GPS, Pala, Pico, Pincel** como piezas de equipo (lógica pura, sin conectar al juego).
+- **Problema 1 – siempre los mismos sitios**: `GameBootstrap` usa `worldSeed = 1337` fijo (+ desplazamiento por bioma), así que los 28 sitios enterrados salen en el mismo lugar en cada partida.
+- **Problema 2 – nunca sale basura**: `PlaceSites` pone un objeto del catálogo (`LootTable.Pick`) en los 28 sitios. En la realidad la mayoría de las señales son chatarra.
+- **Problema 3 – pistas visibles**: ~50 % de los sitios muestran un marcador (`ShowHint`), poco realista.
+- **Problema 4 – excavar es mantener el clic**: no hay herramientas distintas, agacharse ni búsqueda a mano.
+- Tienen que seguir fijos (diseño de nivel): el torque y el diario en las ruinas del bosque, y las reliquias de la misión principal (esas se reparten al azar por el mapa).
+
+## 2. Propuesta: reloj, brújula, luz
+| Elemento | Propuesta |
+|---|---|
+| Teclas rápidas | **1 brújula, 2 linterna, N reloj** (como pediste); 3 detector, 4 herramienta de mano. Son la misma barra de herramientas que usará el menú radial. Hoy no hay conflicto con M, J, Tab, E, C, V. |
+| Reloj | Reloj digital estilo Casio en pantalla con la hora; además el juego nombra el momento: mañana, mediodía, tarde, tardecita, noche, madrugada. |
+| Luz | Cada momento cambia sol, niebla y color (ya existe parte). Se agrega un **ajuste de color por mapa** (saturación y contraste); se juzga solo en PC. |
+| Linterna | Predeterminada en 2. Mejoras compradas: más alcance, más batería. |
+| Luz de excavación | Foco/lámpara portátil que se **deja en el suelo** junto al pozo para cavar profundo de noche. |
+
+## 3. Propuesta: búsqueda real
+1. **Mayoría basura**: cada señal es `chatarra` (tapas, clavos, latas, alambre) con ~70 %, `útil común` ~20 %, `valioso` ~8 %, `raro` ~2 %. Hoy ningún sitio es basura. Los porcentajes son un punto de partida, hay que ajustarlos jugando.
+2. **Sitios distintos cada partida**: semilla nueva por partida guardada en el guardado (los hallazgos fijos de la historia siguen fijos). Mismo mapa, distintos hallazgos y lugares; el botín depende del bioma.
+3. **Excavar con esfuerzo**: señal del detector → agacharse → localizar con el detector → **pala** (rápida) o **cavar a mano / minipala** (lento, precisa) → revisar el hoyo. Cavar profundo cansa y gasta energía. Una pala mala daña el hallazgo (ya existe `CleaningSession`/estado del objeto).
+4. **Herramientas con función**: pala (rápida, riesgo de dañar), minipala (precisa), pico (suelo duro/roca), pincel (limpiar), detector con sensibilidad y discriminación (filtrar basura pero perder algún valioso), localizador de mano (pinpointer) para ubicar dentro del hoyo.
+5. **Buscar donde conviene**: zonas con más probabilidad (ruinas viejas, antiguos caminos, campamentos) con pistas en documentos del diario, sin marcadores visibles.
+6. **Máquinas** (más adelante): cavan más rápido, caro, se desbloquean por nivel. Mantener simple.
+7. **Progresión**: nivel de buscador → herramientas, zonas y mejoras del vehículo. Mecánicas fáciles de entender.
+
+## 4. Fuentes consultadas (guías de aficionados, no datos oficiales)
+Principiantes: la mayor parte de lo que se desentierra es chatarra; se recomienda un localizador de mano, bajar la discriminación al empezar y excavar pozos pequeños. Reglas: el detectorismo en terrenos privados exige permiso del dueño, y en sitios históricos muchas autoridades lo restringen (objetos de más de 50 años). Esto respalda los **permisos por zona** que el juego ya tiene.
+- https://seriousdetecting.com/pages/metal-detecting-tips
+- https://www.kellycodetectors.com/blog/2025-ultimate-beginners-guide-to-metal-detecting-faq-guide/
+- https://www.dhr.virginia.gov/metal-detecting-and-permits/
+- https://www.fs.usda.gov/visit/know-before-you-go/metal-detecting
+
+## 5. Orden sugerido y riesgos
+- Primero lo que **no necesita PC para construirse**: tabla de botín con basura, semilla por partida con guardado compatible, reglas de herramientas (lógica pura + tests).
+- Después lo que **sí necesita juego**: agacharse, animaciones, linterna/luces, reloj en pantalla, color por mapa.
+- Riesgo: cambiar la semilla invalida la posición de sitios en guardados viejos. Solución: guardados anteriores conservan su semilla fija (1337).
+- Riesgo de ritmo: demasiada basura aburre. Hay que probarlo y ajustar los porcentajes.
