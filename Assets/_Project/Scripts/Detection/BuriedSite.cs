@@ -23,6 +23,8 @@ namespace HuesoOxido.Detection
         public float DepthMeters => depthMeters;
         public float DigSeconds => digSeconds;
         public bool Excavated { get; private set; }
+        /// <summary>Se ubico con el localizador de mano: se excava con menos riesgo de dañar la pieza (solo en esta sesion, no se guarda).</summary>
+        public bool Pinpointed { get; set; }
 
         public void Setup(string id, string zone, string item, float depth, float seconds)
         {

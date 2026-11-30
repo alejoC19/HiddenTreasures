@@ -101,6 +101,8 @@ namespace HuesoOxido.UI
         }
 
         /// <summary>Muestra u oculta cada instrumento (lo usan las teclas y la herramienta de comprobacion).</summary>
+        public void ToggleCompass() { _compassOn = !_compassOn; }
+
         public void SetState(bool watch, bool compass) { _watchOn = watch; _compassOn = compass; }
 
         void Update()

@@ -335,7 +335,8 @@ namespace HuesoOxido.Core
             var start = Loadout.ExplorerStart().Snapshot();
             _s.Loadout.Restore(start.owned, start.equipped, start.water, start.rations);
             _s.Belt.RestoreState(null, -1f);
-            _s.Belt.TrySelect(2);
+            _s.Belt.ResetLayout();
+            _s.Belt.TrySelect(_s.Belt.SlotOf(EquipmentKind.Detector));
             _s.Fuel.SetLevel(_s.Fuel.CapacityLiters);
             foreach (var site in _c.World.Sites.Sites) site.RestoreState(false, _initialHints[site.SiteId]);
             _s.Quests.Start(QuestManager.RelicHunt());
@@ -365,6 +366,7 @@ namespace HuesoOxido.Core
                 data.GroundWetness = s.Wetness.Value;
                 data.Tools = new ToolsDto { Has = true, Battery = s.Belt.BatterySeconds };
                 foreach (var kv in s.Belt.DurabilitySnapshot()) { data.Tools.Kinds.Add(kv.Key.ToString()); data.Tools.Levels.Add(kv.Value); }
+                data.Tools.Layout.AddRange(s.Belt.LayoutSnapshot());
                 data.BiomeId = c.World.Biome.Id;
                 data.ExcavatedSites.AddRange(c.World.Sites.ExcavatedIds());
                 foreach (var other in _d._otherSites) if (!data.ExcavatedSites.Contains(other)) data.ExcavatedSites.Add(other);
@@ -406,7 +408,8 @@ namespace HuesoOxido.Core
                     for (int i = 0; i < data.Tools.Kinds.Count && i < data.Tools.Levels.Count; i++)
                         if (Enum.TryParse(data.Tools.Kinds[i], out EquipmentKind k)) wear.Add(new KeyValuePair<EquipmentKind, float>(k, data.Tools.Levels[i]));
                 s.Belt.RestoreState(wear, data.Tools != null && data.Tools.Has ? data.Tools.Battery : -1f);
-                s.Belt.TrySelect(2);
+                s.Belt.RestoreLayout(data.Tools != null && data.Tools.Has ? data.Tools.Layout : null);
+                s.Belt.TrySelect(s.Belt.SlotOf(EquipmentKind.Detector));
                 if (data.WorldSeed != 0 && data.WorldSeed != _d._worldSeed && string.IsNullOrEmpty(data.BiomeId))
                     Debug.LogWarning("[Guardado] La partida se creo con otra semilla de mundo (" + data.WorldSeed + "): los sitios excavados pueden no coincidir.");
 

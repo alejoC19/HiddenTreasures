@@ -14,7 +14,7 @@ namespace HuesoOxido.Core
         const float StickDegreesPerSecond = 150f;
 
         InputAction _move, _lookMouse, _lookStick, _sprint, _crouch, _toggleView,
-                    _interact, _dig, _inventory, _map, _save, _cancel, _journal, _watch, _compass;
+                    _interact, _dig, _inventory, _map, _save, _cancel, _journal, _watch, _compass, _tools;
         bool _uiMode;
 
         public event Action<bool> UiModeChanged;
@@ -71,6 +71,8 @@ namespace HuesoOxido.Core
             }
         }
 
+        /// <summary>T: abre el menu para elegir que herramienta va en cada tecla.</summary>
+        public bool ToolsPressed => !_uiMode && _tools.WasPressedThisFrame();
         public bool SavePressed => _save.WasPressedThisFrame();
         // Estas se leen incluso con la UI abierta para poder cerrarla.
         public bool InventoryPressed => _inventory.WasPressedThisFrame();
@@ -101,7 +103,8 @@ namespace HuesoOxido.Core
             _map = Button("Map", "<Keyboard>/m", "<Gamepad>/select");
             _journal = Button("Journal", "<Keyboard>/j", "<Gamepad>/dpad/up");
             _watch = Button("Watch", "<Keyboard>/n", "<Gamepad>/dpad/right");
-            _compass = Button("Compass", "<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/dpad/left");
+            _compass = Button("Compass", "<Gamepad>/dpad/left");
+            _tools = Button("Tools", "<Keyboard>/t");
             _save = Button("Save", "<Keyboard>/f5");
             _cancel = Button("Cancel", "<Keyboard>/escape");
         }
@@ -117,7 +120,7 @@ namespace HuesoOxido.Core
         {
             _move.Enable(); _lookMouse.Enable(); _lookStick.Enable(); _sprint.Enable(); _crouch.Enable();
             _toggleView.Enable(); _interact.Enable(); _dig.Enable(); _inventory.Enable(); _map.Enable(); _journal.Enable();
-            _watch.Enable(); _compass.Enable(); _save.Enable(); _cancel.Enable();
+            _watch.Enable(); _compass.Enable(); _tools.Enable(); _save.Enable(); _cancel.Enable();
             ApplyCursor();
             if (InputSystem.devices.Count == 0)
                 Debug.LogError("[Hidden Treasures] El Input System no detecta dispositivos. Activá 'Input System Package' en Project Settings > Player > Active Input Handling y reiniciá el Editor (menú Hidden Treasures > Configurar proyecto lo hace).");
@@ -127,14 +130,14 @@ namespace HuesoOxido.Core
         {
             _move.Disable(); _lookMouse.Disable(); _lookStick.Disable(); _sprint.Disable(); _crouch.Disable();
             _toggleView.Disable(); _interact.Disable(); _dig.Disable(); _inventory.Disable(); _map.Disable(); _journal.Disable();
-            _watch.Disable(); _compass.Disable(); _save.Disable(); _cancel.Disable();
+            _watch.Disable(); _compass.Disable(); _tools.Disable(); _save.Disable(); _cancel.Disable();
         }
 
         void OnDestroy()
         {
             _move?.Dispose(); _lookMouse?.Dispose(); _lookStick?.Dispose(); _sprint?.Dispose(); _crouch?.Dispose();
             _toggleView?.Dispose(); _interact?.Dispose(); _dig?.Dispose(); _inventory?.Dispose(); _map?.Dispose(); _journal?.Dispose();
-            _watch?.Dispose(); _compass?.Dispose(); _save?.Dispose(); _cancel?.Dispose();
+            _watch?.Dispose(); _compass?.Dispose(); _tools?.Dispose(); _save?.Dispose(); _cancel?.Dispose();
         }
 
         void Update()

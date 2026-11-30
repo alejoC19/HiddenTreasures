@@ -24,6 +24,7 @@ namespace HuesoOxido.Core
 
         /// <summary>Contexto ya construido (null hasta que termina Awake). Lo usan los tests de PlayMode.</summary>
         public GameContext Context { get; private set; }
+        FieldToolsController _fieldTools;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoCreate()
@@ -137,6 +138,10 @@ namespace HuesoOxido.Core
             toolCtl.Character = ctx.Character;
             toolCtl.Initialize(ctx.Input, s.Belt, s.Loadout, ctx.Cam.transform, s.Notifier.Post, () => !ctx.Vehicle.HasDriver,
                 () => (ctx.Player.transform.position - campPos).sqrMagnitude < 14f * 14f);
+            var fieldTools = systems.AddComponent<FieldToolsController>();
+            _fieldTools = fieldTools;
+            fieldTools.Initialize(s.Belt, ctx.World.Sites, ctx.Detector, ctx.Player.transform, ctx.World.HeightAt, () => NightLight.NightFactor(s.Clock.Hour), s.Notifier.Post);
+            toolCtl.OnWorkLight = fieldTools.ToggleWorkLight;
             SoilKind SoilAt(Detection.BuriedSite site) => SoilMap.From(biome.Id, ctx.World.SurfaceAt(site.transform.position.x, site.transform.position.z));
             ctx.Dig.Planner = site =>
             {
@@ -146,6 +151,8 @@ namespace HuesoOxido.Core
                 {
                     Soil = SoilAt(site), DepthMeters = site.DepthMeters, Rarity = rarity,
                     Dark = NightLight.NightFactor(s.Clock.Hour) > 0.6f, FlashlightOff = !s.Belt.LightOn,
+                    Pinpointed = site.Pinpointed,
+                    WorkLightPlaced = fieldTools.WorkLight.Covers(site.transform.position.x, site.transform.position.z),
                 };
                 var plan = DigTechnique.Plan(s.Loadout, dc, s.Belt.PreferredDigTool());
                 if (plan.Possible && plan.RequiresCrouch && !ctx.Motor.IsCrouched)
@@ -252,10 +259,11 @@ namespace HuesoOxido.Core
                 Heading = () => ctx.Cam.transform.eulerAngles.y,
                 Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
+            Object.FindFirstObjectByType<ToolBeltController>().OnCompass = watchCompass.ToggleCompass;   // la ranura con la brujula la abre y la cierra
             var hotbar = uiGo.AddComponent<HotbarView>();
             hotbar.Initialize(canvas, new HotbarView.Deps
             {
-                Belt = s.Belt, CompassOn = () => watchCompass.CompassOn,
+                Belt = s.Belt, CompassOn = () => watchCompass.CompassOn, WorkLightOn = () => _fieldTools != null && _fieldTools.WorkLight.Placed,
                 Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
             ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal);

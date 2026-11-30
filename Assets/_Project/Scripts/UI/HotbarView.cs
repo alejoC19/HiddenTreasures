@@ -15,6 +15,8 @@ namespace HuesoOxido.UI
         {
             public ToolBelt Belt;
             public Func<bool> CompassOn;
+            /// <summary>La lampara de excavacion esta puesta en el suelo.</summary>
+            public Func<bool> WorkLightOn;
             public Func<bool> Visible;
         }
 
@@ -22,7 +24,7 @@ namespace HuesoOxido.UI
         static readonly Color Ready = new Color(0.06f, 0.055f, 0.045f, 0.72f), Active = new Color(0.50f, 0.36f, 0.14f, 0.95f),
                               Locked = new Color(0.03f, 0.03f, 0.03f, 0.45f), Broken = new Color(0.42f, 0.10f, 0.08f, 0.85f);
 
-        sealed class Cell { public Image Back; public Text Num, Name; public RectTransform Bar; public Image BarBack; public int State = -1; }
+        sealed class Cell { public Image Back; public Text Num, Name; public RectTransform Bar; public Image BarBack; public int State = -1; public EquipmentKind? Shown; public bool ShownInit; }
 
         Deps _d;
         GameObject _root;
@@ -42,7 +44,7 @@ namespace HuesoOxido.UI
                 UiFactory.Place(c.Back.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(i * (CellW + Gap), 0f), new Vector2(CellW, CellH));
                 c.Num = UiFactory.Label(c.Back.transform, (i + 1).ToString(), 13, UiFactory.Muted, TextAnchor.UpperLeft, FontStyle.Bold);
                 UiFactory.Region(c.Num.rectTransform, 0.06f, 0.62f, 0.5f, 1f);
-                c.Name = UiFactory.Label(c.Back.transform, ToolBelt.NameOfSlot(i), 14, UiFactory.TextColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+                c.Name = UiFactory.Label(c.Back.transform, "", 14, UiFactory.TextColor, TextAnchor.MiddleCenter, FontStyle.Bold);
                 c.Name.horizontalOverflow = HorizontalWrapMode.Overflow; c.Name.verticalOverflow = VerticalWrapMode.Overflow;
                 UiFactory.Region(c.Name.rectTransform, 0f, 0.22f, 1f, 0.7f);
                 c.Bar = UiFactory.Bar(c.Back.transform, "Bar", UiFactory.Good, out c.BarBack);
@@ -66,8 +68,20 @@ namespace HuesoOxido.UI
             {
                 var c = _cells[i];
                 var av = belt.AvailabilityOfSlot(i);
-                bool on = i == 0 ? (_d.CompassOn != null && _d.CompassOn()) : (i == 1 ? belt.LightOn : belt.ActiveSlot == i);
-                int state = av == ToolAvailability.Locked ? 0 : (av == ToolAvailability.Broken ? 1 : (on ? 3 : 2));
+                var kindAt = belt.KindAt(i);
+                if (!c.ShownInit || kindAt != c.Shown) { c.Shown = kindAt; c.ShownInit = true; c.Name.text = kindAt.HasValue ? ToolBelt.NameOfKind(kindAt.Value) : "—"; c.State = -1; }
+                bool on = false;
+                if (kindAt.HasValue)
+                {
+                    switch (kindAt.Value)
+                    {
+                        case EquipmentKind.Compass: on = _d.CompassOn != null && _d.CompassOn(); break;
+                        case EquipmentKind.Flashlight: on = belt.LightOn; break;
+                        case EquipmentKind.WorkLight: on = _d.WorkLightOn != null && _d.WorkLightOn(); break;
+                        default: on = belt.ActiveSlot == i; break;
+                    }
+                }
+                int state = av == ToolAvailability.Locked || av == ToolAvailability.Empty ? 0 : (av == ToolAvailability.Broken ? 1 : (on ? 3 : 2));
                 if (state != c.State)
                 {
                     c.State = state;
@@ -75,14 +89,14 @@ namespace HuesoOxido.UI
                     c.Name.color = state == 0 ? new Color(1f, 1f, 1f, 0.35f) : UiFactory.TextColor;
                 }
                 // Barra inferior: desgaste de las herramientas que se gastan, bateria de la linterna
-                var kind = ToolBelt.Slots[i];
-                if (ToolBelt.WearsOut(kind) && av != ToolAvailability.Locked)
+                var kind = kindAt ?? EquipmentKind.Radio;   // Radio: valor de relleno, no se gasta ni tiene bateria
+                if (kindAt.HasValue && ToolBelt.WearsOut(kind) && av != ToolAvailability.Locked && av != ToolAvailability.Empty)
                 {
                     float d = belt.Durability(kind);
                     c.BarBack.gameObject.SetActive(true);
                     UiFactory.SetBar(c.Bar, d, d < 0.25f ? UiFactory.Bad : UiFactory.Good);
                 }
-                else if (kind == EquipmentKind.Flashlight && av != ToolAvailability.Locked)
+                else if (kindAt.HasValue && kind == EquipmentKind.Flashlight && av != ToolAvailability.Locked && av != ToolAvailability.Empty)
                 {
                     float f = belt.BatteryCapacity() > 0f ? belt.BatterySeconds / belt.BatteryCapacity() : 0f;
                     c.BarBack.gameObject.SetActive(true);

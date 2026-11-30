@@ -58,7 +58,7 @@ namespace HuesoOxido.Core
             Garage = new Economy.GarageService(Upgrades, Wallet);
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
-            Belt.TrySelect(2);   // empieza con el detector en la mano
+            Belt.TrySelect(Belt.SlotOf(EquipmentKind.Detector));   // empieza con el detector en la mano
         }
     }
 

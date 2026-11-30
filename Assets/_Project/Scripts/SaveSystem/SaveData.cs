@@ -87,6 +87,8 @@ namespace HuesoOxido.SaveSystem
         public List<string> Kinds = new List<string>();
         public List<float> Levels = new List<float>();
         public float Battery = -1f;
+        /// <summary>Que puso el jugador en cada ranura de la barra (9 textos; vacio = ranura vacia). Vacia = distribucion inicial.</summary>
+        public List<string> Layout = new List<string>();
     }
 
     public static class SaveMigrator
@@ -112,6 +114,7 @@ namespace HuesoOxido.SaveSystem
             if (data.Tools == null) data.Tools = new ToolsDto();
             if (data.Tools.Kinds == null) data.Tools.Kinds = new List<string>();
             if (data.Tools.Levels == null) data.Tools.Levels = new List<float>();
+            if (data.Tools.Layout == null) data.Tools.Layout = new List<string>();
             data.Version = SaveData.CurrentVersion;
             return data;
         }

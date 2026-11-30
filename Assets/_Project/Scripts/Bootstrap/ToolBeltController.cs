@@ -5,14 +5,13 @@ using HuesoOxido.Core;
 namespace HuesoOxido.Core
 {
     /// <summary>
-    /// Maneja la barra de herramientas con el teclado: 2 enciende/apaga la linterna, 3 a 9 eligen herramienta, la rueda del mouse las recorre.
-    /// (La tecla 1, la brujula, la maneja <c>WatchCompassView</c>.) Ademas gasta la bateria de la linterna, la recarga en el campamento
+    /// Maneja la barra de herramientas con el teclado (teclas 1 a 9): lo que hace cada tecla depende de lo que el jugador puso en esa ranura
+    /// en el menu de herramientas. Las herramientas de mano se eligen (la rueda del mouse las recorre); la linterna se enciende y apaga; la
+    /// brujula y la lampara de excavacion se usan al pulsar. Ademas gasta la bateria de la linterna, la recarga en el campamento
     /// y la hace brillar como un foco pegado a la camara. La logica esta en <see cref="ToolBelt"/>; esto solo la conecta al juego.
     /// </summary>
     public sealed class ToolBeltController : MonoBehaviour
     {
-        static string[] Names => ToolBelt.SlotNames;
-
         /// <summary>Personaje: se le dice que herramienta de excavar lleva en la mano.</summary>
         public Player.PlaceholderCharacter Character { get; set; }
         DigTool? _lastHeld;
@@ -22,6 +21,9 @@ namespace HuesoOxido.Core
         Loadout _loadout;
         Action<string> _toast;
         Func<bool> _onFoot, _inCamp;
+        /// <summary>Acciones de los objetos que no se llevan en la mano: la brujula y la lampara de excavacion.</summary>
+        public Action OnCompass { get; set; }
+        public Action OnWorkLight { get; set; }
         Light _light;
         EquipmentKind? _lastActive;
         bool _warnedLow, _wasOn;
@@ -45,8 +47,7 @@ namespace HuesoOxido.Core
             if (!_input.UiMode)
             {
                 int slot = _input.HotbarSlotPressed;
-                if (slot == 1) ToggleLight();
-                else if (slot >= 2 && _onFoot()) Select(slot);
+                if (slot >= 0) Press(slot);
                 int scroll = _input.ToolScroll;
                 if (scroll != 0 && _onFoot()) CycleHand(scroll);
 
@@ -66,25 +67,34 @@ namespace HuesoOxido.Core
             }
         }
 
-        void Select(int slot)
+        /// <summary>Lo que hace una tecla depende de lo que el jugador puso en esa ranura (menu de herramientas).</summary>
+        void Press(int slot)
         {
-            var kind = ToolBelt.Slots[slot];
+            var kindOpt = _belt.KindAt(slot);
+            if (!kindOpt.HasValue) { _toast("Ranura " + (slot + 1) + " vacía"); return; }
+            var kind = kindOpt.Value;
+            string name = ToolBelt.NameOfKind(kind);
             switch (_belt.AvailabilityOfSlot(slot))
             {
-                case ToolAvailability.Locked: _toast("No tenés " + Names[slot].ToLowerInvariant() + " (se compra en el mostrador del campamento)"); return;
-                case ToolAvailability.Broken: _toast(Names[slot] + " rota: repará en el mostrador del campamento"); return;
+                case ToolAvailability.Locked: _toast("No tenés " + name.ToLowerInvariant() + " (se compra en el mostrador del campamento)"); return;
+                case ToolAvailability.Broken: _toast(name + " rota: repará en el mostrador del campamento"); return;
             }
+            switch (kind)
+            {
+                case EquipmentKind.Compass: OnCompass?.Invoke(); return;
+                case EquipmentKind.Flashlight: ToggleLight(); return;
+                case EquipmentKind.WorkLight: OnWorkLight?.Invoke(); return;
+            }
+            if (!_onFoot()) return;
             if (_belt.ActiveSlot == slot) { _belt.Holster(); _toast("Manos libres"); return; }   // pulsar la misma tecla guarda la herramienta
-            if (_belt.TrySelect(slot)) _toast(Names[slot] + " en mano");
+            if (_belt.TrySelect(slot)) _toast(name + " en mano");
         }
 
         void CycleHand(int dir)
         {
-            for (int i = 0; i < ToolBelt.Slots.Length; i++)
-            {
-                if (!_belt.Cycle(dir)) return;
-                if (_belt.ActiveSlot >= 2) { _toast(Names[_belt.ActiveSlot] + " en mano"); return; }
-            }
+            if (!_belt.Cycle(dir)) return;
+            var k = _belt.Active;
+            if (k.HasValue) _toast(ToolBelt.NameOfKind(k.Value) + " en mano");
         }
 
         void ToggleLight()
@@ -103,7 +113,7 @@ namespace HuesoOxido.Core
             _wasOn = _belt.LightOn;
             var now = _belt.Active;
             if (_lastActive.HasValue && !now.HasValue && ToolBelt.WearsOut(_lastActive.Value) && _belt.AvailabilityOf(_lastActive.Value) == ToolAvailability.Broken)
-                _toast("Se rompió: " + Names[Array.IndexOf(ToolBelt.Slots, _lastActive.Value)].ToLowerInvariant() + ". Repará en el mostrador");
+                _toast("Se rompió: " + ToolBelt.NameOfKind(_lastActive.Value).ToLowerInvariant() + ". Repará en el mostrador");
             _lastActive = now;
         }
 

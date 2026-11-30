@@ -17,6 +17,8 @@ namespace HuesoOxido.Core
         public bool WorkLightPlaced;
         /// <summary>Hay linterna pero esta apagada (de noche rinde como no tener ninguna).</summary>
         public bool FlashlightOff;
+        /// <summary>La pieza ya se ubico con el localizador de mano: se sabe donde esta y se excava con menos golpes.</summary>
+        public bool Pinpointed;
     }
 
     /// <summary>Resultado de elegir una herramienta para un sitio.</summary>
@@ -116,7 +118,7 @@ namespace HuesoOxido.Core
                 risk *= c.DepthMeters < 0.4f ? 1.5f : (c.DepthMeters < 0.8f ? 1f : 0.7f);   // las piezas someras se golpean con mas facilidad
             if (c.Rarity >= Rarity.Rare) risk *= 1.3f;
             risk *= 2f - visibility;
-            if (l != null && l.Has(EquipmentKind.Pinpointer)) risk *= 0.5f;
+            if (c.Pinpointed) risk *= 0.5f;
             risk = Math.Max(0f, Math.Min(0.9f, risk));
 
             return new DigPlan

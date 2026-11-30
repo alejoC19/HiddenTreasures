@@ -59,7 +59,7 @@ namespace HuesoOxido.Tests
         {
             var shovel = DigTechnique.Plan(With("eq_shovel"), Ctx(depth: 0.2f));
             var trowel = DigTechnique.Plan(With("eq_shovel", "eq_trowel"), Ctx(depth: 0.2f), DigTool.Trowel);
-            var guarded = DigTechnique.Plan(With("eq_shovel", "eq_pinpointer"), Ctx(depth: 0.2f));
+            var guarded = DigTechnique.Plan(With("eq_shovel"), new DigContext { Soil = SoilKind.Soft, DepthMeters = 0.2f, Rarity = Rarity.Common, Pinpointed = true });
             Assert.Greater(shovel.DamageRisk, trowel.DamageRisk * 3f);
             Assert.AreEqual(shovel.DamageRisk * 0.5f, guarded.DamageRisk, 1e-4f);
             Assert.IsTrue(trowel.RequiresCrouch);
@@ -148,10 +148,9 @@ namespace HuesoOxido.Tests
         {
             var l = Loadout.Starter(); l.Grant("eq_flashlight");
             var belt = new ToolBelt(l);
-            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(1, belt.ActiveSlot);   // linterna
-            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(2, belt.ActiveSlot);   // detector
+            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(2, belt.ActiveSlot);   // detector (la linterna no se lleva en la mano)
             Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(3, belt.ActiveSlot);   // pala
-            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(1, belt.ActiveSlot);   // vuelve a la linterna (el resto esta bloqueado)
+            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(2, belt.ActiveSlot);   // vuelve al detector (el resto esta bloqueado)
             Assert.IsTrue(belt.Cycle(-1)); Assert.AreEqual(3, belt.ActiveSlot);
             Assert.IsFalse(belt.Cycle(0));
         }
@@ -210,6 +209,102 @@ namespace HuesoOxido.Tests
             Assert.IsFalse(belt.ToggleLight());
             belt.Tick(5f);
             Assert.IsFalse(belt.LightOn);
+        }
+
+        // ---------- Distribucion de ranuras (la elige el jugador) ----------
+        [Test]
+        public void Layout_StartsWithTheDefaultOrder_AndCanBeReset()
+        {
+            var belt = new ToolBelt(Loadout.ExplorerStart());
+            for (int i = 0; i < ToolBelt.SlotCount; i++) Assert.AreEqual(ToolBelt.DefaultLayout[i], belt.KindAt(i));
+            Assert.AreEqual(7, belt.SlotOf(EquipmentKind.Pinpointer));
+            Assert.AreEqual(-1, belt.SlotOf(EquipmentKind.WorkLight));
+            belt.Assign(0, EquipmentKind.Detector);
+            belt.ResetLayout();
+            Assert.AreEqual(EquipmentKind.Compass, belt.KindAt(0));
+        }
+
+        [Test]
+        public void Assign_PutsAnOwnedToolInAnySlot_SwappingWhenItWasElsewhere()
+        {
+            var belt = new ToolBelt(Loadout.ExplorerStart());
+            Assert.IsTrue(belt.Assign(0, EquipmentKind.Shovel));          // la pala pasa a la tecla 1
+            Assert.AreEqual(EquipmentKind.Shovel, belt.KindAt(0));
+            Assert.AreEqual(EquipmentKind.Compass, belt.KindAt(3));       // la brujula ocupa el lugar que dejo la pala
+            Assert.AreEqual(1, belt.Layout().Count(k => k == EquipmentKind.Shovel));
+            Assert.IsTrue(belt.TrySelect(0));
+            Assert.AreEqual(EquipmentKind.Shovel, belt.Active);
+        }
+
+        [Test]
+        public void Assign_RejectsToolsYouDoNotHave_AndBadSlots()
+        {
+            var belt = new ToolBelt(Loadout.ExplorerStart());
+            Assert.IsFalse(belt.Assign(4, EquipmentKind.Pick));           // no la tiene
+            Assert.AreEqual(EquipmentKind.Trowel, belt.KindAt(4));
+            Assert.IsFalse(belt.Assign(-1, EquipmentKind.Shovel));
+            Assert.IsFalse(belt.Assign(9, EquipmentKind.Shovel));
+            Assert.IsFalse(belt.Assign(0, EquipmentKind.Machete));        // no es una herramienta de la barra
+        }
+
+        [Test]
+        public void Assign_CanEmptyASlot_AndAnEmptySlotIsNotUsable()
+        {
+            var belt = new ToolBelt(Loadout.ExplorerStart());
+            Assert.IsTrue(belt.Assign(6, null));
+            Assert.IsNull(belt.KindAt(6));
+            Assert.AreEqual(ToolAvailability.Empty, belt.AvailabilityOfSlot(6));
+            Assert.IsFalse(belt.TrySelect(6));
+            Assert.IsTrue(belt.Assign(6, EquipmentKind.Shovel));          // la pala vuelve a una ranura vacia y deja la suya vacia
+            Assert.IsNull(belt.KindAt(3));
+        }
+
+        [Test]
+        public void Assign_ChangingTheHeldSlotHolstersIt()
+        {
+            var belt = new ToolBelt(Loadout.ExplorerStart());
+            belt.TrySelect(3);
+            belt.Assign(3, EquipmentKind.Detector);
+            Assert.IsNull(belt.Active);
+        }
+
+        [Test]
+        public void Layout_SurvivesSaveAndLoad_AndBadDataFallsBackToDefault()
+        {
+            var l = Loadout.ExplorerStart(); l.Grant("eq_worklight");
+            var a = new ToolBelt(l);
+            a.Assign(0, EquipmentKind.WorkLight); a.Assign(8, null); a.Assign(3, EquipmentKind.Detector);
+            var b = new ToolBelt(l);
+            b.RestoreLayout(a.LayoutSnapshot());
+            for (int i = 0; i < ToolBelt.SlotCount; i++) Assert.AreEqual(a.KindAt(i), b.KindAt(i), "ranura " + i);
+            b.RestoreLayout(null);
+            Assert.AreEqual(EquipmentKind.Compass, b.KindAt(0));
+            b.RestoreLayout(new[] { "Shovel", "Shovel", "Basura", "", "Pick", "Detector", "Detector", "", "" });
+            Assert.AreEqual(1, b.Layout().Count(k => k == EquipmentKind.Shovel));          // sin repetidos
+            Assert.AreEqual(1, b.Layout().Count(k => k == EquipmentKind.Detector));
+            Assert.IsNull(b.KindAt(2));                                                    // un tipo desconocido deja la ranura vacia
+        }
+
+        [Test]
+        public void Cycle_OnlyVisitsHandTools_InTheChosenLayout()
+        {
+            var l = Loadout.ExplorerStart();
+            var belt = new ToolBelt(l);
+            belt.Assign(0, EquipmentKind.Shovel);                          // la pala en la 1; la brujula en la 4
+            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(0, belt.ActiveSlot);
+            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(2, belt.ActiveSlot);   // salta la linterna (2) y llega al detector
+            Assert.IsTrue(belt.Cycle(1)); Assert.AreEqual(0, belt.ActiveSlot);   // la brujula (4) no se lleva en la mano
+        }
+
+        [Test]
+        public void KindHelpers_ClassifyHandToolsAndUtilities()
+        {
+            foreach (var k in new[] { EquipmentKind.Detector, EquipmentKind.Shovel, EquipmentKind.Trowel, EquipmentKind.Pick, EquipmentKind.Brush, EquipmentKind.Pinpointer, EquipmentKind.Camera })
+                Assert.IsTrue(ToolBelt.IsHandTool(k), k.ToString());
+            foreach (var k in new[] { EquipmentKind.Compass, EquipmentKind.Flashlight, EquipmentKind.WorkLight })
+            { Assert.IsFalse(ToolBelt.IsHandTool(k), k.ToString()); Assert.IsTrue(ToolBelt.IsAssignable(k)); }
+            foreach (var k in ToolBelt.Assignable) Assert.IsNotEmpty(ToolBelt.NameOfKind(k));
+            Assert.IsFalse(ToolBelt.IsAssignable(EquipmentKind.Radio));
         }
     }
 }
