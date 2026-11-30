@@ -125,6 +125,31 @@ namespace HuesoOxido.Core
             ctx.Sensor.Initialize(ctx.Input, ctx.Cam.transform, ctx.Player.transform);
 
             var campPos = ctx.World.CampPosition;
+
+            // Herramientas: teclas 2..9 y rueda, linterna con bateria, y como se excava segun lo que hay en la mano
+            var toolCtl = systems.AddComponent<ToolBeltController>();
+            toolCtl.Initialize(ctx.Input, s.Belt, s.Loadout, ctx.Cam.transform, s.Notifier.Post, () => !ctx.Vehicle.HasDriver,
+                () => (ctx.Player.transform.position - campPos).sqrMagnitude < 14f * 14f);
+            SoilKind SoilAt(Detection.BuriedSite site) => SoilMap.From(biome.Id, ctx.World.SurfaceAt(site.transform.position.x, site.transform.position.z));
+            ctx.Dig.Planner = site =>
+            {
+                Rarity rarity = Rarity.Common;
+                if (s.Catalog.TryGet(site.ItemId, out var info)) rarity = info.Rarity;
+                var dc = new DigContext
+                {
+                    Soil = SoilAt(site), DepthMeters = site.DepthMeters, Rarity = rarity,
+                    Dark = NightLight.NightFactor(s.Clock.Hour) > 0.6f, FlashlightOff = !s.Belt.LightOn,
+                };
+                var plan = DigTechnique.Plan(s.Loadout, dc, s.Belt.PreferredDigTool());
+                if (plan.Possible && plan.RequiresCrouch && !ctx.Motor.IsCrouched)
+                    return new DigPlan { Possible = false, Reason = "Agachate (C) para excavar con " + (plan.Tool == DigTool.Trowel ? "la minipala" : "las manos") };
+                return plan;
+            };
+            ctx.Dig.FindUnearthed += (site, item) =>
+            {
+                var used = ctx.Dig.ActivePlan != null ? DigTechnique.KindOf(ctx.Dig.ActivePlan.Tool) : null;
+                if (used.HasValue) s.Belt.WearFromDig(used.Value, SoilAt(site));   // la herramienta se gasta con cada excavacion
+            };
             ctx.EnergyComp.Initialize(s.Energy, ctx.Motor, load, s.Weather, s.Clock,
                 () => (ctx.Player.transform.position - campPos).sqrMagnitude < 14f * 14f, () => !ctx.Vehicle.HasDriver);
 
@@ -193,7 +218,7 @@ namespace HuesoOxido.Core
             var shop = uiGo.AddComponent<ShopView>();
             shop.Initialize(canvas, new ShopView.Deps
             {
-                Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
+                Tools = s.Tools, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
                 Lookup = s.Catalog, AllItems = allItems, Backpack = s.Backpack, Trunk = s.Trunk, Session = director.Session,
                 CurrentBiome = () => ctx.World.Biome.Id, Travel = director.Session.TravelTo,
                 GetSensitivity = () => ctx.Look.Sensitivity,
@@ -218,6 +243,12 @@ namespace HuesoOxido.Core
             {
                 Clock = s.Clock, Input = ctx.Input,
                 Heading = () => ctx.Cam.transform.eulerAngles.y,
+                Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
+            });
+            var hotbar = uiGo.AddComponent<HotbarView>();
+            hotbar.Initialize(canvas, new HotbarView.Deps
+            {
+                Belt = s.Belt, CompassOn = () => watchCompass.CompassOn,
                 Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
             ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal);

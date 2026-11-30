@@ -36,13 +36,17 @@ namespace HuesoOxido.Core
         /// <summary>Cuanto esta empapado el suelo (lluvia reciente): empeora el manejo del vehiculo.</summary>
         public readonly GroundWetness Wetness = new GroundWetness();
         public readonly Economy.GarageService Garage;
+        /// <summary>Equipo del explorador y su barra de herramientas (teclas 1 a 9).</summary>
+        public readonly Loadout Loadout = Loadout.ExplorerStart();
+        public readonly ToolBelt Belt;
+        public readonly Economy.ToolShop Tools;
         public readonly TradingService Trade;
 
         /// <summary>Los modelos que forman la partida, para el guardado.</summary>
         public SaveBundle SaveState => new SaveBundle
         {
             Wallet = Wallet, Backpack = Backpack, Trunk = Trunk, Upgrades = Upgrades, Permits = Permits, Collection = Collection,
-            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests,
+            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout,
         };
 
         public GameServices(int seed)
@@ -52,6 +56,9 @@ namespace HuesoOxido.Core
             Weather = new WeatherModel(seed);
             Trade = new TradingService(Catalog, Wallet, Collection);
             Garage = new Economy.GarageService(Upgrades, Wallet);
+            Belt = new ToolBelt(Loadout);
+            Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
+            Belt.TrySelect(2);   // empieza con el detector en la mano
         }
     }
 

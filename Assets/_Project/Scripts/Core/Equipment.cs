@@ -144,6 +144,14 @@ namespace HuesoOxido.Core
             Changed?.Invoke();
         }
 
+        /// <summary>Equipo del juego: lo basico de <see cref="Starter"/> mas linterna (tecla 2) y brujula (tecla 1). Las demas herramientas se compran en el mostrador.</summary>
+        public static Loadout ExplorerStart()
+        {
+            var l = Starter();
+            foreach (var id in new[] { "eq_flashlight", "eq_compass" }) { l.Grant(id); l.Equip(id); }
+            return l;
+        }
+
         /// <summary>Equipo con el que empieza una partida nueva: lo basico para el bosque, nada que sobre.</summary>
         public static Loadout Starter()
         {

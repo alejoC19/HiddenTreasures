@@ -332,6 +332,10 @@ namespace HuesoOxido.Core
             _s.Clock.Set(17f, 1);
             _s.Weather.Set(WeatherKind.Clear);
             _s.Wetness.Set(0f);
+            var start = Loadout.ExplorerStart().Snapshot();
+            _s.Loadout.Restore(start.owned, start.equipped, start.water, start.rations);
+            _s.Belt.RestoreState(null, -1f);
+            _s.Belt.TrySelect(2);
             _s.Fuel.SetLevel(_s.Fuel.CapacityLiters);
             foreach (var site in _c.World.Sites.Sites) site.RestoreState(false, _initialHints[site.SiteId]);
             _s.Quests.Start(QuestManager.RelicHunt());
@@ -359,6 +363,8 @@ namespace HuesoOxido.Core
                 data.WorldSeed = _d._worldSeed;
                 data.SiteSeed = c.World.SiteSeed;
                 data.GroundWetness = s.Wetness.Value;
+                data.Tools = new ToolsDto { Has = true, Battery = s.Belt.BatterySeconds };
+                foreach (var kv in s.Belt.DurabilitySnapshot()) { data.Tools.Kinds.Add(kv.Key.ToString()); data.Tools.Levels.Add(kv.Value); }
                 data.BiomeId = c.World.Biome.Id;
                 data.ExcavatedSites.AddRange(c.World.Sites.ExcavatedIds());
                 foreach (var other in _d._otherSites) if (!data.ExcavatedSites.Contains(other)) data.ExcavatedSites.Add(other);
@@ -393,6 +399,14 @@ namespace HuesoOxido.Core
                 _d._worldDirty = true;
                 GameSaveCodec.Restore(data, s.SaveState, _d.ApplyUpgrades);
                 s.Wetness.Set(data.GroundWetness);
+                // Guardado anterior (sin equipo): se le da la linterna y la brujula del juego
+                if (data.Loadout == null || !data.Loadout.Has) { foreach (var id in new[] { "eq_flashlight", "eq_compass" }) { s.Loadout.Grant(id); s.Loadout.Equip(id); } }
+                var wear = new List<KeyValuePair<EquipmentKind, float>>();
+                if (data.Tools != null && data.Tools.Has)
+                    for (int i = 0; i < data.Tools.Kinds.Count && i < data.Tools.Levels.Count; i++)
+                        if (Enum.TryParse(data.Tools.Kinds[i], out EquipmentKind k)) wear.Add(new KeyValuePair<EquipmentKind, float>(k, data.Tools.Levels[i]));
+                s.Belt.RestoreState(wear, data.Tools != null && data.Tools.Has ? data.Tools.Battery : -1f);
+                s.Belt.TrySelect(2);
                 if (data.WorldSeed != 0 && data.WorldSeed != _d._worldSeed && string.IsNullOrEmpty(data.BiomeId))
                     Debug.LogWarning("[Guardado] La partida se creo con otra semilla de mundo (" + data.WorldSeed + "): los sitios excavados pueden no coincidir.");
 

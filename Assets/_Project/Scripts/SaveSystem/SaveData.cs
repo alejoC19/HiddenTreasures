@@ -71,11 +71,22 @@ namespace HuesoOxido.SaveSystem
         public ContractsDto Contracts = new ContractsDto();
         public string BiomeId;         // null/vacio = bosque (guardados viejos)
         public int WorldSeed;          // 0 = guardado viejo sin semilla
+        public ToolsDto Tools = new ToolsDto();   // desgaste de herramientas y bateria (guardados viejos: nuevo)
         public float GroundWetness;    // 0..1: suelo mojado por lluvia reciente (guardados viejos: 0)
         public int SiteSeed;           // semilla de los sitios enterrados; 0 = disposicion fija anterior (guardados viejos)
         public string QuestId;
         public int QuestProgress;
         public bool QuestCompleted;
+    }
+
+    /// <summary>Estado de la barra de herramientas: desgaste por tipo (solo lo que no esta nuevo) y bateria de la linterna.</summary>
+    [System.Serializable]
+    public class ToolsDto
+    {
+        public bool Has;
+        public List<string> Kinds = new List<string>();
+        public List<float> Levels = new List<float>();
+        public float Battery = -1f;
     }
 
     public static class SaveMigrator
@@ -98,6 +109,9 @@ namespace HuesoOxido.SaveSystem
             if (data.Loadout == null) data.Loadout = new LoadoutDto();
             if (data.FindStates == null) data.FindStates = new List<FindStateDto>();
             if (data.Contracts == null) data.Contracts = new ContractsDto();
+            if (data.Tools == null) data.Tools = new ToolsDto();
+            if (data.Tools.Kinds == null) data.Tools.Kinds = new List<string>();
+            if (data.Tools.Levels == null) data.Tools.Levels = new List<float>();
             data.Version = SaveData.CurrentVersion;
             return data;
         }

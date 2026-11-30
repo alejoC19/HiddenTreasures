@@ -45,6 +45,21 @@ namespace HuesoOxido.Core.EditorTools
                 Canvas.ForceUpdateCanvases();
                 PreviewRenderer.Capture(cam, Path.Combine(outDir, "hud_" + names[i] + ".png"));
             }
+
+            // Barra de herramientas: pala gastada en la mano, minipala comprada, pico sin comprar, linterna encendida con bateria a medias
+            var loadout = Loadout.ExplorerStart();
+            loadout.Grant("eq_trowel"); loadout.Equip("eq_trowel");
+            var belt = new ToolBelt(loadout);
+            belt.TrySelect(3);
+            for (int i = 0; i < 8; i++) belt.WearFromDig(EquipmentKind.Shovel, SoilKind.Rocky);
+            belt.ToggleLight(); belt.Tick(240f);
+            var bar = new GameObject("Hotbar").AddComponent<HotbarView>();
+            bar.Initialize(canvas.transform, new HotbarView.Deps { Belt = belt, CompassOn = () => true, Visible = () => true });
+            bar.Refresh();
+            view.SetState(true, false); view.Refresh();
+            clock.Set(21.6f, 3);
+            Canvas.ForceUpdateCanvases();
+            PreviewRenderer.Capture(cam, Path.Combine(outDir, "hud_hotbar.png"));
             Debug.Log("[HUD] listo");
         }
     }

@@ -13,7 +13,7 @@ namespace HuesoOxido.UI
     /// <summary>Mostrador del campamento: vender, restaurar, mejoras, permisos, museo y partida. Solo llama a los servicios.</summary>
     public sealed class ShopView : MonoBehaviour
     {
-        enum Page { Sell, Restore, Upgrades, Permits, Travel, Museum, Game }
+        enum Page { Sell, Restore, Upgrades, Equipment, Permits, Travel, Museum, Game }
 
         public sealed class Deps
         {
@@ -22,6 +22,7 @@ namespace HuesoOxido.UI
             public IReadOnlyList<IItemInfo> AllItems;
             public InventoryModel Backpack; public InventoryModel Trunk;
             public ISessionActions Session;
+            public ToolShop Tools;
             public Func<string> CurrentBiome;
             public Action<string> Travel;
             public Func<float> GetSensitivity;
@@ -59,6 +60,7 @@ namespace HuesoOxido.UI
             AddTab(tabRow, Page.Sell, "Vender");
             AddTab(tabRow, Page.Restore, "Restaurar");
             AddTab(tabRow, Page.Upgrades, "Mejoras");
+            AddTab(tabRow, Page.Equipment, "Equipo");
             AddTab(tabRow, Page.Permits, "Permisos");
             AddTab(tabRow, Page.Travel, "Viajar");
             AddTab(tabRow, Page.Museum, "Museo");
@@ -105,6 +107,7 @@ namespace HuesoOxido.UI
                 case Page.Sell: BuildSell(); break;
                 case Page.Restore: BuildRestore(); break;
                 case Page.Upgrades: BuildUpgrades(); break;
+                case Page.Equipment: BuildEquipment(); break;
                 case Page.Permits: BuildPermits(); break;
                 case Page.Travel: BuildTravel(); break;
                 case Page.Museum: BuildMuseum(); break;
@@ -184,6 +187,33 @@ namespace HuesoOxido.UI
                 }
             }
             if (!any) UiFactory.Label(_content, "Nada para restaurar. Restaurar sube el valor de venta de una pieza hasta el máximo.", 20, UiFactory.Muted);
+        }
+
+        /// <summary>Herramientas para la barra (teclas 4 a 9 y linterna 2) y reparaciones de las gastadas.</summary>
+        void BuildEquipment()
+        {
+            if (_d.Tools == null) return;
+            foreach (var r in _d.Tools.Rows())
+            {
+                string id = r.Id;
+                var row = UiFactory.Row(_content, 66f);
+                UiFactory.RowText(row, "<b>" + r.Name + "</b>\n<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + r.Description + "</color>", 20);
+                var b = UiFactory.MakeButton(row, r.Owned ? "LO TENÉS" : "Comprar  $" + r.Cost, () => _d.Tools.Buy(id), 170f, 42f, 18);
+                b.interactable = r.CanBuy;
+            }
+            var repairs = _d.Tools.Repairs();
+            if (repairs.Count > 0)
+            {
+                UiFactory.Label(_content, "<b>Reparaciones</b>", 22, UiFactory.Accent);
+                foreach (var r in repairs)
+                {
+                    var kind = r.Kind;
+                    var row = UiFactory.Row(_content, 56f);
+                    UiFactory.RowText(row, "<b>" + r.Name + "</b>  desgaste " + Mathf.RoundToInt((1f - r.Durability) * 100f) + "%", 20);
+                    var b = UiFactory.MakeButton(row, "Reparar  $" + r.Cost, () => _d.Tools.Repair(kind), 170f, 42f, 18);
+                    b.interactable = r.CanPay;
+                }
+            }
         }
 
         void BuildUpgrades()

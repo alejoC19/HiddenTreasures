@@ -18,6 +18,9 @@ namespace HuesoOxido.Core
             EquipmentKind.Pick, EquipmentKind.Brush, EquipmentKind.Pinpointer, EquipmentKind.Camera,
         };
 
+        public static readonly string[] SlotNames = { "Brújula", "Linterna", "Detector", "Pala", "Minipala", "Pico", "Cepillo", "Localizador", "Cámara" };
+        public static string NameOfSlot(int slot) => slot >= 0 && slot < SlotNames.Length ? SlotNames[slot] : "";
+
         public const float BatterySecondsPerTier = 600f;
 
         readonly Loadout _loadout;
@@ -100,6 +103,21 @@ namespace HuesoOxido.Core
             float damage = 1f - Durability(k);
             if (def == null || damage <= 0f) return 0;
             return Math.Max(1, (int)Math.Round(def.Cost * 0.5f * damage));
+        }
+
+        /// <summary>Herramienta de excavar elegida en la mano (null si lleva otra cosa): la tecla 4/5/6 pide ESA herramienta.</summary>
+        public DigTool? PreferredDigTool() => DigTechnique.ToolFor(Active);
+
+        /// <summary>Estado de desgaste para el guardado: solo lo que no esta nuevo.</summary>
+        public List<KeyValuePair<EquipmentKind, float>> DurabilitySnapshot() => new List<KeyValuePair<EquipmentKind, float>>(_durability);
+
+        public void RestoreState(IEnumerable<KeyValuePair<EquipmentKind, float>> durability, float batterySeconds)
+        {
+            _durability.Clear();
+            if (durability != null) foreach (var kv in durability) if (WearsOut(kv.Key)) _durability[kv.Key] = Math.Max(0f, Math.Min(1f, kv.Value));
+            BatterySeconds = Math.Max(0f, Math.Min(BatteryCapacity(), batterySeconds < 0f ? BatteryCapacity() : batterySeconds));
+            if (BatterySeconds <= 0f) LightOn = false;
+            Changed?.Invoke();
         }
 
         public void Repair(EquipmentKind k) { if (_durability.Remove(k)) Changed?.Invoke(); }

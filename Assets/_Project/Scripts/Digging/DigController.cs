@@ -5,7 +5,7 @@ using HuesoOxido.Detection;
 
 namespace HuesoOxido.Digging
 {
-    public enum DigStatus { Idle, NoTarget, NoPermit, Tired, NotReady, Ready, Digging }
+    public enum DigStatus { Idle, NoTarget, NoPermit, Tired, NotReady, Ready, Digging, NoTool }
 
     /// <summary>
     /// Excavacion: mantener el boton sobre una señal fuerte. Barra de progreso, golpes con feedback y aparicion del hallazgo.
@@ -34,6 +34,14 @@ namespace HuesoOxido.Digging
         public float Progress => _progress;
         public DigStatus Status { get; private set; }
         public string StatusMessage { get; private set; } = "";
+
+        /// <summary>
+        /// Decide como se excava un sitio con la herramienta en mano (suelo, profundidad, luz). null = comportamiento de siempre.
+        /// Si el plan no es posible se muestra su razon y no se excava.
+        /// </summary>
+        public Func<BuriedSite, DigPlan> Planner { get; set; }
+        /// <summary>Plan en uso (la excavacion en curso o la ultima terminada); lo usan el desgaste y la tarjeta de hallazgo.</summary>
+        public DigPlan ActivePlan { get; private set; }
 
         public event Action<BuriedSite> DigStarted;
         public event Action<BuriedSite> DigCancelled;
@@ -95,7 +103,16 @@ namespace HuesoOxido.Digging
                     Status = DigStatus.NoPermit;
                     StatusMessage = "Necesitás un permiso de excavación (campamento)";
                 }
-                else canDig = true;
+                else
+                {
+                    canDig = true;
+                    if (Planner != null)
+                    {
+                        var plan = Planner(target);
+                        if (plan != null && !plan.Possible) { canDig = false; Status = DigStatus.NoTool; StatusMessage = plan.Reason; ActivePlan = null; }
+                        else ActivePlan = plan;
+                    }
+                }
             }
             else if (actable && target != null && _detector.InDigRange)
             {
@@ -103,7 +120,7 @@ namespace HuesoOxido.Digging
                 if (Status == DigStatus.NoPermit) StatusMessage = "Necesitás un permiso de excavación (campamento)";
             }
 
-            if (canDig && _energy != null && !_energy.TryConsume(energyPerSecond * dt))
+            if (canDig && _energy != null && !_energy.TryConsume(energyPerSecond * dt * (ActivePlan != null ? ActivePlan.EnergyMultiplier : 1f)))
             {
                 canDig = false;
                 Status = DigStatus.Tired;
@@ -118,6 +135,7 @@ namespace HuesoOxido.Digging
                 _current = target;
                 Status = DigStatus.Digging;
                 float speed = _speedMultiplier != null ? Mathf.Max(0.2f, _speedMultiplier()) : 1f;
+                if (ActivePlan != null) speed *= Mathf.Max(0.05f, ActivePlan.SpeedMultiplier);
                 _progress += dt * speed / Mathf.Max(0.5f, target.DigSeconds);
 
                 _strokeTimer -= dt;
@@ -147,6 +165,7 @@ namespace HuesoOxido.Digging
             IsDigging = false;
             _progress = 0f;
             float condition = 0.35f + (float)_rng.NextDouble() * 0.4f;
+            condition = Mathf.Max(0.05f, condition - DigTechnique.RollConditionLoss(ActivePlan, _rng));   // la pala puede golpear la pieza
             var item = ItemInstance.Create(site.ItemId, _rng, condition);
             site.MarkExcavated(true);
             _current = null;

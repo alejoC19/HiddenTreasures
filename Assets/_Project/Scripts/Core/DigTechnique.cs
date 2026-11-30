@@ -15,6 +15,8 @@ namespace HuesoOxido.Core
         public bool Dark;
         /// <summary>La lampara de excavacion ya esta puesta junto al pozo.</summary>
         public bool WorkLightPlaced;
+        /// <summary>Hay linterna pero esta apagada (de noche rinde como no tener ninguna).</summary>
+        public bool FlashlightOff;
     }
 
     /// <summary>Resultado de elegir una herramienta para un sitio.</summary>
@@ -60,6 +62,30 @@ namespace HuesoOxido.Core
         static float BaseRisk(DigTool t) => t == DigTool.Hands ? 0.02f : (t == DigTool.Trowel ? 0.05f : (t == DigTool.Shovel ? 0.30f : 0.40f));
         static float Energy(DigTool t) => t == DigTool.Hands ? 1.3f : (t == DigTool.Trowel ? 0.8f : (t == DigTool.Shovel ? 1f : 1.2f));
 
+        /// <summary>Herramienta de excavar que corresponde a la ranura activa de la barra (null si la mano tiene otra cosa).</summary>
+        public static DigTool? ToolFor(EquipmentKind? active)
+        {
+            switch (active)
+            {
+                case EquipmentKind.Shovel: return DigTool.Shovel;
+                case EquipmentKind.Pick: return DigTool.Pick;
+                case EquipmentKind.Trowel: return DigTool.Trowel;
+                default: return null;
+            }
+        }
+
+        /// <summary>Tipo de equipo que se desgasta con esa herramienta (null para las manos).</summary>
+        public static EquipmentKind? KindOf(DigTool tool)
+        {
+            switch (tool)
+            {
+                case DigTool.Shovel: return EquipmentKind.Shovel;
+                case DigTool.Pick: return EquipmentKind.Pick;
+                case DigTool.Trowel: return EquipmentKind.Trowel;
+                default: return null;
+            }
+        }
+
         /// <summary>Herramientas con las que se puede excavar este sitio, de la mas rapida a la mas lenta.</summary>
         public static List<DigTool> Feasible(Loadout l, DigContext c)
         {
@@ -81,7 +107,7 @@ namespace HuesoOxido.Core
             float visibility = 1f;
             if (c.Dark && !c.WorkLightPlaced)
             {
-                int tier = l != null ? l.TierOf(EquipmentKind.Flashlight) : 0;
+                int tier = l != null && !c.FlashlightOff ? l.TierOf(EquipmentKind.Flashlight) : 0;
                 visibility = tier >= 2 ? 0.85f : (tier == 1 ? 0.7f : 0.5f);
             }
 
@@ -110,6 +136,18 @@ namespace HuesoOxido.Core
             if (plan == null || !plan.Possible) return 0f;
             if (rng == null) throw new ArgumentNullException(nameof(rng));
             return rng.NextDouble() < plan.DamageRisk ? plan.ConditionLossIfDamaged : 0f;
+        }
+    }
+
+    /// <summary>Que tipo de suelo se excava en cada lugar (decide si alcanza la pala, si hace falta pico o si se puede usar la mano).</summary>
+    public static class SoilMap
+    {
+        public static SoilKind From(string biomeId, SurfaceKind surface)
+        {
+            if (surface == SurfaceKind.Stone) return SoilKind.Rocky;
+            if (biomeId == Biomes.SnowId) return SoilKind.Hard;                 // tierra helada
+            if (biomeId == Biomes.SwampId) return SoilKind.Soft;
+            return surface == SurfaceKind.Dirt ? SoilKind.Hard : SoilKind.Soft;   // caminos y explanadas compactos; pasto y arena blandos
         }
     }
 }

@@ -31,7 +31,7 @@ namespace HuesoOxido.UI
           + "<b>Cámara 1ª / 3ª persona</b>   V\n<b>Excavar</b>   mantener clic izquierdo sobre una señal fuerte\n"
           + "<b>Interactuar</b>   E (mostrador, carpa, surtidor, museo, vehículo, baúl, objetos del suelo)\n"
           + "<b>Inventario</b>   Tab        <b>Mapa</b>   M        <b>Libreta</b>   J        <b>Guardar</b>   F5        <b>Pausa</b>   Esc\n"
-          + "<b>Brújula</b>   1        <b>Reloj</b>   N\n\n"
+          + "<b>Brújula</b>   1        <b>Linterna</b>   2        <b>Herramientas</b>   3 a 9 o rueda del mouse        <b>Reloj</b>   N\n\n"
           + "<b>Vehículo:</b> W/S acelerar y frenar, A/D girar, E bajar (a baja velocidad).\n\n"
           + "<color=#F0A845>Tu decisión de siempre: ¿volvés a asegurar lo que encontraste, o arriesgás por una pieza más?</color>";
 

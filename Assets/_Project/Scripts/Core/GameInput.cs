@@ -43,6 +43,34 @@ namespace HuesoOxido.Core
         /// <summary>N: mostrar/ocultar el reloj de pulsera. 1: mostrar/ocultar la brujula.</summary>
         public bool WatchPressed => !_uiMode && _watch.WasPressedThisFrame();
         public bool CompassPressed => !_uiMode && _compass.WasPressedThisFrame();
+        /// <summary>Teclas 1..9: indice de ranura (0..8) pulsada en este frame, -1 si ninguna.</summary>
+        public int HotbarSlotPressed
+        {
+            get
+            {
+                var kb = Keyboard.current;
+                if (_uiMode || kb == null) return -1;
+                if (kb.digit1Key.wasPressedThisFrame) return 0; if (kb.digit2Key.wasPressedThisFrame) return 1;
+                if (kb.digit3Key.wasPressedThisFrame) return 2; if (kb.digit4Key.wasPressedThisFrame) return 3;
+                if (kb.digit5Key.wasPressedThisFrame) return 4; if (kb.digit6Key.wasPressedThisFrame) return 5;
+                if (kb.digit7Key.wasPressedThisFrame) return 6; if (kb.digit8Key.wasPressedThisFrame) return 7;
+                if (kb.digit9Key.wasPressedThisFrame) return 8;
+                return -1;
+            }
+        }
+
+        /// <summary>Rueda del mouse: -1 o +1 para cambiar de herramienta (0 si no se movio).</summary>
+        public int ToolScroll
+        {
+            get
+            {
+                var m = Mouse.current;
+                if (_uiMode || m == null) return 0;
+                float y = m.scroll.ReadValue().y;
+                return y > 0.5f ? 1 : (y < -0.5f ? -1 : 0);
+            }
+        }
+
         public bool SavePressed => _save.WasPressedThisFrame();
         // Estas se leen incluso con la UI abierta para poder cerrarla.
         public bool InventoryPressed => _inventory.WasPressedThisFrame();
