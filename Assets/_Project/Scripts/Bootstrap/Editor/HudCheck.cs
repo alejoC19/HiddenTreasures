@@ -126,8 +126,9 @@ namespace HuesoOxido.Core.EditorTools
             var table = new GameObject("Table").AddComponent<TableView>();
             table.Initialize(canvas.transform, new TableView.Deps
             {
-                Model = new TableModel(progress, pack, home, upgrades, wallet), Progress = progress, Pack = pack, Home = home, Upgrades = upgrades, Wallet = wallet,
+                Model = new TableModel(progress, pack, home, upgrades, wallet), Progress = progress, Pack = pack, Home = home, Upgrades = upgrades, Wallet = wallet, Belt = new ToolBelt(loadout),
             });
+            table.Preview(TablePage.Character); Canvas.ForceUpdateCanvases(); table.RenderPortrait(); Shot(cam, outDir, "06b_mesa_personaje");
             table.Preview(TablePage.Level); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "07_mesa_nivel");
             table.Preview(TablePage.Backpacks); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "08_mesa_mochilas");
             table.Preview(TablePage.Upgrades); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "09_mesa_mejoras");

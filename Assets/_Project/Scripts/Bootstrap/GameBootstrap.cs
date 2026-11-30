@@ -285,7 +285,7 @@ namespace HuesoOxido.Core
             table.Initialize(canvas, new TableView.Deps
             {
                 Model = new HuesoOxido.Economy.TableModel(s.Progress, s.Pack, s.Home, s.Upgrades, s.Wallet),
-                Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet,
+                Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet, Belt = s.Belt,
             });
             ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal, table);
         }

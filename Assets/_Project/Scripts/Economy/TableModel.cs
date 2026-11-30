@@ -4,7 +4,7 @@ using HuesoOxido.Core;
 
 namespace HuesoOxido.Economy
 {
-    public enum TablePage { Level, Backpacks, Upgrades, Home }
+    public enum TablePage { Character, Level, Backpacks, Upgrades, Home }
     public enum CardState { Owned, Current, Available, Locked }
 
     public sealed class CardReq { public string Text; public bool Met; }
@@ -36,12 +36,13 @@ namespace HuesoOxido.Economy
 
         public static string PageName(TablePage p)
         {
-            switch (p) { case TablePage.Level: return "Nivel"; case TablePage.Backpacks: return "Mochilas"; case TablePage.Upgrades: return "Mejoras"; default: return "La casa"; }
+            switch (p) { case TablePage.Character: return "Personaje"; case TablePage.Level: return "Nivel"; case TablePage.Backpacks: return "Mochilas"; case TablePage.Upgrades: return "Mejoras"; default: return "La casa"; }
         }
 
         /// <summary>Hay algo para hacer ya mismo en esa pagina (se usa para el punto de aviso en la pestaña).</summary>
         public bool HasAction(TablePage p)
         {
+            if (p == TablePage.Character) return _progress.PendingLevels > 0;
             foreach (var c in Cards(p)) if (c.CanAct) return true;
             return false;
         }
@@ -50,6 +51,7 @@ namespace HuesoOxido.Economy
         {
             switch (page)
             {
+                case TablePage.Character: return new List<TableCard>();
                 case TablePage.Level: return LevelCards();
                 case TablePage.Backpacks: return BackpackCards();
                 case TablePage.Upgrades: return UpgradeCards();

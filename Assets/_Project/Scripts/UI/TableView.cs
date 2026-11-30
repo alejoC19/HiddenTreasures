@@ -17,17 +17,20 @@ namespace HuesoOxido.UI
         public sealed class Deps
         {
             public TableModel Model; public PlayerProgress Progress; public BackpackService Pack; public HomeService Home;
-            public UpgradeService Upgrades; public Wallet Wallet;
+            public UpgradeService Upgrades; public Wallet Wallet; public ToolBelt Belt;
         }
 
-        static readonly TablePage[] Pages = { TablePage.Level, TablePage.Backpacks, TablePage.Upgrades, TablePage.Home };
+        static readonly TablePage[] Pages = { TablePage.Character, TablePage.Level, TablePage.Backpacks, TablePage.Upgrades, TablePage.Home };
 
         Deps _d;
         GameObject _root;
         Text _money, _summary;
-        RectTransform _gridContent, _detail, _summaryBarFill;
+        RectTransform _gridContent, _detail, _summaryBarFill, _charInfo;
         Image _summaryBarBack;
-        TablePage _page = TablePage.Level;
+        TablePage _page = TablePage.Character;
+        RectTransform _charPanel;
+        PortraitView _portrait;
+        Image _gridBack, _detailBack;
         string _selected;
         bool _open, _dirty;
         readonly Dictionary<TablePage, Button> _tabs = new Dictionary<TablePage, Button>();
@@ -37,7 +40,7 @@ namespace HuesoOxido.UI
 
         static string TabIcon(TablePage p)
         {
-            switch (p) { case TablePage.Level: return "book-cover"; case TablePage.Backpacks: return "knapsack"; case TablePage.Upgrades: return "spade"; default: return "home_caravan"; }
+            switch (p) { case TablePage.Character: return "knapsack"; case TablePage.Level: return "book-cover"; case TablePage.Backpacks: return "knapsack"; case TablePage.Upgrades: return "spade"; default: return "home_caravan"; }
         }
 
         public void Initialize(Transform canvas, Deps deps)
@@ -58,7 +61,7 @@ namespace HuesoOxido.UI
             var tabCol = UiFactory.Rect("Tabs", panel.transform);
             UiFactory.Region(tabCol, 0.02f, 0.06f, 0.19f, 0.9f);
             var v = tabCol.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.spacing = 10f; v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            v.spacing = 8f; v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
             foreach (var p in Pages) AddTab(tabCol, p);
 
             // Resumen (nivel / mochila / casa) sobre la cuadricula
@@ -82,6 +85,17 @@ namespace HuesoOxido.UI
             var detail = UiFactory.Panel(panel.transform, "Detail", new Color(0f, 0f, 0f, 0.35f));
             UiFactory.Region(detail.rectTransform, 0.68f, 0.06f, 0.98f, 0.9f);
             _detail = detail.rectTransform;
+            _detailBack = detail;
+            _gridBack = list.GetComponent<Image>();
+
+            // Pagina del personaje: retrato, nivel y herramientas (ocupa el lugar de la cuadricula y el detalle)
+            _charPanel = UiFactory.Rect("CharPanel", panel.transform);
+            UiFactory.Region(_charPanel, 0.21f, 0.06f, 0.98f, 0.9f);
+            _portrait = PortraitView.Create(_charPanel, 420, 640);
+            UiFactory.Region(_portrait.Image.rectTransform, 0.0f, 0.0f, 0.4f, 1.0f);
+            var info = UiFactory.Rect("Info", _charPanel);
+            UiFactory.Region(info, 0.42f, 0.0f, 1.0f, 1.0f);
+            _charInfo = info;
 
             var hint = UiFactory.Label(panel.transform, "Esc para cerrar", 16, UiFactory.Muted, TextAnchor.LowerRight);
             UiFactory.Region(hint.rectTransform, 0.6f, 0.0f, 0.97f, 0.05f);
@@ -96,8 +110,8 @@ namespace HuesoOxido.UI
 
         void AddTab(Transform parent, TablePage p)
         {
-            var b = UiFactory.MakeButton(parent, "", () => { _page = p; _selected = null; MarkDirty(); }, 100f, 92f, 20);
-            var le = b.GetComponent<LayoutElement>(); le.preferredHeight = 92f; le.minHeight = 92f;
+            var b = UiFactory.MakeButton(parent, "", () => { _page = p; _selected = null; MarkDirty(); }, 100f, 78f, 20);
+            var le = b.GetComponent<LayoutElement>(); le.preferredHeight = 78f; le.minHeight = 78f;
             var lbl = b.GetComponentInChildren<Text>();
             lbl.text = TableModel.PageName(p); lbl.fontSize = 20; lbl.alignment = TextAnchor.LowerCenter; lbl.fontStyle = FontStyle.Bold;
             var ic = UiFactory.Panel(b.transform, "Icon", Color.white);
@@ -113,16 +127,22 @@ namespace HuesoOxido.UI
         void MarkDirty() { _dirty = true; }
 
         public void Open() { _open = true; _root.SetActive(true); _dirty = true; if (_d.Progress.PendingLevels > 0) { _page = TablePage.Level; _selected = null; } }
-        public void Close() { _open = false; _root.SetActive(false); }
+        public void Close() { _open = false; _root.SetActive(false); _portrait.SetActive(false); }
         /// <summary>Solo para la herramienta de comprobacion en modo edicion.</summary>
         public void Preview(TablePage page, string selected = null) { _page = page; _selected = selected; Open(); _page = page; _selected = selected; _dirty = false; Rebuild(); }
+
+        public void RenderPortrait() { _portrait.RenderNow(); }
 
         void Update() { if (_open && _dirty) { _dirty = false; Rebuild(); } }
 
         void Rebuild()
         {
             _money.text = "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _d.Wallet.Money + "</color>";
+            bool isChar = _page == TablePage.Character;
+            _charPanel.gameObject.SetActive(isChar); _gridBack.gameObject.SetActive(!isChar); _detailBack.gameObject.SetActive(!isChar);
+            _portrait.SetActive(isChar && _open);
             foreach (var kv in _tabs) { UiFactory.SetStyle(kv.Value, kv.Key == _page ? ButtonStyle.Yellow : ButtonStyle.Grey); _dots[kv.Key].gameObject.SetActive(kv.Key != _page && _d.Model.HasAction(kv.Key)); }
+            if (isChar) { _summary.text = ""; _summaryBarBack.gameObject.SetActive(false); BuildCharacter(); return; }
             BuildSummary();
 
             var cards = _d.Model.Cards(_page);
@@ -161,6 +181,63 @@ namespace HuesoOxido.UI
             _summary.text = text;
             _summaryBarBack.gameObject.SetActive(bar);
             if (bar) UiFactory.SetBar(_summaryBarFill, frac, UiFactory.Good);
+        }
+
+        // ---------- personaje ----------
+        void BuildCharacter()
+        {
+            UiFactory.Clear(_charInfo);
+            var p = _d.Progress;
+            var name = UiFactory.Label(_charInfo, "Explorador", 30, UiFactory.Accent, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiFactory.Region(name.rectTransform, 0f, 0.9f, 1f, 1f);
+            var lvl = UiFactory.Label(_charInfo, "Nivel <b>" + p.Level + "</b>" + (p.PendingLevels > 0 ? "   <color=#" + UiFactory.Hex(UiFactory.Good) + ">+" + p.PendingLevels + " por subir</color>" : ""), 24, UiFactory.TextColor, TextAnchor.MiddleLeft);
+            UiFactory.Region(lvl.rectTransform, 0f, 0.82f, 1f, 0.9f);
+            var bar = UiFactory.Bar(_charInfo, "XpBar", UiFactory.Good, out var back);
+            back.color = new Color(0.32f, 0.3f, 0.27f, 1f);
+            UiFactory.Region(back.rectTransform, 0f, 0.775f, 1f, 0.805f);
+            UiFactory.SetBar(bar, p.Progress01, UiFactory.Good);
+            var xp = UiFactory.Label(_charInfo, p.Xp + (p.ReachedLevel < PlayerProgress.MaxLevel ? " / " + PlayerProgress.XpForLevel(p.ReachedLevel + 1) : "") + " XP", 17, UiFactory.Muted, TextAnchor.MiddleLeft);
+            UiFactory.Region(xp.rectTransform, 0f, 0.725f, 1f, 0.775f);
+
+            if (p.PendingLevels > 0)
+            {
+                var b = UiFactory.MakeButton(_charInfo, "Subir al nivel " + (p.Level + 1), () => { p.ClaimLevel(); MarkDirty(); }, 100f, 52f, 20);
+                Destroy(b.GetComponent<LayoutElement>());
+                UiFactory.Region(b.GetComponent<RectTransform>(), 0f, 0.6f, 1f, 0.71f);
+                UiFactory.SetStyle(b, ButtonStyle.Green);
+            }
+            else
+            {
+                var t = UiFactory.Label(_charInfo, p.ReachedLevel >= PlayerProgress.MaxLevel ? "Nivel máximo." : "Te faltan " + p.XpToNext + " XP para el nivel " + (p.ReachedLevel + 1) + ".", 18, UiFactory.Muted, TextAnchor.MiddleLeft);
+                UiFactory.Region(t.rectTransform, 0f, 0.6f, 1f, 0.71f);
+            }
+
+            var pack = UiFactory.Label(_charInfo, "Mochila: <b>" + _d.Pack.Current.Name + "</b>   " + _d.Pack.CapacityKg.ToString("0") + " kg · " + _d.Pack.Slots + " ranuras", 18, UiFactory.TextColor, TextAnchor.MiddleLeft);
+            UiFactory.Region(pack.rectTransform, 0f, 0.52f, 1f, 0.59f);
+            var home = UiFactory.Label(_charInfo, "Casa: <b>" + _d.Home.CurrentStage.Name + "</b>", 18, UiFactory.TextColor, TextAnchor.MiddleLeft);
+            UiFactory.Region(home.rectTransform, 0f, 0.45f, 1f, 0.52f);
+
+            var head = UiFactory.Label(_charInfo, "Herramientas (teclas 1 a 9)", 17, UiFactory.Muted, TextAnchor.MiddleLeft);
+            UiFactory.Region(head.rectTransform, 0f, 0.36f, 1f, 0.42f);
+            if (_d.Belt == null) return;
+            for (int i = 0; i < ToolBelt.SlotCount; i++)
+            {
+                var k = _d.Belt.KindAt(i);
+                var cell = UiFactory.Panel(_charInfo, "Tool" + i, Color.white);
+                cell.sprite = UiSkin.Get("Kit/square_grey"); cell.raycastTarget = false;
+                float x0 = (i % 5) * 0.2f, y0 = i < 5 ? 0.2f : 0.03f;
+                UiFactory.Region(cell.rectTransform, x0 + 0.005f, y0, x0 + 0.195f, y0 + 0.15f);
+                if (k.HasValue)
+                {
+                    var ic = UiFactory.Panel(cell.transform, "Icon", Color.white);
+                    string icon = ToolIcons.Of(k.Value);
+                    ic.sprite = UiSkin.Icon(icon); ic.preserveAspect = true; ic.raycastTarget = false;
+                    ic.color = UiSkin.IconTint(icon, UiFactory.TextColor, _d.Belt.Owns(k.Value) ? 1f : 0.35f);
+                    UiFactory.Region(ic.rectTransform, 0.14f, 0.14f, 0.86f, 0.86f);
+                }
+                var num = UiFactory.Label(cell.transform, (i + 1).ToString(), 14, UiFactory.Muted, TextAnchor.UpperLeft);
+                UiFactory.Region(num.rectTransform, 0.08f, 0.55f, 0.5f, 0.98f);
+            }
         }
 
         // ---------- tarjeta ----------
