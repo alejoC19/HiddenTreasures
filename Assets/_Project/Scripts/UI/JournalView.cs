@@ -28,7 +28,7 @@ namespace HuesoOxido.UI
             var dim = UiFactory.Panel(canvas, "JournalView", new Color(0f, 0f, 0f, 0.6f));
             _root = dim.gameObject;
             UiFactory.Stretch(dim.rectTransform);
-            var panel = UiFactory.Panel(dim.transform, "Panel", new Color(0.10f, 0.085f, 0.06f, 0.95f)); // papel oscuro de libreta
+            var panel = UiFactory.Panel(dim.transform, "Panel", UiFactory.PanelColor);
             UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000f, 760f));
 
             var title = UiFactory.Label(panel.transform, "LIBRETA DE CAMPO", 30, UiFactory.Accent, TextAnchor.MiddleLeft, FontStyle.Bold);

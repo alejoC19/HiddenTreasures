@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using HuesoOxido.Collection;
+using HuesoOxido.Core;
 using HuesoOxido.Economy;
 using HuesoOxido.Inventory;
 using HuesoOxido.UI;
@@ -94,6 +95,9 @@ namespace HuesoOxido.Core.EditorTools
             menu.OpenPause();
             Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "04_pausa");
+            menu.OpenMain();
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "04b_menu_principal");
             menu.Close();
 
             // Mochila (cuadricula) y baul
@@ -146,6 +150,22 @@ namespace HuesoOxido.Core.EditorTools
             });
             shop.PreviewCounter(1); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "11_mostrador_restaurar_bloqueado");
+            shop.PreviewCounter(0); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "12_mostrador_vender");
+            shop.Close();
+
+            // Libreta de campo y tarjeta de hallazgo
+            var journal = new GameObject("Journal").AddComponent<JournalView>();
+            journal.Initialize(canvas.transform, () => new System.Collections.Generic.List<JournalSite>(), catalog, new QuestManager());
+            journal.Open(); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "13_libreta");
+            journal.Close();
+            var findCard = new GameObject("FindCard").AddComponent<FindCardView>();
+            findCard.Initialize(canvas.transform);
+            findCard.Show(new FindCardData { Title = "Punta de flecha de silex", RarityName = "Poco comun", CategoryName = "Prehistoria", Description = "Tallada a mano hace miles de años; la punta sigue filosa.", Rarity = Rarity.Uncommon, Value = 85, IsNew = true, Seconds = 30f });
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "14_tarjeta_hallazgo");
+            findCard.Hide();
             Debug.Log("[HUD] listo");
         }
 

@@ -20,7 +20,7 @@ namespace HuesoOxido.UI
 
         public void Initialize(Transform canvas)
         {
-            var panel = UiFactory.Panel(canvas, "FindCard", new Color(0.05f, 0.045f, 0.035f, 0.92f));
+            var panel = UiFactory.Panel(canvas, "FindCard", UiFactory.DarkPanel);
             _root = panel.gameObject;
             UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(700f, 168f));
             _group = _root.AddComponent<CanvasGroup>();

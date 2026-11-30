@@ -38,7 +38,7 @@ namespace HuesoOxido.UI
         IMenuActions _a;
         GameObject _root;
         RectTransform _column;
-        Image _dim, _side;
+        Image _dim, _side, _frame;
         Mode _mode = Mode.None, _before = Mode.Main;
 
         public Mode Current => _mode;
@@ -51,8 +51,11 @@ namespace HuesoOxido.UI
             _root = _dim.gameObject;
             UiFactory.Stretch(_dim.rectTransform);
             // Franja oscura a la izquierda (solo menu principal): deja ver la escena cinematica a la derecha.
-            _side = UiFactory.Panel(_dim.transform, "Side", new Color(0.02f, 0.02f, 0.015f, 0.62f));
-            UiFactory.Region(_side.rectTransform, 0f, 0f, 0.44f, 1f);
+            _side = UiFactory.Panel(_dim.transform, "Side", UiFactory.DarkPanel);
+            UiFactory.Region(_side.rectTransform, 0.02f, 0.04f, 0.43f, 0.96f);
+            // Marco de madera detras de la pausa, controles, creditos y taller
+            _frame = UiFactory.Panel(_dim.transform, "Frame", UiFactory.PanelColor);
+            UiFactory.Place(_frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860f, 840f));
             _column = UiFactory.Rect("Column", _dim.transform);
             UiFactory.Place(_column, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 760f));
             var v = _column.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -80,7 +83,8 @@ namespace HuesoOxido.UI
             bool main = _mode == Mode.Main;
             _dim.color = main ? new Color(0.02f, 0.02f, 0.015f, 0.12f) : new Color(0.02f, 0.02f, 0.015f, 0.82f);
             _side.gameObject.SetActive(main);
-            if (main) UiFactory.Place(_column, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(110f, 0f), new Vector2(520f, 760f));
+            _frame.gameObject.SetActive(!main);
+            if (main) UiFactory.Place(_column, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(100f, 0f), new Vector2(540f, 760f));
             else UiFactory.Place(_column, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 760f));
             UiFactory.Clear(_column);
             switch (_mode)
@@ -118,8 +122,8 @@ namespace HuesoOxido.UI
 
         void BuildMain()
         {
-            Title("HIDDEN TREASURES", 58, UiFactory.Accent, 90f).alignment = TextAnchor.MiddleLeft;
-            Title("Expedición al Bosque de las Ruinas", 24, UiFactory.Muted, 40f).alignment = TextAnchor.MiddleLeft;
+            Title("HIDDEN\nTREASURES", 56, UiFactory.Accent, 150f).alignment = TextAnchor.MiddleLeft;
+            Title("Expedición al Bosque de las Ruinas", 22, UiFactory.Muted, 64f).alignment = TextAnchor.MiddleLeft;
             Spacer(40f);
             var cont = Btn("Continuar", () => _a.ContinueGame(), _a.HasSave);
             var fresh = Btn("Nueva partida", () => _a.StartNewGame());

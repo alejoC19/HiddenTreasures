@@ -137,7 +137,7 @@ namespace HuesoOxido.UI
             UiFactory.RowText(row, text);
             if (button != null)
             {
-                var b = UiFactory.MakeButton(row, button, onClick, 150f, 38f, 18);
+                var b = UiFactory.MakeButton(row, button, onClick, 200f, 38f, 18);
                 b.interactable = enabled;
             }
         }
