@@ -213,6 +213,13 @@ namespace HuesoOxido.Core
             menu.Initialize(canvas, director.Menu);
             var journal = uiGo.AddComponent<JournalView>();
             journal.Initialize(canvas, () => JournalSites(ctx), ctx.Services.Catalog, ctx.Services.Quests);
+            var watchCompass = uiGo.AddComponent<WatchCompassView>();
+            watchCompass.Initialize(canvas, new WatchCompassView.Deps
+            {
+                Clock = s.Clock, Input = ctx.Input,
+                Heading = () => ctx.Cam.transform.eulerAngles.y,
+                Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
+            });
             ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal);
         }
     }

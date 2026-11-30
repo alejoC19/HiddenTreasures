@@ -74,3 +74,10 @@ Se **reutiliza** `Equipment`/`Loadout`/`EquipmentEffects` en vez de crear un sis
 - `VehicleController` lee el terreno bajo cada rueda: agarre lateral, tracción máxima, resistencia y tope de velocidad. El HUD muestra junto a la velocidad el terreno y el agarre (p. ej. "Barro · agarre 52 % (!)"). La humedad se guarda en el guardado (campo opcional `GroundWetness`).
 - **Verificado**: 206 tests de lógica; compila con el compilador de Unity; comprobaciones de guardado anterior y de arte OK. **No verificado**: cómo se *siente* el manejo (hay que conducir con lluvia y probar cada terreno y los valores), ni el aspecto del menú del taller. Los números son un punto de partida.
 - **Pendiente**: quedarse atascado/winch, huellas y ruedas que se hunden, y cambio visual del terreno mojado (shader/oscurecer el suelo con la humedad).
+
+## 10. Reloj de pulsera y brújula (conectados al juego)
+- **N** muestra/oculta un reloj digital estilo Casio (hora 24 h con los dos puntos parpadeando, momento del día y número de día); **1** muestra/oculta la brújula (cinta de rumbos que se mueve con la mirada, 8 vientos y lectura "NE 047°"). Mando: cruceta derecha = reloj, izquierda = brújula. El norte es +Z, igual que el mapa.
+- Momentos del día: madrugada (0–5), amanecer (5–7), mañana (7–11:30), mediodía (11:30–14), tarde (14–18), tardecita (18–20:30), noche (20:30–24). Cambian el aspecto del mundo con el ciclo día/noche que ya existía (luz y niebla).
+- Archivos: `Core/WatchCompass.cs` (`DayPhases`, `Bearing`, lógica pura con tests), `UI/WatchCompassView.cs`, `Core/GameInput.cs` (acciones `Watch` y `Compass`).
+- **Verificado**: 233 tests de lógica; compila con Unity; fotografiado con `HudCheck` (Unity real, mismo código del juego) en tardecita/NE, mañana/N y noche/SO. **No verificado**: tamaño y posición con tu resolución, lectura sobre el juego real y las teclas dentro del juego.
+- **Pendiente**: ligar la brújula y el reloj a la mochila (hoy son gratis para todos) cuando se conecte el equipo; los modelos 3D `seadogs_compass` y `digital_wrist_watch` ya están importados para mostrarlos en mano (animación de mirar la muñeca).
