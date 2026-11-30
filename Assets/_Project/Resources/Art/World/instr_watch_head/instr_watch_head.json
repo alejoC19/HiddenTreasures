@@ -1,0 +1,57 @@
+{
+ "name": "instr_watch_head",
+ "height": 0.00834511243738234,
+ "size": [
+  0.03649514354765415,
+  0.00834511243738234,
+  0.03782310709357262
+ ],
+ "materials": [
+  {
+   "name": "digital_wrist_watch",
+   "diff": "instr_watch_head_digital_wrist_watch_diff.jpg",
+   "nor": "instr_watch_head_digital_wrist_watch_nor.jpg",
+   "mr": "instr_watch_head_digital_wrist_watch_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "digital_wrist_watch_glass",
+   "diff": "instr_watch_head_digital_wrist_watch_glass_diff.jpg",
+   "nor": "instr_watch_head_digital_wrist_watch_glass_nor.jpg",
+   "mr": "instr_watch_head_digital_wrist_watch_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 1356,
+   "ratio": 1
+  },
+  {
+   "level": 1,
+   "tris": 284,
+   "ratio": 0.4
+  }
+ ]
+}

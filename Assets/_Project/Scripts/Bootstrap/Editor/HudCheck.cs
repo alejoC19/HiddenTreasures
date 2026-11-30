@@ -35,7 +35,7 @@ namespace HuesoOxido.Core.EditorTools
             var view = new GameObject("WatchCompass").AddComponent<WatchCompassView>();
             float hour = 17.7f; float heading = 47f;
             var clock = new GameClock(hour, 3);
-            view.Initialize(canvas.transform, new WatchCompassView.Deps { Clock = clock, Heading = () => heading, Visible = () => true });
+            view.Initialize(canvas.transform, new WatchCompassView.Deps { Clock = clock, Heading = () => heading, Visible = () => true }, true);
             string[] names = { "tardecita_ne", "manana_n", "noche_so" };
             float[] hours = { 17.7f, 9.2f, 22.4f }; float[] heads = { 47f, 358f, 228f };
             for (int i = 0; i < names.Length; i++)

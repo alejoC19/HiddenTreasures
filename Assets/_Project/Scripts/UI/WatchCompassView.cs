@@ -29,16 +29,19 @@ namespace HuesoOxido.UI
         RectTransform[] _marks;
         float[] _markAngle;
         string _lastTime, _lastInfo, _lastHeading;
-        bool _watchOn, _compassOn;
+        bool _watchOn, _compassOn, _flat;
 
         static readonly Color Lcd = new Color(0.66f, 0.72f, 0.58f, 1f), LcdInk = new Color(0.09f, 0.12f, 0.07f, 1f);
 
         public bool WatchOn => _watchOn;
         public bool CompassOn => _compassOn;
 
-        public void Initialize(Transform canvas, Deps deps)
+        /// <param name="flatPanels">false (por defecto): no se dibujan paneles planos; el reloj y la brujula son objetos 3D (InstrumentVisual).</param>
+        public void Initialize(Transform canvas, Deps deps, bool flatPanels = false)
         {
             _d = deps;
+            _flat = flatPanels;
+            if (!_flat) return;
             BuildWatch(canvas);
             BuildCompass(canvas);
             _watchRoot.SetActive(false); _compassRoot.SetActive(false);
@@ -119,6 +122,7 @@ namespace HuesoOxido.UI
         public void Refresh()
         {
             if (_d == null) return;
+            if (!_flat) return;
             bool visible = _d.Visible == null || _d.Visible();
             _watchRoot.SetActive(_watchOn && visible);
             _compassRoot.SetActive(_compassOn && visible);

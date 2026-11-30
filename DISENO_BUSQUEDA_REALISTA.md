@@ -109,3 +109,10 @@ Se **reutiliza** `Equipment`/`Loadout`/`EquipmentEffects` en vez de crear un sis
 - **Lámpara de excavación** ($120): se deja en el suelo (modelo real `portable_searchlight`) y alumbra las excavaciones a 12 m; junto a ella, la misma tecla la guarda; lejos, la mueve. No se guarda con la partida.
 - Archivos: `Core/ToolBelt.cs`, `Core/FieldTools.cs`, `Bootstrap/ToolBeltController.cs`, `Bootstrap/FieldToolsController.cs`, `UI/HotbarView.cs`.
 - **Verificado**: tests de lógica (distribución, intercambios, guardado, localizador, lámpara). **No verificado**: sonido y sensación del localizador, la lámpara en el mundo, y la verificación final con Unity real de este cambio.
+
+## 14. Reloj y brújula como objetos 3D (reemplazan a los paneles planos)
+- **N** levanta un **reloj digital real** (`digital_wrist_watch`, Poly Haven CC0) frente a la cámara, abajo a la izquierda; su pantalla muestra la hora del juego (los dos puntos parpadean) y el momento del día (AMANECER, MAÑANA, MEDIODÍA, TARDE, TARDECITA, NOCHE, MADRUGADA). La correa venía extendida: se curvó alrededor de una muñeca de 7 cm con `tools/art/prep.mjs` (`PREP_BEND_R`).
+- La ranura con la **brújula** levanta una **brújula de tapa abierta real** (`seadogs_compass`, CC0): su **aguja gira y apunta al norte del mundo**. El modelo se separó en base, tapa y aguja (`PREP_KEEP_FRAME`) para poder mover la aguja.
+- `Detection/InstrumentVisual.cs` los coloca y los anima (subida suave desde abajo); `WatchCompassView` ya no dibuja paneles planos, solo guarda el estado y las teclas.
+- **Verificado** (Unity real, mismo código del juego, `InstrumentCheck`): el reloj se ve y marca 17:42 TARDE, 09:11 MAÑANA, 22:23 NOCHE y 12:00 MEDIODÍA; la brújula se ve con su cuadrante y su aguja, vertical con rumbo 0° y girada con otros rumbos. **No verificado**: la posición y el tamaño en tu pantalla, la lectura mientras caminás, ni que la aguja apunte al lado correcto con el norte del mapa en el juego.
+- **Pendiente**: la barra de herramientas, el taller, el mostrador y el menú de herramientas siguen con interfaz plana: se reemplazan por un kit real (menú radial con íconos) bajo la regla de `CLAUDE.md`.

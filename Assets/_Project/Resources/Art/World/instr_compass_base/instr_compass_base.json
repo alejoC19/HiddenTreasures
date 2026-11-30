@@ -1,0 +1,40 @@
+{
+ "name": "instr_compass_base",
+ "height": 0.020659388042986393,
+ "size": [
+  0.08129258453845978,
+  0.020659388042986393,
+  0.10364589467644691
+ ],
+ "materials": [
+  {
+   "name": "seadogs_compass",
+   "diff": "instr_compass_base_seadogs_compass_diff.jpg",
+   "nor": "instr_compass_base_seadogs_compass_nor.jpg",
+   "mr": "instr_compass_base_seadogs_compass_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 6928,
+   "ratio": 1
+  },
+  {
+   "level": 1,
+   "tris": 2771,
+   "ratio": 0.4
+  }
+ ]
+}

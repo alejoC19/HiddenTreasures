@@ -1,0 +1,40 @@
+{
+ "name": "instr_compass_needle",
+ "height": 0.0012884167954325676,
+ "size": [
+  0.031152218661413142,
+  0.0012884167954325676,
+  0.03115224661826807
+ ],
+ "materials": [
+  {
+   "name": "seadogs_compass",
+   "diff": "instr_compass_needle_seadogs_compass_diff.jpg",
+   "nor": "instr_compass_needle_seadogs_compass_nor.jpg",
+   "mr": "instr_compass_needle_seadogs_compass_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 648,
+   "ratio": 1
+  },
+  {
+   "level": 1,
+   "tris": 258,
+   "ratio": 0.4
+  }
+ ]
+}

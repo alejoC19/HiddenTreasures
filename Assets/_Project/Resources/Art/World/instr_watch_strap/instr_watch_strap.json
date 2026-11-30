@@ -1,0 +1,40 @@
+{
+ "name": "instr_watch_strap",
+ "height": 0.06866093504344638,
+ "size": [
+  0.02068330068141222,
+  0.06866093504344638,
+  0.0729863233761362
+ ],
+ "materials": [
+  {
+   "name": "digital_wrist_watch",
+   "diff": "instr_watch_strap_digital_wrist_watch_diff.jpg",
+   "nor": "instr_watch_strap_digital_wrist_watch_nor.jpg",
+   "mr": "instr_watch_strap_digital_wrist_watch_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 9034,
+   "ratio": 1
+  },
+  {
+   "level": 1,
+   "tris": 3612,
+   "ratio": 0.4
+  }
+ ]
+}

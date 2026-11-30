@@ -259,6 +259,12 @@ namespace HuesoOxido.Core
                 Heading = () => ctx.Cam.transform.eulerAngles.y,
                 Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
+            uiGo.AddComponent<InstrumentVisual>().Initialize(ctx.Cam.transform, new InstrumentVisual.Deps
+            {
+                WatchOn = () => watchCompass.WatchOn, CompassOn = () => watchCompass.CompassOn,
+                Visible = () => !ctx.Input.UiMode && ctx.Ui.MenuMode != MenuView.Mode.Main,
+                Hour = () => s.Clock.Hour, Heading = () => ctx.Cam.transform.eulerAngles.y,
+            });
             Object.FindFirstObjectByType<ToolBeltController>().OnCompass = watchCompass.ToggleCompass;   // la ranura con la brujula la abre y la cierra
             var hotbar = uiGo.AddComponent<HotbarView>();
             hotbar.Initialize(canvas, new HotbarView.Deps

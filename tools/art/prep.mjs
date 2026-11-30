@@ -45,12 +45,26 @@ for (const node of doc.getRoot().listNodes()) {
 }
 if (!groups.size) { console.error('sin geometria'); process.exit(2); }
 
-// 2) Normalizar: centro XZ, base y=0, escala a altura objetivo.
+// 1b) Opcional: curvar las piezas como una correa alrededor de un cilindro (PREP_BEND_R = radio en metros; el eje del cilindro es X y la
+//     correa avanza por Z; el punto z=0, y=0 queda arriba). Sirve para un reloj de pulsera que viene extendido.
+if (process.env.PREP_BEND_R) {
+  const R = parseFloat(process.env.PREP_BEND_R);
+  for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) {
+    const y = g.pos[i+1], z = g.pos[i+2]; const th = z / R; const r = R + y;
+    g.pos[i+1] = r * Math.cos(th) - R; g.pos[i+2] = r * Math.sin(th);
+    // la normal gira con la curva
+    const ny = g.nor[i+1], nz = g.nor[i+2];
+    g.nor[i+1] = ny * Math.cos(th) - nz * Math.sin(th); g.nor[i+2] = ny * Math.sin(th) + nz * Math.cos(th);
+  }
+}
+
+// 2) Normalizar: centro XZ, base y=0, escala a altura objetivo (con PREP_KEEP_FRAME=1 se deja el marco original: sirve para piezas que se mueven por separado).
 let mn = [1e12, 1e12, 1e12], mx = [-1e12, -1e12, -1e12];
 for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], g.pos[i+a]); mx[a] = Math.max(mx[a], g.pos[i+a]); }
 const srcH = mx[1] - mn[1]; const s = targetHeight > 0 ? targetHeight / srcH : 1;
-const cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2;
-for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) { g.pos[i] = (g.pos[i] - cx) * s; g.pos[i+1] = (g.pos[i+1] - mn[1]) * s; g.pos[i+2] = (g.pos[i+2] - cz) * s; }
+const keep = !!process.env.PREP_KEEP_FRAME;
+const cx = keep ? 0 : (mn[0] + mx[0]) / 2, cz = keep ? 0 : (mn[2] + mx[2]) / 2, baseY = keep ? 0 : mn[1];
+for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) { g.pos[i] = (g.pos[i] - cx) * s; g.pos[i+1] = (g.pos[i+1] - baseY) * s; g.pos[i+2] = (g.pos[i+2] - cz) * s; }
 
 // 3) Texturas y descripcion de materiales.
 const manifest = { name, height: srcH * s, size: [(mx[0]-mn[0])*s, srcH * s, (mx[2]-mn[2])*s], materials: [], lods: [] };
