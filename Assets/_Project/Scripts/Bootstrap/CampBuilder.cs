@@ -46,12 +46,13 @@ namespace HuesoOxido.Core
             var visual = home.gameObject.AddComponent<HomeVisual>();
             foreach (var st in HuesoOxido.Economy.HomeCatalog.Stages)
             {
-                var m = ArtLibrary.Get(st.Asset);
+                // La casilla es vieja: pintura apagada y sin brillo de museo (el modelo viene reluciente). Las cabañas se usan tal cual.
+                var m = st.Index == 0 ? ArtLibrary.Get(st.Asset, new Color(0.60f, 0.55f, 0.47f), 0.45f) : ArtLibrary.Get(st.Asset);
                 if (m == null) continue;
                 var holder = new GameObject("Stage" + st.Index).transform; holder.SetParent(home, false);
                 // El largo de la casilla corre a lo largo de Z; las cabañas se miran hacia el campamento (+X).
                 float yaw = 0f;
-                ArtScatter.Spawn(m, holder, home.position, home.rotation * Quaternion.Euler(0f, yaw, 0f), 1f, true);
+                ArtScatter.Spawn(m, holder, home.position + Vector3.down * (st.Index == 0 ? 0.12f : 0.02f), home.rotation * Quaternion.Euler(0f, yaw, 0f), 1f, true);
                 visual.Add(st.Index, holder.gameObject);
             }
             visual.Show(0);

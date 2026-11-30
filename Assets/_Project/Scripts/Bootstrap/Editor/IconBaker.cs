@@ -25,6 +25,9 @@ namespace HuesoOxido.Core.EditorTools
             new Spec("brush",       new Vector3(-35f, -55f, 0f),  new Part("tool_brush")),
             new Spec("camera",      new Vector3(-32f, -35f, 0f),  new Part("Camera_01")),
             new Spec("worklight",   new Vector3(-12f, -38f, 0f),  new Part("portable_searchlight")),
+            new Spec("home_caravan",    new Vector3(-14f, -38f, 0f), new Part("home_caravan")),
+            new Spec("home_cabin_wood", new Vector3(-14f, -38f, 0f), new Part("home_cabin_wood")),
+            new Spec("home_cabin_log",  new Vector3(-14f, -38f, 0f), new Part("home_cabin_log")),
             new Spec("compass",     new Vector3(-52f, 0f, 0f),    new Part("instr_compass_base"), new Part("instr_compass_lid"), new Part("instr_compass_needle", null, new Vector3(0f, 20f, 0f))),
         };
 
@@ -63,7 +66,12 @@ namespace HuesoOxido.Core.EditorTools
                 bool ok = true;
                 foreach (var part in spec.Parts)
                 {
-                    var model = ArtLibrary.Get(part.Asset);
+                    bool caravan = part.Asset == "home_caravan";       // la casilla vieja: mismo envejecido que en el campamento; el baker no tiene reflejos, asi que el metal se ve mate
+                    var model = caravan ? ArtLibrary.Get(part.Asset, new Color(0.60f, 0.55f, 0.47f), 0.45f) : ArtLibrary.Get(part.Asset);
+                    if (caravan && model != null)
+                        foreach (var mt in model.Materials) { mt.DisableKeyword("_METALLICSPECGLOSSMAP"); if (mt.HasProperty("_MetallicGlossMap")) mt.SetTexture("_MetallicGlossMap", null); if (mt.HasProperty("_Smoothness")) mt.SetFloat("_Smoothness", 0.25f); if (mt.HasProperty("_Metallic")) mt.SetFloat("_Metallic", 0.1f);
+                            // la chapa metalica sin reflejos del cielo sale casi negra: se aclara (solo para el icono)
+                            if (!mt.name.ToLowerInvariant().Contains("glass") && mt.HasProperty("_BaseColor")) { var bc = mt.GetColor("_BaseColor"); mt.SetColor("_BaseColor", mt.mainTexture == null ? new Color(0.95f, 0.92f, 0.86f) : new Color(bc.r * 5f, bc.g * 5f, bc.b * 5f, bc.a)); } }
                     if (model == null) { Debug.LogWarning("[ICON] sin modelo " + part.Asset); ok = false; continue; }
                     var holder = new GameObject(part.Asset).transform;
                     holder.SetParent(root, false);

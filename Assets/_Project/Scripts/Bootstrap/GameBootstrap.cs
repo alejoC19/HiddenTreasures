@@ -232,7 +232,7 @@ namespace HuesoOxido.Core
             var shop = uiGo.AddComponent<ShopView>();
             shop.Initialize(canvas, new ShopView.Deps
             {
-                Tools = s.Tools, Pack = s.Pack, Home = s.Home, Progress = s.Progress, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
+                Tools = s.Tools, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
                 Lookup = s.Catalog, AllItems = allItems, Backpack = s.Backpack, Trunk = s.Trunk, Session = director.Session,
                 CurrentBiome = () => ctx.World.Biome.Id, Travel = director.Session.TravelTo,
                 GetSensitivity = () => ctx.Look.Sensitivity,
@@ -281,7 +281,13 @@ namespace HuesoOxido.Core
                 Belt = s.Belt, CompassOn = () => watchCompass.CompassOn, WorkLightOn = () => _fieldTools != null && _fieldTools.WorkLight.Placed,
                 Visible = () => (radial.IsOpen || !ctx.Input.UiMode) && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
-            ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal);
+            var table = uiGo.AddComponent<TableView>();
+            table.Initialize(canvas, new TableView.Deps
+            {
+                Model = new HuesoOxido.Economy.TableModel(s.Progress, s.Pack, s.Home, s.Upgrades, s.Wallet),
+                Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet,
+            });
+            ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal, table);
         }
     }
 }

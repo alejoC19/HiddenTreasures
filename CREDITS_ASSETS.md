@@ -135,3 +135,10 @@ Iconos de objetos de la mochila (game-icons.net, CC BY 3.0): *arrowhead*, *ammon
 
 Los íconos de herramientas de `Resources/UI/Icons3D` son renders de los propios modelos del juego (`tools/` → `IconBaker`), con las licencias de cada modelo.
 Procesados con `tools/art/prep.mjs` (LODs y texturas aparte); modificados: optimizados y escalados.
+
+### Interfaz: estilo único (marrón y pergamino)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| Marcos, botones, redondeles, casillas y barras de `Resources/UI/Kit` (todo el juego) | [Kenney UI Pack - Adventure](https://kenney.nl/assets/ui-pack-adventure) — Kenney | CC0 |
+
+Se reescalaron a nueve zonas y se variaron de tono (selección, disponible, roto) con `tools/art/build_kit.py`. Reemplazan al kit gris de [Kenney UI Pack](https://kenney.nl/assets/ui-pack) usado antes.

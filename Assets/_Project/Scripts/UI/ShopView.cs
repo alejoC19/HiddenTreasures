@@ -16,11 +16,9 @@ namespace HuesoOxido.UI
     /// </summary>
     public sealed class ShopView : MonoBehaviour
     {
-        enum Page { Sell, Restore, Backpacks, Upgrades, Equipment, Permits, Travel, Museum, Game, Level, Home }
-        enum Mode { Counter, Table }
+        enum Page { Sell, Restore, Equipment, Permits, Travel, Museum, Game }
 
         static readonly Page[] CounterPages = { Page.Sell, Page.Restore, Page.Equipment, Page.Permits, Page.Travel, Page.Museum, Page.Game };
-        static readonly Page[] TablePages = { Page.Level, Page.Backpacks, Page.Upgrades, Page.Home };
 
         public sealed class Deps
         {
@@ -30,8 +28,6 @@ namespace HuesoOxido.UI
             public InventoryModel Backpack; public InventoryModel Trunk;
             public ISessionActions Session;
             public ToolShop Tools;
-            public BackpackService Pack;
-            public PlayerProgress Progress;
             public HomeService Home;
             public Func<string> CurrentBiome;
             public Action<string> Travel;
@@ -44,8 +40,7 @@ namespace HuesoOxido.UI
         RectTransform _content;
         Text _money;
         Page _page = Page.Sell;
-        Mode _mode = Mode.Counter;
-        Text _title;
+
         bool _open, _dirty, _confirmNew;
         readonly Dictionary<Page, Button> _tabs = new Dictionary<Page, Button>();
 
@@ -60,8 +55,8 @@ namespace HuesoOxido.UI
             var panel = UiFactory.Panel(dim.transform, "Panel", UiFactory.PanelColor);
             UiFactory.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 780f));
 
-            _title = UiFactory.Label(panel.transform, "MOSTRADOR", 30, UiFactory.Accent, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UiFactory.Region(_title.rectTransform, 0.03f, 0.92f, 0.4f, 0.99f);
+            var title = UiFactory.Label(panel.transform, "MOSTRADOR", 30, UiFactory.Accent, TextAnchor.MiddleLeft, FontStyle.Bold);
+            UiFactory.Region(title.rectTransform, 0.03f, 0.92f, 0.4f, 0.99f);
             _money = UiFactory.Label(panel.transform, "", 28, UiFactory.TextColor, TextAnchor.MiddleRight, FontStyle.Bold);
             UiFactory.Region(_money.rectTransform, 0.5f, 0.92f, 0.97f, 0.99f);
 
@@ -76,10 +71,6 @@ namespace HuesoOxido.UI
             AddTab(tabRow, Page.Travel, "Viajar");
             AddTab(tabRow, Page.Museum, "Museo");
             AddTab(tabRow, Page.Game, "Partida");
-            AddTab(tabRow, Page.Level, "Nivel");
-            AddTab(tabRow, Page.Backpacks, "Mochilas");
-            AddTab(tabRow, Page.Upgrades, "Mejoras");
-            AddTab(tabRow, Page.Home, "La casa");
 
             var list = UiFactory.ScrollList(panel.transform, "List", out _content);
             UiFactory.Region(list, 0.03f, 0.04f, 0.97f, 0.82f);
@@ -88,9 +79,6 @@ namespace HuesoOxido.UI
             UiFactory.Region(hint.rectTransform, 0.6f, 0.0f, 0.97f, 0.04f);
 
             _d.Wallet.Changed += _ => MarkDirty();
-            _d.Upgrades.Changed += MarkDirty;
-            if (_d.Pack != null) _d.Pack.Changed += MarkDirty;
-            if (_d.Progress != null) _d.Progress.Changed += MarkDirty;
             if (_d.Home != null) _d.Home.Changed += MarkDirty;
             _d.Permits.Changed += MarkDirty;
             _d.Collection.Changed += MarkDirty;
@@ -108,26 +96,10 @@ namespace HuesoOxido.UI
         void MarkDirty() { _dirty = true; }
 
         /// <summary>Abre el mostrador (vender, equipo, permisos...).</summary>
-        public void Open() { SetMode(Mode.Counter); Show(); }
-        /// <summary>Abre la mesa de trabajo (nivel, mochilas, mejoras, casa). Si hay un nivel por subir, empieza en esa pagina.</summary>
-        public void OpenTable() { SetMode(Mode.Table); if (_d.Progress != null && _d.Progress.PendingLevels > 0) _page = Page.Level; Show(); }
-        /// <summary>Solo para la herramienta de comprobacion en modo edicion: abre directo una pagina de la mesa.</summary>
-        public void PreviewTable(int page = 0) { SetMode(Mode.Table); _page = TablePages[Mathf.Clamp(page, 0, TablePages.Length - 1)]; Show(); _dirty = false; Rebuild(); }
-        public void PreviewBackpacks() => PreviewTable(1);
-        public void PreviewCounter(int page = 0) { SetMode(Mode.Counter); _page = CounterPages[Mathf.Clamp(page, 0, CounterPages.Length - 1)]; Show(); _dirty = false; Rebuild(); }
-
-        public void OpenMuseum() { SetMode(Mode.Counter); _page = Page.Museum; Show(); }
-
-        void Show() { _open = true; _root.SetActive(true); _dirty = true; }
-
-        void SetMode(Mode m)
-        {
-            _mode = m; _confirmNew = false;
-            var pages = m == Mode.Table ? TablePages : CounterPages;
-            if (System.Array.IndexOf(pages, _page) < 0) _page = pages[0];
-            _title.text = m == Mode.Table ? "MESA DE TRABAJO" : "MOSTRADOR";
-            foreach (var kv in _tabs) kv.Value.gameObject.SetActive(System.Array.IndexOf(pages, kv.Key) >= 0);
-        }
+        public void Open() { _page = System.Array.IndexOf(CounterPages, _page) < 0 ? Page.Sell : _page; _confirmNew = false; _open = true; _root.SetActive(true); _dirty = true; }
+        /// <summary>Solo para la herramienta de comprobacion en modo edicion.</summary>
+        public void PreviewCounter(int page = 0) { _page = CounterPages[Mathf.Clamp(page, 0, CounterPages.Length - 1)]; Open(); _dirty = false; Rebuild(); }
+        public void OpenMuseum() { _page = Page.Museum; Open(); }
         public void Close() { _open = false; _confirmNew = false; _root.SetActive(false); }
 
         void Update() { if (_open && _dirty) { _dirty = false; Rebuild(); } }
@@ -143,14 +115,10 @@ namespace HuesoOxido.UI
             {
                 case Page.Sell: BuildSell(); break;
                 case Page.Restore: BuildRestore(); break;
-                case Page.Backpacks: BuildBackpacks(); break;
-                case Page.Upgrades: BuildUpgrades(); break;
                 case Page.Equipment: BuildEquipment(); break;
                 case Page.Permits: BuildPermits(); break;
                 case Page.Travel: BuildTravel(); break;
                 case Page.Museum: BuildMuseum(); break;
-                case Page.Level: BuildLevel(); break;
-                case Page.Home: BuildHome(); break;
                 default: BuildGame(); break;
             }
         }
@@ -239,124 +207,6 @@ namespace HuesoOxido.UI
             if (!any) UiFactory.Label(_content, "Nada para restaurar. Restaurar sube el valor de venta de una pieza hasta el máximo.", 20, UiFactory.Muted);
         }
 
-        /// <summary>Mochilas: cada una aguanta mas peso y tiene mas ranuras; se compran en orden con el nivel y el dinero que piden.</summary>
-        void BuildBackpacks()
-        {
-            if (_d.Pack == null) return;
-            int lvl = _d.Progress != null ? _d.Progress.Level : 1;
-            var head = UiFactory.Label(_content, "Tu nivel: <b>" + lvl + "</b>   ·   Tu mochila: <b>" + _d.Pack.Current.Name + "</b>   (" + _d.Pack.CapacityKg.ToString("0") + " kg, " + _d.Pack.Slots + " ranuras)", 22, UiFactory.TextColor);
-            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
-            foreach (var r in _d.Pack.Rows())
-            {
-                var t = r.Tier;
-                var row = UiFactory.Row(_content, 72f);
-                var ic = UiFactory.Panel(row, "Icon", new Color(0.93f, 0.9f, 0.82f, r.State == BackpackState.Later ? 0.4f : 1f));
-                ic.sprite = UiSkin.Icon(t.Index >= 3 ? "backpack" : "knapsack");
-                ic.preserveAspect = true; ic.raycastTarget = false;
-                var ile = ic.gameObject.AddComponent<LayoutElement>(); ile.preferredWidth = 54f; ile.preferredHeight = 54f;
-                string state = r.State == BackpackState.Owned ? (t.Index == _d.Pack.Tier ? "  <color=#" + UiFactory.Hex(UiFactory.Good) + ">EN USO</color>" : "  <color=#" + UiFactory.Hex(UiFactory.Muted) + ">(la superaste)</color>") : "";
-                UiFactory.RowText(row, "<b>" + t.Name + "</b>" + state + "\n<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + t.CapacityKg.ToString("0") + " kg  ·  " + t.Slots + " ranuras  ·  " + t.Description + "</color>", 19);
-                string label; bool can = false;
-                switch (r.State)
-                {
-                    case BackpackState.Owned: label = "TENÉS"; break;
-                    case BackpackState.Available: label = "Comprar  $" + t.Cost; can = true; break;
-                    case BackpackState.NeedsLevel: label = "Nivel " + t.MinLevel; break;
-                    case BackpackState.NeedsMoney: label = "$" + t.Cost + "  (te falta plata)"; break;
-                    default: label = "Nivel " + t.MinLevel + "  ·  $" + t.Cost; break;
-                }
-                var b = UiFactory.MakeButton(row, label, () => _d.Pack.BuyNext(), 230f, 46f, 17);
-                b.interactable = can;
-                if (r.State == BackpackState.Available) UiFactory.SetStyle(b, ButtonStyle.Green);
-            }
-            var tip = UiFactory.Label(_content, "Subís de nivel con lo que encontrás y vendés. Las mochilas se compran en orden.", 17, UiFactory.Muted);
-            tip.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
-        }
-
-        static string Grey(string t) => "<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + t + "</color>";
-
-        /// <summary>Nivel: la experiencia se gana afuera, pero el nivel se sube aca, en la mesa. Muestra que habilita cada nivel.</summary>
-        void BuildLevel()
-        {
-            var p = _d.Progress; if (p == null) return;
-            var head = UiFactory.Label(_content, "Nivel <b>" + p.Level + "</b>   ·   experiencia <b>" + p.Xp + "</b>"
-                + (p.ReachedLevel < PlayerProgress.MaxLevel ? "   (siguiente nivel: " + PlayerProgress.XpForLevel(p.ReachedLevel + 1) + ")" : "   (nivel máximo)"), 24, UiFactory.TextColor);
-            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
-
-            var row = UiFactory.Row(_content, 84f);
-            if (p.PendingLevels > 0)
-            {
-                int next = p.Level + 1;
-                var unl = LevelUnlocks.At(next);
-                UiFactory.RowText(row, "<b><color=#" + UiFactory.Hex(UiFactory.Good) + ">¡Nivel " + next + " listo para subir!</color></b>\n"
-                    + Grey(unl.Count > 0 ? "Habilita: " + string.Join(", ", unl) : "Sin desbloqueos nuevos en este nivel.")
-                    + (p.PendingLevels > 1 ? Grey("   ·   " + p.PendingLevels + " niveles pendientes") : ""), 21);
-                var b = UiFactory.MakeButton(row, "Subir al nivel " + next, () => p.ClaimLevel(), 250f, 50f, 19);
-                UiFactory.SetStyle(b, ButtonStyle.Green);
-            }
-            else
-            {
-                UiFactory.RowText(row, "<b>Al día.</b>\n" + Grey(p.ReachedLevel >= PlayerProgress.MaxLevel ? "Ya sos nivel máximo." : "Te faltan " + p.XpToNext + " de experiencia para el nivel " + (p.ReachedLevel + 1) + ". Se gana encontrando, restaurando y vendiendo."), 21);
-            }
-
-            Header("Lo que viene");
-            bool any = false;
-            for (int l = p.Level + 1; l <= PlayerProgress.MaxLevel; l++)
-            {
-                var unl = LevelUnlocks.At(l);
-                if (unl.Count == 0) continue;
-                any = true;
-                var r = UiFactory.Row(_content, 46f);
-                UiFactory.RowText(r, "<b>Nivel " + l + "</b>   " + string.Join(", ", unl) + (l <= p.ReachedLevel ? "   <color=#" + UiFactory.Hex(UiFactory.Good) + ">(listo)</color>" : ""), 20);
-            }
-            if (!any) UiFactory.Label(_content, "Ya desbloqueaste todo.", 20, UiFactory.Muted);
-        }
-
-        /// <summary>La casa: etapa actual (casilla, cabañas) y las mejoras que habilitan cosas.</summary>
-        void BuildHome()
-        {
-            var h = _d.Home; if (h == null) return;
-            int lvl = _d.Progress != null ? _d.Progress.Level : 1;
-            var head = UiFactory.Label(_content, "Tu casa: <b>" + h.CurrentStage.Name + "</b>   ·   nivel <b>" + lvl + "</b>", 24, UiFactory.TextColor);
-            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
-
-            Header("Casa");
-            foreach (var r in h.StageRows())
-            {
-                var row = UiFactory.Row(_content, 72f);
-                string state = r.State == HomeState.Owned ? (r.Id == h.Stage.ToString() ? "  <color=#" + UiFactory.Hex(UiFactory.Good) + ">ACTUAL</color>" : "  " + Grey("(la superaste)")) : "";
-                UiFactory.RowText(row, "<b>" + r.Name + "</b>" + state + "\n" + Grey(r.Description), 20);
-                HomeButton(row, r, () => h.BuyNextStage());
-            }
-
-            Header("Mejoras de la casa");
-            foreach (var r in h.FeatureRows())
-            {
-                string id = r.Id;
-                var row = UiFactory.Row(_content, 72f);
-                string need = r.State == HomeState.NeedsStage ? "  " + Grey("(pide: " + HomeCatalog.Stages[r.MinStage].Name + ")") : "";
-                UiFactory.RowText(row, "<b>" + r.Name + "</b>" + need + "\n" + Grey(r.Description), 20);
-                HomeButton(row, r, () => h.BuyFeature(id));
-            }
-        }
-
-        void HomeButton(Transform row, HomeRow r, Action buy)
-        {
-            string label; bool can = false;
-            switch (r.State)
-            {
-                case HomeState.Owned: label = "TENÉS"; break;
-                case HomeState.Available: label = "Comprar  $" + r.Cost; can = true; break;
-                case HomeState.NeedsLevel: label = "Nivel " + r.MinLevel + "  ·  $" + r.Cost; break;
-                case HomeState.NeedsMoney: label = "$" + r.Cost + "  (te falta plata)"; break;
-                case HomeState.NeedsStage: label = "Mejorá la casa  ·  $" + r.Cost; break;
-                default: label = "Más adelante"; break;
-            }
-            var b = UiFactory.MakeButton(row, label, buy, 250f, 46f, 17);
-            b.interactable = can;
-            if (r.State == HomeState.Available) UiFactory.SetStyle(b, ButtonStyle.Green);
-        }
-
         /// <summary>Herramientas para la barra (teclas 4 a 9 y linterna 2) y reparaciones de las gastadas.</summary>
         void BuildEquipment()
         {
@@ -381,22 +231,6 @@ namespace HuesoOxido.UI
                     var b = UiFactory.MakeButton(row, "Reparar  $" + r.Cost, () => _d.Tools.Repair(kind), 170f, 42f, 18);
                     b.interactable = r.CanPay;
                 }
-            }
-        }
-
-        void BuildUpgrades()
-        {
-            foreach (var def in _d.Upgrades.Definitions)
-            {
-                if (UpgradeKinds.IsGarage(def.Kind) || UpgradeKinds.IsRetired(def.Kind)) continue;   // las mejoras del vehiculo se compran en el taller (menu de pausa)
-                string id = def.Id;
-                int lvl = _d.Upgrades.Level(id);
-                int cost = _d.Upgrades.NextCost(id);
-                string text = "<b>" + def.Name + "</b>  Nivel " + lvl + "/" + def.MaxLevel + "\n<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + def.Description + "</color>";
-                var row = UiFactory.Row(_content, 66f);
-                UiFactory.RowText(row, text, 20);
-                var b = UiFactory.MakeButton(row, cost < 0 ? "MÁXIMO" : "Comprar  $" + cost, () => _d.Upgrades.TryPurchase(id, _d.Wallet), 170f, 42f, 18);
-                b.interactable = cost >= 0 && _d.Wallet.Money >= cost;
             }
         }
 

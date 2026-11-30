@@ -7,11 +7,11 @@ namespace HuesoOxido.UI
     /// <summary>Constructores de uGUI por codigo (sin prefabs). Solo presentacion.</summary>
     public static class UiFactory
     {
-        public static readonly Color PanelColor = new Color(0.06f, 0.055f, 0.045f, 0.86f);
-        public static readonly Color DarkPanel = new Color(0.03f, 0.03f, 0.025f, 0.9f);
-        public static readonly Color Accent = new Color(0.95f, 0.66f, 0.26f);
+        public static readonly Color PanelColor = new Color(0.62f, 0.52f, 0.46f, 0.98f);      // marron oscurecido: el texto crema se lee bien encima
+        public static readonly Color DarkPanel = new Color(0.48f, 0.4f, 0.36f, 0.98f);
+        public static readonly Color Accent = new Color(1f, 0.87f, 0.48f);
         public static readonly Color TextColor = new Color(0.93f, 0.90f, 0.82f);
-        public static readonly Color Muted = new Color(0.62f, 0.59f, 0.52f);
+        public static readonly Color Muted = new Color(0.86f, 0.79f, 0.66f);
         public static readonly Color Good = new Color(0.55f, 0.86f, 0.5f);
         public static readonly Color Bad = new Color(0.92f, 0.42f, 0.36f);
         public static readonly Color ButtonColor = new Color(0.22f, 0.18f, 0.12f, 0.96f);
