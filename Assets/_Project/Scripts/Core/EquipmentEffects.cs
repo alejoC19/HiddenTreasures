@@ -31,6 +31,8 @@ namespace HuesoOxido.Core
         // --- Hallazgos ---
         public float CleanQuality;              // 0,2 a mano; 0,7 con cepillo de arqueologo
         public bool CanDocument;                // camara: documentar sitios y piezas (contratos de documentacion, reputacion)
+        public bool CanPlaceWorkLight;          // lampara de excavacion: se deja junto al pozo
+        public bool HasPinpointer;              // localizador de mano: menos golpes a la pieza
 
         public static EquipmentEffects From(Loadout l)
         {
@@ -41,7 +43,9 @@ namespace HuesoOxido.Core
             if (l == null) return e;
             if (l.Has(EquipmentKind.WarmClothing)) { e.Warmth = 1f; e.HeatProtection = 0f; }
             else if (l.Has(EquipmentKind.LightClothing)) { e.Warmth = 0.2f; e.HeatProtection = 0.6f; }
-            if (l.Has(EquipmentKind.Flashlight)) e.NightVisionMeters = 24f;
+            if (l.Has(EquipmentKind.Flashlight)) e.NightVisionMeters = l.TierOf(EquipmentKind.Flashlight) >= 2 ? 34f : 24f;
+            e.CanPlaceWorkLight = l.Has(EquipmentKind.WorkLight);
+            e.HasPinpointer = l.Has(EquipmentKind.Pinpointer);
             if (l.Has(EquipmentKind.Rope)) e.MaxClimbSlopeDegrees = 42f;
             e.CanNavigate = l.Has(EquipmentKind.Compass) || l.Has(EquipmentKind.Gps);
             e.HasGps = l.Has(EquipmentKind.Gps);

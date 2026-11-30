@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace HuesoOxido.Core
 {
-    public enum EquipmentKind { Detector, Shovel, Pick, Brush, Flashlight, Gps, Compass, Rope, FirstAid, Radio, Camera, WarmClothing, LightClothing, InsectRepellent, Machete }
+    public enum EquipmentKind { Detector, Shovel, Pick, Brush, Flashlight, Gps, Compass, Rope, FirstAid, Radio, Camera, WarmClothing, LightClothing, InsectRepellent, Machete, Trowel, Pinpointer, WorkLight }
 
     /// <summary>Definicion de una pieza de equipo. Datos puros: cada region exige o recomienda tipos, no objetos concretos.</summary>
     public sealed class EquipmentDef
@@ -34,6 +34,10 @@ namespace HuesoOxido.Core
             new EquipmentDef { Id = "eq_clothes_light", Name = "Ropa ligera", Kind = EquipmentKind.LightClothing, WeightKg = 0.8f, Cost = 0, Description = "Fresca y práctica; no abriga." },
             new EquipmentDef { Id = "eq_clothes_warm", Name = "Ropa térmica", Kind = EquipmentKind.WarmClothing, WeightKg = 1.9f, Cost = 160, Description = "Abriga en frío extremo." },
             new EquipmentDef { Id = "eq_repellent", Name = "Repelente", Kind = EquipmentKind.InsectRepellent, WeightKg = 0.2f, Cost = 18, Description = "Protege de insectos." },
+            new EquipmentDef { Id = "eq_flashlight_2", Name = "Linterna potente", Kind = EquipmentKind.Flashlight, Tier = 2, WeightKg = 0.5f, Cost = 95, Description = "Más alcance y más batería que la básica." },
+            new EquipmentDef { Id = "eq_trowel", Name = "Minipala", Kind = EquipmentKind.Trowel, WeightKg = 0.3f, Cost = 10, Description = "Para excavar cerca de la superficie sin dañar la pieza. Hay que agacharse." },
+            new EquipmentDef { Id = "eq_pinpointer", Name = "Localizador de mano", Kind = EquipmentKind.Pinpointer, WeightKg = 0.2f, Cost = 70, Description = "Ubica la pieza dentro del pozo: menos golpes que la dañen." },
+            new EquipmentDef { Id = "eq_worklight", Name = "Lámpara de excavación", Kind = EquipmentKind.WorkLight, WeightKg = 2.5f, Cost = 120, Description = "Se deja junto al pozo: ilumina toda la excavación de noche." },
             new EquipmentDef { Id = "eq_machete", Name = "Machete", Kind = EquipmentKind.Machete, WeightKg = 0.9f, Cost = 55, Description = "Abre paso en vegetación densa." },
         };
 
@@ -68,6 +72,7 @@ namespace HuesoOxido.Core
                 case EquipmentKind.Detector: group = 1; return true;
                 case EquipmentKind.Shovel: case EquipmentKind.Pick: group = 2; return true;
                 case EquipmentKind.WarmClothing: case EquipmentKind.LightClothing: group = 3; return true;
+                case EquipmentKind.Flashlight: group = 4; return true;
                 default: group = 0; return false;
             }
         }
@@ -95,6 +100,22 @@ namespace HuesoOxido.Core
         {
             foreach (var id in _equipped) { var d = DefaultEquipment.Get(id); if (d != null && d.Kind == k) return true; }
             return false;
+        }
+
+        /// <summary>Calidad de la mejor pieza equipada de ese tipo (0 si no hay ninguna).</summary>
+        public int TierOf(EquipmentKind k)
+        {
+            int best = 0;
+            foreach (var id in _equipped) { var d = DefaultEquipment.Get(id); if (d != null && d.Kind == k && d.Tier > best) best = d.Tier; }
+            return best;
+        }
+
+        /// <summary>Id de una pieza poseida de ese tipo (la de mayor calidad), o null.</summary>
+        public string OwnedIdOfKind(EquipmentKind k)
+        {
+            string bestId = null; int best = 0;
+            foreach (var id in _owned) { var d = DefaultEquipment.Get(id); if (d != null && d.Kind == k && d.Tier > best) { best = d.Tier; bestId = id; } }
+            return bestId;
         }
 
         public float EquipmentWeightKg()
