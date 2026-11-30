@@ -143,7 +143,7 @@ namespace HuesoOxido.Core
             var ssz = smoke.sizeOverLifetime; ssz.enabled = true; ssz.size = new ParticleSystem.MinMaxCurve(1f, Curve(0f, 0.4f, 1f, 2.6f));
             var srot = smoke.rotationOverLifetime; srot.enabled = true; srot.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
             var sn = smoke.noise; sn.enabled = true; sn.strength = 0.7f; sn.frequency = 0.35f; sn.scrollSpeed = 0.2f;
-            var sv = smoke.velocityOverLifetime; sv.enabled = true; sv.space = ParticleSystemSimulationSpace.World; sv.x = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
+            var sv = smoke.velocityOverLifetime; sv.enabled = true; sv.space = ParticleSystemSimulationSpace.World; sv.x = new ParticleSystem.MinMaxCurve(0.25f, 0.5f); sv.y = new ParticleSystem.MinMaxCurve(0f, 0f); sv.z = new ParticleSystem.MinMaxCurve(0f, 0f);   // mismo modo en los tres ejes
 
             // Chispas: puntos pequenos y brillantes que suben y se apagan.
             var spark = Emitter("Sparks", root, new Vector3(0f, 0f, 0.15f), DotTex(), true, 3);

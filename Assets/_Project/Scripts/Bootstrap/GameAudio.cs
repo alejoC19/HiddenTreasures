@@ -9,18 +9,19 @@ using HuesoOxido.Survival;
 namespace HuesoOxido.Core
 {
     /// <summary>
-    /// Todo el audio del juego, generado por codigo (ProceduralSounds): viento en los pinos, pajaros de dia, grillos de noche,
-    /// pisadas segun la superficie (tierra, pasto, piedra), pala, cepillo, "clink" de reliquia y moneda al vender.
-    /// El bip del detector lo maneja DetectorAudio. Sin archivos de audio: el juego nunca esta en silencio.
+    /// Audio del juego. Con sonidos REALES (CC0): ambiente de bosque en bucle (Resources/Audio/Ambient) y pisadas de arena y piedra
+    /// (Resources/Audio/Steps). Siguen siendo provisorios y generados por codigo (ProceduralSounds): grillos de noche, pala, cepillo,
+    /// "clink" de reliquia y moneda. Si faltan los archivos reales, usa los generados. El bip del detector lo maneja DetectorAudio.
     /// </summary>
     public sealed class GameAudio : MonoBehaviour
     {
         const int Variants = 4;
 
         readonly Dictionary<SurfaceKind, AudioClip[]> _steps = new Dictionary<SurfaceKind, AudioClip[]>();
-        AudioClip[] _birds, _crickets;
+        AudioClip[] _crickets;
         AudioClip _shovel, _brush, _clink, _coin, _rustle;
         AudioSource _wind, _sfx, _ambient;
+        bool _realAmbience;
 
         PlayerMotor _motor;
         Transform _player;
@@ -28,7 +29,7 @@ namespace HuesoOxido.Core
         GameClock _clock;
         WeatherModel _weather;
         Vector3 _last;
-        float _stride, _birdTimer = 2f, _cricketTimer = 1f, _brushTimer = -1f;
+        float _stride, _cricketTimer = 1f, _brushTimer = -1f;
         int _brushLeft;
         readonly System.Random _rng = new System.Random(77);
 
@@ -38,13 +39,15 @@ namespace HuesoOxido.Core
             _player = player; _motor = motor; _world = world; _clock = clock; _weather = weather;
             _last = player.position;
 
+            var sand = LoadSteps("StepSand"); var stone = LoadSteps("StepStone");
             foreach (SurfaceKind k in System.Enum.GetValues(typeof(SurfaceKind)))
             {
+                var real = k == SurfaceKind.Stone ? stone : sand;          // pasto y tierra: arena (el paquete no trae pasto)
+                if (real.Length > 0) { _steps[k] = real; continue; }
                 var arr = new AudioClip[Variants];
                 for (int i = 0; i < Variants; i++) arr[i] = Make("step_" + k + i, ProceduralSounds.Footstep(k, 100 + (int)k * 10 + i));
                 _steps[k] = arr;
             }
-            _birds = new AudioClip[5]; for (int i = 0; i < _birds.Length; i++) _birds[i] = Make("bird" + i, ProceduralSounds.Bird(300 + i));
             _crickets = new AudioClip[3]; for (int i = 0; i < _crickets.Length; i++) _crickets[i] = Make("cricket" + i, ProceduralSounds.Cricket(400 + i));
             _shovel = Make("shovel", ProceduralSounds.Shovel(500));
             _brush = Make("brush", ProceduralSounds.Brush(600));
@@ -53,8 +56,10 @@ namespace HuesoOxido.Core
             _rustle = _steps[SurfaceKind.Grass][0];
 
             _wind = NewSource("Wind", true);
-            _wind.clip = Make("wind", ProceduralSounds.Wind(6f, 900));
-            _wind.volume = 0.1f;
+            var forest = Resources.Load<AudioClip>("Audio/Ambient/Forest");
+            _realAmbience = forest != null;
+            _wind.clip = forest != null ? forest : Make("wind", ProceduralSounds.Wind(6f, 900));
+            _wind.volume = _realAmbience ? 0.25f : 0.05f;
             _wind.Play();
             _sfx = NewSource("Sfx", false);
             _ambient = NewSource("AmbientOneShots", false);
@@ -70,6 +75,14 @@ namespace HuesoOxido.Core
             }
             if (fsm != null) fsm.Changed += OnState;
             if (trade != null) trade.Sold += (total, count) => PlaySfx(_coin, 0.7f, 1f);
+        }
+
+        static AudioClip[] LoadSteps(string prefix)
+        {
+            var list = new List<AudioClip>();
+            foreach (var side in new[] { "L", "R" })
+                for (int i = 1; i <= 3; i++) { var c = Resources.Load<AudioClip>("Audio/Steps/" + prefix + side + i); if (c != null) list.Add(c); }
+            return list.ToArray();
         }
 
         static AudioClip Make(string name, float[] data)
@@ -116,15 +129,10 @@ namespace HuesoOxido.Core
             float day = 1f - night;
             var w = _weather != null ? _weather.Current : WeatherKind.Clear;
             float rain = w == WeatherKind.Rain ? 1f : 0f;
-            float windTarget = 0.1f + (w == WeatherKind.Rain ? 0.1f : 0f) + (w == WeatherKind.Cloudy ? 0.04f : 0f) + night * 0.02f;
+            // Ambiente de bosque real, bajito: un poco mas de dia, mas apagado de noche y algo mas con lluvia. Sin canto de pajaros sueltos.
+            float windTarget = _realAmbience ? 0.22f + day * 0.12f + rain * 0.08f - night * 0.08f
+                                             : 0.05f + (w == WeatherKind.Rain ? 0.05f : 0f) + (w == WeatherKind.Cloudy ? 0.02f : 0f);
             _wind.volume = Mathf.Lerp(_wind.volume, windTarget, 1f - Mathf.Exp(-1.5f * dt));
-
-            _birdTimer -= dt;
-            if (_birdTimer <= 0f)
-            {
-                _birdTimer = 2.5f + (float)_rng.NextDouble() * 5f;
-                if (day > 0.3f && rain < 0.5f) Ambient(_birds[_rng.Next(_birds.Length)], 0.3f * day, 0.9f + (float)_rng.NextDouble() * 0.3f);
-            }
             _cricketTimer -= dt;
             if (_cricketTimer <= 0f)
             {
@@ -163,7 +171,7 @@ namespace HuesoOxido.Core
             _stride = 0f;
             var kind = _world != null ? _world.SurfaceAt(p.x, p.z) : SurfaceKind.Grass;
             var set = _steps[kind];
-            float vol = _motor.IsCrouched ? 0.16f : (_motor.IsSprinting ? 0.5f : 0.32f);
+            float vol = _motor.IsCrouched ? 0.1f : (_motor.IsSprinting ? 0.32f : 0.2f);
             PlaySfx(set[_rng.Next(set.Length)], vol, 0.93f + (float)_rng.NextDouble() * 0.14f);
         }
     }

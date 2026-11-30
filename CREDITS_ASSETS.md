@@ -147,3 +147,11 @@ Se reescalaron a nueve zonas y se variaron de tono (selección, disponible, roto
 | Uso | Fuente | Licencia |
 |---|---|---|
 | `Resources/Art/Models/Human` (persona animada, provisorio) | [Animated Human](https://opengameart.org/content/animated-human-low-poly) — Quaternius | CC0 |
+
+### Sonido (reales, CC0)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| `Resources/Audio/Ambient/Forest.ogg` (ambiente de bosque en bucle; volumen subido y filtrado grave) | [Forest Ambience](https://opengameart.org/content/forest-ambience) — TinyWorlds | CC0 |
+| `Resources/Audio/Steps/*` (pisadas en arena y piedra; normalizadas) | [Fantozzi's Footsteps (Grass/Sand & Stone)](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) — Fantozzi | CC0 |
+
+Siguen provisorios y generados por código: grillos de noche, pala, cepillo, "clink" de reliquia y moneda (pendiente reemplazarlos por sonidos reales).

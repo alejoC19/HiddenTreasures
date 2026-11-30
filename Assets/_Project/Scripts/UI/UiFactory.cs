@@ -107,6 +107,7 @@ namespace HuesoOxido.UI
             t.color = color;
             t.alignment = anchor;
             t.fontStyle = style;
+            if (style == FontStyle.Bold && UiSkin.BoldFont != null) { t.font = UiSkin.BoldFont; t.fontStyle = FontStyle.Normal; }   // negrita de verdad, no sintetica
             t.supportRichText = true;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;

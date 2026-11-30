@@ -38,15 +38,26 @@ namespace HuesoOxido.UI
         public static Color IconTint(string name, Color ink, float alpha) => (string.IsNullOrEmpty(name) || IconIsColored(name)) ? new Color(1f, 1f, 1f, alpha) : new Color(ink.r, ink.g, ink.b, alpha);
         public static Sprite Key(string name) => string.IsNullOrEmpty(name) ? null : Get("Keys/" + name);
 
-        /// <summary>Kenney Future Narrow; null si no esta (entonces se usa la fuente por defecto de Unity).</summary>
+        /// <summary>Alegreya Sans (OFL), clara de leer a tamaños chicos; si no esta, Kenney Future Narrow; null si tampoco (fuente por defecto de Unity) (entonces se usa la fuente por defecto de Unity).</summary>
         public static Font Font
         {
             get
             {
-                if (_font == null) _font = Resources.Load<Font>("UI/Fonts/KenneyFutureNarrow");
+                if (_font == null) _font = Resources.Load<Font>("UI/Fonts/AlegreyaSans-Medium") ?? Resources.Load<Font>("UI/Fonts/KenneyFutureNarrow");
                 return _font;
             }
         }
+
+        /// <summary>Version en negrita de la tipografia (para titulos); null si no esta.</summary>
+        public static Font BoldFont
+        {
+            get
+            {
+                if (_bold == null) _bold = Resources.Load<Font>("UI/Fonts/AlegreyaSans-Bold");
+                return _bold;
+            }
+        }
+        static Font _bold;
 
         public static readonly Color ButtonText = new Color(0.13f, 0.11f, 0.09f);
     }

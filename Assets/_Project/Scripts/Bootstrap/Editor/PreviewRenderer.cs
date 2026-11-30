@@ -77,6 +77,7 @@ namespace HuesoOxido.Core.EditorTools
                 Shot(st, dir, "30_camioneta_frente", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-4.8f, 1.5f, 6.2f)), vt.position + Vector3.up * 0.9f, 48f);
                 Shot(st, dir, "31_camioneta_lado", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-7.5f, 1.4f, 0.3f)), vt.position + Vector3.up * 0.9f, 42f);
                 Shot(st, dir, "32_camioneta_atras", 17.0f, WeatherKind.Clear, vt.TransformPoint(new Vector3(4.5f, 1.8f, -7f)), vt.position + Vector3.up * 1.0f, 48f);
+                Shot(st, dir, "34_cabina_conductor", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-0.38f, 1.32f, 0.05f)), vt.TransformPoint(new Vector3(-0.38f, 1.15f, 3f)), 75f);
                 Shot(st, dir, "33_camioneta_ruedas", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-3.2f, 0.7f, 2.6f)), vt.TransformPoint(new Vector3(-1f, 0.45f, 1.6f)), 50f);
             }
             if (onlyHome)

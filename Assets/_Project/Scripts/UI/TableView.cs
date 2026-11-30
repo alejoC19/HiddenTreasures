@@ -30,6 +30,8 @@ namespace HuesoOxido.UI
         TablePage _page = TablePage.Character;
         RectTransform _charPanel;
         PortraitView _portrait;
+        /// <summary>Apagado hasta tener un personaje realista (el modelo gratis de bajo poligono se ve como muñeco).</summary>
+        const bool ShowPortrait = false;
         Image _gridBack, _detailBack;
         string _selected;
         bool _open, _dirty;
@@ -91,10 +93,13 @@ namespace HuesoOxido.UI
             // Pagina del personaje: retrato, nivel y herramientas (ocupa el lugar de la cuadricula y el detalle)
             _charPanel = UiFactory.Rect("CharPanel", panel.transform);
             UiFactory.Region(_charPanel, 0.21f, 0.06f, 0.98f, 0.9f);
-            _portrait = PortraitView.Create(_charPanel, 420, 640);
-            UiFactory.Region(_portrait.Image.rectTransform, 0.0f, 0.0f, 0.4f, 1.0f);
+            if (ShowPortrait)
+            {
+                _portrait = PortraitView.Create(_charPanel, 420, 640);
+                UiFactory.Region(_portrait.Image.rectTransform, 0.0f, 0.0f, 0.4f, 1.0f);
+            }
             var info = UiFactory.Rect("Info", _charPanel);
-            UiFactory.Region(info, 0.42f, 0.0f, 1.0f, 1.0f);
+            UiFactory.Region(info, ShowPortrait ? 0.42f : 0.03f, 0.0f, ShowPortrait ? 1.0f : 0.8f, 1.0f);
             _charInfo = info;
 
             var hint = UiFactory.Label(panel.transform, "Esc para cerrar", 16, UiFactory.Muted, TextAnchor.LowerRight);
@@ -113,7 +118,7 @@ namespace HuesoOxido.UI
             var b = UiFactory.MakeButton(parent, "", () => { _page = p; _selected = null; MarkDirty(); }, 100f, 78f, 20);
             var le = b.GetComponent<LayoutElement>(); le.preferredHeight = 78f; le.minHeight = 78f;
             var lbl = b.GetComponentInChildren<Text>();
-            lbl.text = TableModel.PageName(p); lbl.fontSize = 20; lbl.alignment = TextAnchor.LowerCenter; lbl.fontStyle = FontStyle.Bold;
+            lbl.text = TableModel.PageName(p); lbl.fontSize = 20; lbl.alignment = TextAnchor.LowerCenter; lbl.fontStyle = FontStyle.Bold; lbl.rectTransform.offsetMin = new Vector2(0f, 8f);
             var ic = UiFactory.Panel(b.transform, "Icon", Color.white);
             ic.sprite = UiSkin.Icon(TabIcon(p)); ic.preserveAspect = true; ic.raycastTarget = false;
             ic.color = UiSkin.IconTint(TabIcon(p), UiSkin.ButtonText, 1f);
@@ -127,11 +132,11 @@ namespace HuesoOxido.UI
         void MarkDirty() { _dirty = true; }
 
         public void Open() { _open = true; _root.SetActive(true); _dirty = true; if (_d.Progress.PendingLevels > 0) { _page = TablePage.Level; _selected = null; } }
-        public void Close() { _open = false; _root.SetActive(false); _portrait.SetActive(false); }
+        public void Close() { _open = false; _root.SetActive(false); if (_portrait != null) _portrait.SetActive(false); }
         /// <summary>Solo para la herramienta de comprobacion en modo edicion.</summary>
         public void Preview(TablePage page, string selected = null) { _page = page; _selected = selected; Open(); _page = page; _selected = selected; _dirty = false; Rebuild(); }
 
-        public void RenderPortrait() { _portrait.RenderNow(); }
+        public void RenderPortrait() { if (_portrait != null) _portrait.RenderNow(); }
 
         void Update() { if (_open && _dirty) { _dirty = false; Rebuild(); } }
 
@@ -140,7 +145,7 @@ namespace HuesoOxido.UI
             _money.text = "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _d.Wallet.Money + "</color>";
             bool isChar = _page == TablePage.Character;
             _charPanel.gameObject.SetActive(isChar); _gridBack.gameObject.SetActive(!isChar); _detailBack.gameObject.SetActive(!isChar);
-            _portrait.SetActive(isChar && _open);
+            if (_portrait != null) _portrait.SetActive(isChar && _open);
             foreach (var kv in _tabs) { UiFactory.SetStyle(kv.Value, kv.Key == _page ? ButtonStyle.Yellow : ButtonStyle.Grey); _dots[kv.Key].gameObject.SetActive(kv.Key != _page && _d.Model.HasAction(kv.Key)); }
             if (isChar) { _summary.text = ""; _summaryBarBack.gameObject.SetActive(false); BuildCharacter(); return; }
             BuildSummary();
@@ -266,7 +271,7 @@ namespace HuesoOxido.UI
 
             var name = UiFactory.Label(btn.transform, c.Name, 17, UiSkin.ButtonText, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiFactory.Region(name.rectTransform, 0.04f, 0.28f, 0.96f, 0.48f);
-            var sub = UiFactory.Label(btn.transform, c.Subtitle, 14, new Color(0.25f, 0.22f, 0.18f), TextAnchor.UpperCenter);
+            var sub = UiFactory.Label(btn.transform, c.Subtitle, 16, new Color(0.25f, 0.22f, 0.18f), TextAnchor.UpperCenter);
             UiFactory.Region(sub.rectTransform, 0.06f, 0.12f, 0.94f, 0.28f);
 
             string tag; Color tagColor;

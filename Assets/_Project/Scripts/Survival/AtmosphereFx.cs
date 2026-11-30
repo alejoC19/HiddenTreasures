@@ -76,7 +76,7 @@ namespace HuesoOxido.Survival
             var emission = _mist.emission; emission.rateOverTime = 6f;
             var shape = _mist.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(130f, 2.5f, 130f);
             var vel = _mist.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
-            vel.x = new ParticleSystem.MinMaxCurve(0.2f, 0.6f); vel.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.25f);
+            vel.x = new ParticleSystem.MinMaxCurve(0.2f, 0.6f); vel.y = new ParticleSystem.MinMaxCurve(0f, 0f); vel.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.25f);   // los tres ejes en el mismo modo (dos constantes): si no, Unity tira "Velocity curves must all be in the same mode"
             var col = _mist.colorOverLifetime; col.enabled = true;
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
