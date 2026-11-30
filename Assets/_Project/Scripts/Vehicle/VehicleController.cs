@@ -56,6 +56,16 @@ namespace HuesoOxido.Vehicle
         /// <summary>0 = dia, 1 = noche: lo asigna quien arma el juego (las luces dependen de la hora).</summary>
         public Func<float> Darkness { get; set; }
         public bool IsBraking { get; private set; }
+        /// <summary>Manejo del terreno bajo una posicion del mundo (agarre y resistencia segun terreno, clima y neumaticos). null = camino seco.</summary>
+        public Func<Vector3, Traction> TractionAt { get; set; }
+        /// <summary>Multiplicador de fuerza/velocidad del motor (mejoras del taller). null = 1.</summary>
+        public Func<float> PowerMultiplier { get; set; }
+        /// <summary>Multiplicador de la luz de los faros (bateria mejorada). null = 1.</summary>
+        public Func<float> LightBoost { get; set; }
+        /// <summary>Terreno y agarre medidos bajo las ruedas en el ultimo paso de fisica (para el HUD). Sin datos: camino seco.</summary>
+        public string TerrainLabel { get; private set; } = "";
+        public float TerrainGrip { get; private set; } = 1f;
+        public bool TerrainIsHard { get; private set; }
         public event Action<bool> DriverChanged;
 
         public void Initialize(GameInput input, FuelTank fuel, CameraRig rig)
@@ -68,7 +78,7 @@ namespace HuesoOxido.Vehicle
             _rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
             _wheels = PlaceholderVehicle.Build(transform, Mounts);
             gameObject.AddComponent<VehicleLights>().Initialize(PlaceholderVehicle.FrontLamps, PlaceholderVehicle.RearLamps,
-                () => HasDriver, () => Darkness != null ? Darkness() : 0f, () => IsBraking);
+                () => HasDriver, () => Darkness != null ? Darkness() : 0f, () => IsBraking, () => LightBoost != null ? LightBoost() : 1f);
         }
 
         public void Interact(GameObject actor)
@@ -137,6 +147,8 @@ namespace HuesoOxido.Vehicle
             Vector3 up = transform.up;
             bool parked = !HasDriver;
             int grounded = 0;
+            float power = PowerMultiplier != null ? Mathf.Max(0.5f, PowerMultiplier()) : 1f;
+            float gripSum = 0f; Traction lastTraction = null;
 
             for (int i = 0; i < 4; i++)
             {
@@ -149,6 +161,10 @@ namespace HuesoOxido.Vehicle
                 grounded++;
                 _wheelDrop[i] = hit.distance;
 
+                var traction = TractionAt != null ? TractionAt(hit.point) : null;
+                float grip = traction != null ? traction.Grip : 1f, drag = traction != null ? traction.Drag : 1f;
+                gripSum += grip; lastTraction = traction;
+
                 Vector3 pointVel = _rb.GetPointVelocity(mount);
                 float compression = rayLength - hit.distance;
                 float spring = Mathf.Max(0f, compression * springK - Vector3.Dot(pointVel, up) * damper);
@@ -160,24 +176,35 @@ namespace HuesoOxido.Vehicle
                 float vLat = Vector3.Dot(pointVel, wr);
                 float vFwd = Vector3.Dot(pointVel, wf);
 
-                Vector3 force = -wr * vLat * (mass * 0.25f) * lateralGrip;
+                Vector3 force = -wr * vLat * (mass * 0.25f) * lateralGrip * grip;
                 if (throttle != 0f)
                 {
-                    float limit = throttle > 0f ? maxSpeed : reverseMaxSpeed;
+                    float terrainSpeed = Mathf.Clamp(1f / (0.5f + 0.5f * drag), 0.4f, 1f);      // barro, arena y nieve topan la velocidad
+                    float limit = (throttle > 0f ? maxSpeed * Mathf.Lerp(1f, power, 0.4f) : reverseMaxSpeed) * terrainSpeed;
                     if (throttle * vFwd >= -0.5f)
-                        force += wf * throttle * driveForce * 0.25f * Mathf.Clamp01(1f - Mathf.Abs(vFwd) / limit);
+                    {
+                        force += wf * throttle * driveForce * power * 0.25f * Mathf.Clamp01(1f - Mathf.Abs(vFwd) / limit);
+                        force += -wf * vFwd * (mass * 0.25f) * 0.12f * (drag - 1f);              // el suelo blando frena aun acelerando
+                    }
                     else
                         force += wf * throttle * brakeForce * 0.25f;
                 }
                 else
                 {
-                    float resist = parked ? 6f : rollingResistance;
+                    float resist = parked ? 6f : rollingResistance * drag;
                     force += -wf * vFwd * (mass * 0.25f) * resist;
                 }
 
-                float maxTraction = spring * tractionCoefficient + 50f;
+                float maxTraction = spring * tractionCoefficient * grip + 50f;
                 if (force.sqrMagnitude > maxTraction * maxTraction) force = force.normalized * maxTraction;
                 _rb.AddForceAtPosition(force, mount);
+            }
+
+            if (grounded > 0)
+            {
+                TerrainGrip = gripSum / grounded;
+                TerrainLabel = lastTraction != null ? lastTraction.Label : "";
+                TerrainIsHard = TerrainGrip < 0.6f;
             }
 
             // Amortiguacion angular: fuerte en cabeceo/balanceo, suave en giro.

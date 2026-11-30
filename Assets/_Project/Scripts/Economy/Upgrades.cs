@@ -3,7 +3,15 @@ using System.Collections.Generic;
 
 namespace HuesoOxido.Economy
 {
-    public enum UpgradeKind { BackpackCapacity, TrunkCapacity, DetectorRange, DigSpeed, FuelTank, EnergyMax }
+    public enum UpgradeKind { BackpackCapacity, TrunkCapacity, DetectorRange, DigSpeed, FuelTank, EnergyMax, VehicleEngine, VehicleTires, VehicleBattery }
+
+    public static class UpgradeKinds
+    {
+        /// <summary>Mejoras que se compran en el taller del vehiculo (menu de pausa) y no en el mostrador.</summary>
+        public static bool IsGarage(UpgradeKind k) =>
+            k == UpgradeKind.VehicleEngine || k == UpgradeKind.VehicleTires || k == UpgradeKind.VehicleBattery
+            || k == UpgradeKind.FuelTank || k == UpgradeKind.TrunkCapacity;
+    }
 
     public sealed class UpgradeDefinition
     {
@@ -30,6 +38,12 @@ namespace HuesoOxido.Economy
                 Description = "Excavás 15% más rápido por nivel.", Costs = new[] { 100, 260, 600 }, BonusPerLevel = 0.15f },
             new UpgradeDefinition { Id = "tank", Name = "Tanque auxiliar", Kind = UpgradeKind.FuelTank,
                 Description = "+20 L de combustible por nivel.", Costs = new[] { 180, 420 }, BonusPerLevel = 20f },
+            new UpgradeDefinition { Id = "engine", Name = "Motor reparado", Kind = UpgradeKind.VehicleEngine,
+                Description = "+12% de fuerza y +5% de velocidad por nivel.", Costs = new[] { 220, 520, 1000 }, BonusPerLevel = 1f },
+            new UpgradeDefinition { Id = "tires", Name = "Neumáticos de barro", Kind = UpgradeKind.VehicleTires,
+                Description = "Recuperan agarre en barro, arena, nieve y suelo mojado.", Costs = new[] { 160, 400, 850 }, BonusPerLevel = 1f },
+            new UpgradeDefinition { Id = "battery", Name = "Batería y faros", Kind = UpgradeKind.VehicleBattery,
+                Description = "Faros más potentes de noche.", Costs = new[] { 90, 240 }, BonusPerLevel = 1f },
             new UpgradeDefinition { Id = "stamina", Name = "Entrenamiento de campo", Kind = UpgradeKind.EnergyMax,
                 Description = "+15 de energía máxima por nivel.", Costs = new[] { 160, 400, 850 }, BonusPerLevel = 15f },
         };

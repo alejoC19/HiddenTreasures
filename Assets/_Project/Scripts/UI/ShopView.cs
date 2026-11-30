@@ -190,6 +190,7 @@ namespace HuesoOxido.UI
         {
             foreach (var def in _d.Upgrades.Definitions)
             {
+                if (UpgradeKinds.IsGarage(def.Kind)) continue;   // las mejoras del vehiculo se compran en el taller (menu de pausa)
                 string id = def.Id;
                 int lvl = _d.Upgrades.Level(id);
                 int cost = _d.Upgrades.NextCost(id);

@@ -63,3 +63,14 @@ Se **reutiliza** `Equipment`/`Loadout`/`EquipmentEffects` en vez de crear un sis
 - `PlaceholderVehicle.BuildFromOldPickup`: carrocería y 4 ruedas como mallas separadas (las ruedas cuelgan de los pivotes que mueve la física, igual que antes); cubierta redonda real `old_tyre` (Poly Haven CC0). Si falta cualquier archivo, cae a la Silverado con un aviso en el log.
 - `tools/art/prep_vehicle.mjs` orienta el frente a +Z (por el vidrio de la cabina), escala al largo real (4,7 m) y apoya las llantas en y=0.
 - **Verificado**: Unity real en batch (sin GPU) con `VehicleCheck`: se arma con el mismo código del juego, 4 pivotes, ruedas en su sitio, frente hacia +Z, 4,70 × 1,90 × 1,89 m. **No verificado**: manejo, suspensión, colisiones y cámara con este modelo (hay que conducirlo).
+
+## 9. Taller del vehículo y terreno según el clima (conectados al juego)
+**Taller (estilo SnowRunner, sin lugar físico):** Pausa (Esc) → **Taller del vehículo**. Mejoras compradas con el mismo dinero: Motor reparado (+12 % fuerza y +5 % velocidad por nivel, 3 niveles), Neumáticos de barro (3 niveles), Batería y faros (2 niveles), Tanque auxiliar y Baúl ampliado (ya existían: pasan del mostrador al taller). Muestra el dinero y lo que cambia cada mejora. Archivos: `Economy/Garage.cs` (`GarageService`), `UI/MenuView.cs` (`Mode.Garage`).
+
+**Terreno + clima (estilo SnowRunner):**
+- `Core/Traction.cs`: `TractionModel` (agarre y resistencia por terreno, humedad y neumáticos) y `GroundWetness` (el suelo se empapa tras ~90 s de lluvia y se seca en ~6 min de sol, ~15 min nublado; la niebla humedece muy poco).
+- Camino seco = referencia. Tierra mojada pierde ~40 % de agarre y duplica la resistencia; pasto −30 %; arena suelta 72 % pero mojada se compacta; nieve 58 %; barro del pantano 55 %. Los neumáticos mejorados recuperan hasta ~54 % de lo perdido (no mejoran el camino seco).
+- Mismo suelo, otro mundo: el pasto es arena en el desierto, nieve en el pinar y barro en el pantano.
+- `VehicleController` lee el terreno bajo cada rueda: agarre lateral, tracción máxima, resistencia y tope de velocidad. El HUD muestra junto a la velocidad el terreno y el agarre (p. ej. "Barro · agarre 52 % (!)"). La humedad se guarda en el guardado (campo opcional `GroundWetness`).
+- **Verificado**: 206 tests de lógica; compila con el compilador de Unity; comprobaciones de guardado anterior y de arte OK. **No verificado**: cómo se *siente* el manejo (hay que conducir con lluvia y probar cada terreno y los valores), ni el aspecto del menú del taller. Los números son un punto de partida.
+- **Pendiente**: quedarse atascado/winch, huellas y ruedas que se hunden, y cambio visual del terreno mojado (shader/oscurecer el suelo con la humedad).

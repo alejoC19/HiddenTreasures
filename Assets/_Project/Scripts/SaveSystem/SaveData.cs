@@ -71,6 +71,7 @@ namespace HuesoOxido.SaveSystem
         public ContractsDto Contracts = new ContractsDto();
         public string BiomeId;         // null/vacio = bosque (guardados viejos)
         public int WorldSeed;          // 0 = guardado viejo sin semilla
+        public float GroundWetness;    // 0..1: suelo mojado por lluvia reciente (guardados viejos: 0)
         public int SiteSeed;           // semilla de los sitios enterrados; 0 = disposicion fija anterior (guardados viejos)
         public string QuestId;
         public int QuestProgress;

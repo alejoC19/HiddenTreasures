@@ -12,6 +12,8 @@ namespace HuesoOxido.Survival
 
         public GameClock Clock => _clock;
         public WeatherModel Weather => _weather;
+        /// <summary>Opcional: si se asigna, el clima moja y seca el suelo.</summary>
+        public HuesoOxido.Core.GroundWetness Wetness { get; set; }
 
         public void Initialize(GameClock clock, WeatherModel weather, Func<bool> paused)
         {
@@ -23,6 +25,7 @@ namespace HuesoOxido.Survival
             if (_clock == null || (_paused != null && _paused())) return;
             _clock.Advance(Time.deltaTime);
             _weather.Tick(Time.deltaTime);
+            if (Wetness != null) Wetness.Tick(Time.deltaTime, _weather.Current);
         }
     }
 }

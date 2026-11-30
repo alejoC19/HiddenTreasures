@@ -17,7 +17,7 @@ namespace HuesoOxido.Core
     /// <summary>Modelos y servicios de la partida (logica pura, sin MonoBehaviours).</summary>
     public sealed class GameServices
     {
-        public const float BaseBackpackKg = 8f, BaseTrunkKg = 40f, BaseEnergy = 100f, BaseFuel = 40f;
+        public const float BaseBackpackKg = 8f, BaseTrunkKg = Economy.GameServicesConstants.BaseTrunkKg, BaseEnergy = 100f, BaseFuel = Economy.GameServicesConstants.BaseFuel;
         public const int StartMoney = 120;
 
         public readonly Notifier Notifier = new Notifier();
@@ -33,6 +33,9 @@ namespace HuesoOxido.Core
         public readonly GameClock Clock = new GameClock(17f, 1);
         public readonly WeatherModel Weather;
         public readonly FuelTank Fuel = new FuelTank(BaseFuel);
+        /// <summary>Cuanto esta empapado el suelo (lluvia reciente): empeora el manejo del vehiculo.</summary>
+        public readonly GroundWetness Wetness = new GroundWetness();
+        public readonly Economy.GarageService Garage;
         public readonly TradingService Trade;
 
         /// <summary>Los modelos que forman la partida, para el guardado.</summary>
@@ -48,6 +51,7 @@ namespace HuesoOxido.Core
             Trunk = new InventoryModel("Baúl", BaseTrunkKg, Catalog);
             Weather = new WeatherModel(seed);
             Trade = new TradingService(Catalog, Wallet, Collection);
+            Garage = new Economy.GarageService(Upgrades, Wallet);
         }
     }
 

@@ -25,6 +25,8 @@ namespace HuesoOxido.UI
         public DigController Dig;
         public InteractionSensor Sensor;
         public VehicleController Vehicle;
+        /// <summary>Terreno y agarre bajo el vehiculo (se muestra junto a la velocidad).</summary>
+        public System.Func<string> VehicleNote;
         public Notifier Notifier;
         public GameInput Input;
         public QuestManager Quests;
@@ -208,7 +210,8 @@ namespace HuesoOxido.UI
             _vehicleRoot.SetActive(driving);
             if (driving)
             {
-                _speedText.text = Mathf.RoundToInt(_c.Vehicle.SpeedKmh) + " km/h";
+                string note = _c.VehicleNote != null ? _c.VehicleNote() : "";
+                _speedText.text = Mathf.RoundToInt(_c.Vehicle.SpeedKmh) + " km/h" + (note.Length > 0 ? "  <size=15>" + note + "</size>" : "");
                 UiFactory.SetBar(_fuelFill, _c.Vehicle.Fuel.Fraction, _c.Vehicle.Fuel.Fraction < 0.2f ? UiFactory.Bad : UiFactory.Accent);
             }
 

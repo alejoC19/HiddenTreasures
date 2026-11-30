@@ -7,6 +7,8 @@ namespace HuesoOxido.UI
     public interface IMenuActions
     {
         bool HasSave { get; }
+        /// <summary>Taller del vehiculo (se abre desde la pausa).</summary>
+        HuesoOxido.Economy.GarageService Garage { get; }
         float Sensitivity { get; set; }
         string QualityLabel { get; }
         void CycleQuality();
@@ -22,7 +24,7 @@ namespace HuesoOxido.UI
     /// <summary>Menu principal, pausa y pantalla de controles.</summary>
     public sealed class MenuView : MonoBehaviour
     {
-        public enum Mode { None, Main, Pause, Controls, Credits }
+        public enum Mode { None, Main, Pause, Controls, Credits, Garage }
 
         const string ControlsText =
             "<b>Moverse</b>   W A S D\n<b>Mirar</b>   mouse\n<b>Correr</b>   Shift\n<b>Agacharse</b>   C o Ctrl\n"
@@ -67,6 +69,7 @@ namespace HuesoOxido.UI
         public bool Back()
         {
             if (_mode == Mode.Controls || _mode == Mode.Credits) { _mode = _before; Show(); return false; }
+            if (_mode == Mode.Garage) { _mode = Mode.Pause; Show(); return false; }
             return _mode == Mode.Pause; // true => hay que cerrar y reanudar
         }
 
@@ -85,6 +88,7 @@ namespace HuesoOxido.UI
                 case Mode.Pause: BuildPause(); break;
                 case Mode.Controls: BuildControls(); break;
                 case Mode.Credits: BuildCredits(); break;
+                case Mode.Garage: BuildGarage(); break;
             }
         }
 
@@ -133,6 +137,7 @@ namespace HuesoOxido.UI
             Title("PAUSA", 48, UiFactory.Accent, 70f);
             Spacer(10f);
             Btn("Reanudar", () => _a.ContinueFromPause());
+            Btn("Taller del vehículo", () => { _mode = Mode.Garage; Show(); }, _a.Garage != null);
             Btn("Guardar partida", () => _a.SaveGame());
             Btn("Cargar última partida", () => _a.LoadGame(), _a.HasSave);
             Btn("Controles", () => { _before = Mode.Pause; _mode = Mode.Controls; Show(); });
@@ -141,6 +146,31 @@ namespace HuesoOxido.UI
             Btn("Calidad gráfica: " + _a.QualityLabel, () => { _a.CycleQuality(); Show(); });
             Btn("Menú principal", () => _a.ReturnToMainMenu());
             Btn("Salir", () => _a.QuitGame());
+        }
+
+        /// <summary>Taller: mejoras del vehiculo (motor, neumaticos, bateria, tanque, baul) y lo que cambian. Se compra con el mismo dinero del juego.</summary>
+        void BuildGarage()
+        {
+            var g = _a.Garage;
+            Title("TALLER DEL VEHÍCULO", 40, UiFactory.Accent, 56f);
+            Title("Dinero: <b>$" + g.Money + "</b>", 22, UiFactory.TextColor, 30f);
+            foreach (var r in g.Rows())
+            {
+                string id = r.Id;
+                string text = "<b>" + r.Name + "</b>  Nivel " + r.Level + "/" + r.MaxLevel + "\n<color=#" + UiFactory.Hex(UiFactory.Muted) + ">" + r.Description + "</color>";
+                var row = UiFactory.Row(_column, 62f);
+                UiFactory.RowText(row, text, 19);
+                var b = UiFactory.MakeButton(row, r.NextCost < 0 ? "MÁXIMO" : "Mejorar  $" + r.NextCost, () => { g.Buy(id); Show(); }, 170f, 42f, 18);
+                b.interactable = r.CanBuy;
+            }
+            Spacer(6f);
+            foreach (var line in g.Stats())
+            {
+                var t = UiFactory.Label(_column, line, 18, UiFactory.Muted);
+                t.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+            }
+            Spacer(6f);
+            Btn("Volver", () => { _mode = Mode.Pause; Show(); });
         }
 
         void BuildControls()
@@ -155,7 +185,7 @@ namespace HuesoOxido.UI
         const string CreditsText =
             "<b>Modelos 3D (Sketchfab, CC BY 4.0; modificados: optimizados y escalados)</b>\n"
           + "Pine Tree [Game-ready] - Wenedi (^-^)/\nBeech tree - evolveduk\nDead Tree - MaX3Dd\nMid Poly Dead Pine Tree - sujirour\nStone Arch Pillars - Ruins - Unreal Designer\nOld Ruined Temple - Muhammet Gündel\nModular Ancient Stone Archway - PBR Game Ready - Hardframe\nBig Rock 1B - Andrei.D\nRockcliff - DJMaesen\nCliff - DJMaesen\nDesert Cliff 6 - WireframeArt\nPine Tree Fallen Trunk Scan 02 - Pers Scans\nLog Pile (Game Ready / 2K PBR) - Meerschaum Digital\nAncient Ruined Sandstone Archway & Gate - mana5677\nRealistic HD Saguaro cactus (27/30) - PlantCatalog\nMetal Detector - Tr0n\nGrass Bushes (game ready asset) - Aparicio Silva 3D\nVintage Gas Pump - Rescue3D Assets\nMilitary Tent - Khata\nMedieval Market Stall - AspectStudios\nGame Ready Jerry Cans - Liam3D" + "\n\n<b>Poly Haven y ambientCG (CC0)</b>: texturas, rocas, tocones, plantas y props.\n"
-          + "<b>Camioneta</b>: Chevrolet Silverado (Sketchfab, CC BY 4.0). Detalle completo en CREDITS_ASSETS.md.";
+          + "<b>Camionetas</b>: Chevrolet Silverado y An old pickup truck - creosine (Sketchfab, CC BY 4.0). Detalle completo en CREDITS_ASSETS.md.";
 
         void BuildCredits()
         {

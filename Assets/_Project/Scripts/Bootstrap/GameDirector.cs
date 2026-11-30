@@ -331,6 +331,7 @@ namespace HuesoOxido.Core
             _s.Energy.RestoreFull();
             _s.Clock.Set(17f, 1);
             _s.Weather.Set(WeatherKind.Clear);
+            _s.Wetness.Set(0f);
             _s.Fuel.SetLevel(_s.Fuel.CapacityLiters);
             foreach (var site in _c.World.Sites.Sites) site.RestoreState(false, _initialHints[site.SiteId]);
             _s.Quests.Start(QuestManager.RelicHunt());
@@ -357,6 +358,7 @@ namespace HuesoOxido.Core
                 GameSaveCodec.Capture(data, s.SaveState);
                 data.WorldSeed = _d._worldSeed;
                 data.SiteSeed = c.World.SiteSeed;
+                data.GroundWetness = s.Wetness.Value;
                 data.BiomeId = c.World.Biome.Id;
                 data.ExcavatedSites.AddRange(c.World.Sites.ExcavatedIds());
                 foreach (var other in _d._otherSites) if (!data.ExcavatedSites.Contains(other)) data.ExcavatedSites.Add(other);
@@ -390,6 +392,7 @@ namespace HuesoOxido.Core
 
                 _d._worldDirty = true;
                 GameSaveCodec.Restore(data, s.SaveState, _d.ApplyUpgrades);
+                s.Wetness.Set(data.GroundWetness);
                 if (data.WorldSeed != 0 && data.WorldSeed != _d._worldSeed && string.IsNullOrEmpty(data.BiomeId))
                     Debug.LogWarning("[Guardado] La partida se creo con otra semilla de mundo (" + data.WorldSeed + "): los sitios excavados pueden no coincidir.");
 
@@ -452,6 +455,7 @@ namespace HuesoOxido.Core
             readonly GameDirector _d;
             public MenuActionsImpl(GameDirector d) { _d = d; }
             public bool HasSave => _d._c.Save.HasSave;
+            public GarageService Garage => _d._s.Garage;
             public string QualityLabel => _d._c.Quality != null ? _d._c.Quality.TierName : "-";
             public void CycleQuality() { if (_d._c.Quality != null) _d._c.Quality.Cycle(); }
             public float Sensitivity

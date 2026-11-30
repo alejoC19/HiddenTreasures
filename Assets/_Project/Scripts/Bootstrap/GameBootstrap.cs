@@ -74,6 +74,7 @@ namespace HuesoOxido.Core
             ctx.Motor.Initialize(ctx.Input, ctx.Look, ctx.EnergyComp, load);
             var clockComp = systems.AddComponent<WorldClockComponent>();
             clockComp.Initialize(s.Clock, s.Weather, () => ctx.Input.UiMode);
+            clockComp.Wetness = s.Wetness;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;   // texturas del suelo nitidas de lejos
             systems.AddComponent<AmbientMotes>().Initialize(ctx.Cam.transform, s.Clock, s.Weather);
             var rain = new GameObject("Rain").AddComponent<RainEffect>();
@@ -88,6 +89,20 @@ namespace HuesoOxido.Core
             ctx.Vehicle = vehicleGo.AddComponent<VehicleController>();
             ctx.Vehicle.Initialize(ctx.Input, s.Fuel, ctx.Rig);
             ctx.Vehicle.Darkness = () => NightLight.NightFactor(s.Clock.Hour);
+            // Terreno + clima + neumaticos -> manejo. La tabla se recalcula solo cuando cambia la humedad (en pasos de 2 %) o los neumaticos.
+            var tractionCache = new Traction[System.Enum.GetValues(typeof(TerrainSurface)).Length];
+            float cachedWet = -1f; int cachedTires = -1;
+            ctx.Vehicle.TractionAt = p =>
+            {
+                int tires = Economy.GarageService.TireLevel(s.Upgrades);
+                float wet = Mathf.Round(s.Wetness.Value * 50f) / 50f;
+                if (wet != cachedWet || tires != cachedTires) { System.Array.Clear(tractionCache, 0, tractionCache.Length); cachedWet = wet; cachedTires = tires; }
+                var surface = TractionModel.Map(biome.Id, ctx.World.SurfaceAt(p.x, p.z));
+                int i = (int)surface;
+                return tractionCache[i] ?? (tractionCache[i] = TractionModel.Evaluate(surface, wet, tires));
+            };
+            ctx.Vehicle.PowerMultiplier = () => Economy.GarageService.EnginePower(s.Upgrades);
+            ctx.Vehicle.LightBoost = () => Economy.GarageService.LightBoost(s.Upgrades);
 
             // Deteccion y excavacion
             ctx.Detector = systems.AddComponent<MetalDetector>();
@@ -166,6 +181,7 @@ namespace HuesoOxido.Core
             {
                 Energy = s.Energy, Backpack = s.Backpack, Wallet = s.Wallet, Clock = s.Clock, Weather = s.Weather,
                 Detector = ctx.Detector, Dig = ctx.Dig, Sensor = ctx.Sensor, Vehicle = ctx.Vehicle, Notifier = s.Notifier, Input = ctx.Input, Quests = s.Quests, PlayerFsm = ctx.PlayerState.Machine, Hidden = () => ctx.Ui.MenuMode == MenuView.Mode.Main,
+                VehicleNote = () => ctx.Vehicle.TerrainLabel.Length == 0 ? "" : ctx.Vehicle.TerrainLabel + " · agarre " + Mathf.RoundToInt(ctx.Vehicle.TerrainGrip * 100f) + "%" + (ctx.Vehicle.TerrainIsHard ? " (!)" : ""),
             });
 
             ctx.FindCard = uiGo.AddComponent<FindCardView>();
