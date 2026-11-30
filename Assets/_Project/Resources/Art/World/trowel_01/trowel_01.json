@@ -1,0 +1,40 @@
+{
+ "name": "trowel_01",
+ "height": 0.10262799635529518,
+ "size": [
+  0.09912503510713577,
+  0.10262799635529518,
+  0.3468870371580124
+ ],
+ "materials": [
+  {
+   "name": "trowel_01",
+   "diff": "trowel_01_trowel_01_diff.jpg",
+   "nor": "trowel_01_trowel_01_nor.jpg",
+   "mr": "trowel_01_trowel_01_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2095,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 786,
+   "ratio": 0.15
+  }
+ ]
+}

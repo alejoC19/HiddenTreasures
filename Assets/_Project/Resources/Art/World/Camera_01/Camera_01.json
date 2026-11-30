@@ -1,0 +1,91 @@
+{
+ "name": "Camera_01",
+ "height": 0.07784665003418922,
+ "size": [
+  0.21390153467655182,
+  0.07784665003418922,
+  0.26282382383942604
+ ],
+ "materials": [
+  {
+   "name": "Camera_01_strap",
+   "diff": "Camera_01_Camera_01_strap_diff.jpg",
+   "nor": "Camera_01_Camera_01_strap_nor.jpg",
+   "mr": "Camera_01_Camera_01_strap_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Camera_01_lens_body",
+   "diff": "Camera_01_Camera_01_lens_body_diff.jpg",
+   "nor": "Camera_01_Camera_01_lens_body_nor.jpg",
+   "mr": "Camera_01_Camera_01_lens_body_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Camera_01_lens",
+   "diff": null,
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0
+  },
+  {
+   "name": "Camera_01_body",
+   "diff": "Camera_01_Camera_01_body_diff.jpg",
+   "nor": "Camera_01_Camera_01_body_nor.jpg",
+   "mr": "Camera_01_Camera_01_body_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 10791,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 4029,
+   "ratio": 0.15
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "name": "Lantern_01",
+ "height": 0.2942466139793396,
+ "size": [
+  0.12208568677306175,
+  0.2942466139793396,
+  0.09718310832977295
+ ],
+ "materials": [
+  {
+   "name": "Lantern_01_brass",
+   "diff": "Lantern_01_Lantern_01_brass_diff.jpg",
+   "nor": "Lantern_01_Lantern_01_brass_nor.jpg",
+   "mr": "Lantern_01_Lantern_01_brass_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "Lantern_01_glass",
+   "diff": "Lantern_01_Lantern_01_glass_diff.jpg",
+   "nor": "Lantern_01_Lantern_01_glass_nor.jpg",
+   "mr": "Lantern_01_Lantern_01_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 13559,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 5083,
+   "ratio": 0.15
+  }
+ ]
+}

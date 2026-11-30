@@ -1,0 +1,40 @@
+{
+ "name": "picke_dirty_01",
+ "height": 1.1156014502048492,
+ "size": [
+  0.5497921109199524,
+  1.1156014502048492,
+  0.06911072321236134
+ ],
+ "materials": [
+  {
+   "name": "picke_dirty_01",
+   "diff": "picke_dirty_01_picke_dirty_01_diff.jpg",
+   "nor": "picke_dirty_01_picke_dirty_01_nor.jpg",
+   "mr": "picke_dirty_01_picke_dirty_01_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2478,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 928,
+   "ratio": 0.15
+  }
+ ]
+}

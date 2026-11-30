@@ -103,3 +103,15 @@ Variante nevada del pino (`pine_snow`): derivada de Pine Tree [Game-ready] (Wene
 | carpa | [Military Tent](https://sketchfab.com/3d-models/military-tent-d0d6d9a9f5ab4939932dd27bbaa5ca7d) | Khata |
 | mostrador | [Medieval Market Stall](https://sketchfab.com/3d-models/medieval-market-stall-b5d87398b87a4e7ab8959da2c6a47056) | AspectStudios |
 | bidones | [Game Ready Jerry Cans](https://sketchfab.com/3d-models/game-ready-jerry-cans-01fea903b3464194a4d0eec7d9a1a5d1) | Liam3D |
+
+### Herramientas y objetos de mano (Poly Haven, CC0 — sin obligación de atribuir)
+`rusted_spade_01` (pala), `trowel_01` (minipala), `picke_dirty_01` (pico), `seadogs_compass` (brújula), `digital_wrist_watch` (reloj digital), `vintage_flashlight`, `small_plastic_torch` (linternas), `portable_searchlight` (lámpara de excavación), `Camera_01`, `magnifying_glass_01`, `vintage_radio_transceiver`, `machete`, `binoculars`, `Lantern_01`. Fuente: https://polyhaven.com/models
+
+### Camionetas del taller (Sketchfab, CC BY 4.0)
+
+| Uso | Título | Autor |
+|---|---|---|
+| `pickup_old` (vehículo inicial, desgastada) | [An old pickup truck](https://sketchfab.com/3d-models/an-old-pickup-truck-d52c6ed3b0ee4d9eb562f875b3c448a4) | creosine |
+| `pickup_c10` (etapa intermedia, restaurada) | [Low Poly Car - Chevrolet C10 Pickup 1963](https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995) | ROH3D |
+
+Procesados con `tools/art/prep.mjs` (LODs, texturas aparte). Aún NO están conectados al juego: solo están importados y fotografiados en Unity.

@@ -1,0 +1,57 @@
+{
+ "name": "vintage_flashlight",
+ "height": 0.14433311545986305,
+ "size": [
+  0.09586484730243683,
+  0.14433311545986305,
+  0.30546389520168304
+ ],
+ "materials": [
+  {
+   "name": "vintage_flashlight",
+   "diff": "vintage_flashlight_vintage_flashlight_diff.jpg",
+   "nor": "vintage_flashlight_vintage_flashlight_nor.jpg",
+   "mr": "vintage_flashlight_vintage_flashlight_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "vintage_flashlight_glass",
+   "diff": "vintage_flashlight_vintage_flashlight_glass_diff.jpg",
+   "nor": "vintage_flashlight_vintage_flashlight_glass_nor.jpg",
+   "mr": "vintage_flashlight_vintage_flashlight_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 4224,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 1586,
+   "ratio": 0.15
+  }
+ ]
+}

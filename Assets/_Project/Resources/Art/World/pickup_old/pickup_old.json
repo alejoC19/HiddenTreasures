@@ -1,0 +1,91 @@
+{
+ "name": "pickup_old",
+ "height": 1.8999999999999997,
+ "size": [
+  1.906997619940111,
+  1.8999999999999997,
+  4.724922802025635
+ ],
+ "materials": [
+  {
+   "name": "tire",
+   "diff": "pickup_old_tire_diff.jpg",
+   "nor": "pickup_old_tire_nor.png",
+   "mr": "pickup_old_tire_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "body",
+   "diff": "pickup_old_body_diff.jpg",
+   "nor": "pickup_old_body_nor.png",
+   "mr": "pickup_old_body_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "glass",
+   "diff": "pickup_old_glass_diff.png",
+   "nor": "pickup_old_glass_nor.png",
+   "mr": "pickup_old_glass_mr.png",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "interior",
+   "diff": "pickup_old_interior_diff.jpg",
+   "nor": "pickup_old_interior_nor.png",
+   "mr": "pickup_old_interior_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 3737,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 2046,
+   "ratio": 0.15
+  }
+ ]
+}

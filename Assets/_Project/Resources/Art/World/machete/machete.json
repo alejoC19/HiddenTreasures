@@ -1,0 +1,40 @@
+{
+ "name": "machete",
+ "height": 0.7548029869794846,
+ "size": [
+  0.044376958161592484,
+  0.7548029869794846,
+  0.06111501157283783
+ ],
+ "materials": [
+  {
+   "name": "machete",
+   "diff": "machete_machete_diff.jpg",
+   "nor": "machete_machete_nor.jpg",
+   "mr": "machete_machete_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 1212,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 454,
+   "ratio": 0.15
+  }
+ ]
+}

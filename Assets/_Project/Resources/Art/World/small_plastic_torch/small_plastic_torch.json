@@ -1,0 +1,57 @@
+{
+ "name": "small_plastic_torch",
+ "height": 0.055050723254680634,
+ "size": [
+  0.09977347403764725,
+  0.055050723254680634,
+  0.22747594863176346
+ ],
+ "materials": [
+  {
+   "name": "small_plastic_torch",
+   "diff": "small_plastic_torch_small_plastic_torch_diff.jpg",
+   "nor": "small_plastic_torch_small_plastic_torch_nor.jpg",
+   "mr": "small_plastic_torch_small_plastic_torch_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "small_plastic_torch_glass",
+   "diff": "small_plastic_torch_small_plastic_torch_glass_diff.jpg",
+   "nor": null,
+   "mr": "small_plastic_torch_small_plastic_torch_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 5300,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 1992,
+   "ratio": 0.15
+  }
+ ]
+}

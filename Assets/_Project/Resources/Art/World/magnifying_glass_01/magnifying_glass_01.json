@@ -1,0 +1,57 @@
+{
+ "name": "magnifying_glass_01",
+ "height": 0.2715718152341225,
+ "size": [
+  0.1321375072002411,
+  0.2715718152341225,
+  0.026717988774180412
+ ],
+ "materials": [
+  {
+   "name": "magnifying_glass_01",
+   "diff": "magnifying_glass_01_magnifying_glass_01_diff.jpg",
+   "nor": "magnifying_glass_01_magnifying_glass_01_nor.jpg",
+   "mr": "magnifying_glass_01_magnifying_glass_01_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  },
+  {
+   "name": "magnifying_glass_01_lense",
+   "diff": null,
+   "nor": "magnifying_glass_01_magnifying_glass_01_lense_nor.jpg",
+   "mr": "magnifying_glass_01_magnifying_glass_01_lense_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": false,
+   "color": [
+    0.7164804339408875,
+    0.8000000715255737,
+    0.7935186624526978,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2896,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 1086,
+   "ratio": 0.15
+  }
+ ]
+}

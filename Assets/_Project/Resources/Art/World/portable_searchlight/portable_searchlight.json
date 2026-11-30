@@ -1,0 +1,57 @@
+{
+ "name": "portable_searchlight",
+ "height": 0.1853470355272293,
+ "size": [
+  0.16527599096298218,
+  0.1853470355272293,
+  0.2533835619688034
+ ],
+ "materials": [
+  {
+   "name": "portable_searchlight",
+   "diff": "portable_searchlight_portable_searchlight_diff.jpg",
+   "nor": "portable_searchlight_portable_searchlight_nor.jpg",
+   "mr": "portable_searchlight_portable_searchlight_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "portable_searchlight_glass",
+   "diff": "portable_searchlight_portable_searchlight_glass_diff.jpg",
+   "nor": "portable_searchlight_portable_searchlight_glass_nor.jpg",
+   "mr": "portable_searchlight_portable_searchlight_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 7518,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 2819,
+   "ratio": 0.15
+  }
+ ]
+}

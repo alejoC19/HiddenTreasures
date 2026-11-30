@@ -1,0 +1,57 @@
+{
+ "name": "vintage_radio_transceiver",
+ "height": 0.43439279100857675,
+ "size": [
+  0.5739507067209151,
+  0.43439279100857675,
+  0.413083977664812
+ ],
+ "materials": [
+  {
+   "name": "vintage_radio_transceiver",
+   "diff": "vintage_radio_transceiver_vintage_radio_transceiver_diff.jpg",
+   "nor": "vintage_radio_transceiver_vintage_radio_transceiver_nor.jpg",
+   "mr": "vintage_radio_transceiver_vintage_radio_transceiver_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "vintage_radio_transceiver_accessories",
+   "diff": "vintage_radio_transceiver_vintage_radio_transceiver_accessories_diff.jpg",
+   "nor": "vintage_radio_transceiver_vintage_radio_transceiver_accessories_nor.jpg",
+   "mr": "vintage_radio_transceiver_vintage_radio_transceiver_accessories_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 16641,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 5603,
+   "ratio": 0.15
+  }
+ ]
+}

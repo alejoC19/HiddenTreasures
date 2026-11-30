@@ -1,0 +1,57 @@
+{
+ "name": "binoculars",
+ "height": 0.06624973509158902,
+ "size": [
+  0.16693278402090073,
+  0.06624973509158902,
+  0.2879329214362284
+ ],
+ "materials": [
+  {
+   "name": "binoculars",
+   "diff": "binoculars_binoculars_diff.jpg",
+   "nor": "binoculars_binoculars_nor.jpg",
+   "mr": "binoculars_binoculars_mr.jpg",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "binoculars_glass",
+   "diff": "binoculars_binoculars_glass_diff.jpg",
+   "nor": "binoculars_binoculars_glass_nor.jpg",
+   "mr": "binoculars_binoculars_glass_mr.jpg",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 7698,
+   "ratio": 0.4
+  },
+  {
+   "level": 1,
+   "tris": 2883,
+   "ratio": 0.15
+  }
+ ]
+}
