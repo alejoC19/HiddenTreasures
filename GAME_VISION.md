@@ -35,7 +35,8 @@ Código implementado → compilación verificada → tests ejecutados → render
 No empezar de cero; no duplicar sistemas; no acumular scripts sin integración; commits pequeños; `stable` y desarrollo coherentes; docs y licencias al día; sin multijugador ni comercio online; sin convertir el juego en un shooter; no usar credenciales expuestas (las nuevas, por canal seguro).
 
 ## Dirección de diseño (decisión del fundador, 2026-11-30)
-- **Tono**: juego *low cortisol*, llamativo, estilo indie, con **fantasía permitida**: no tiene que ser fiel a la vida real.
+- **Tono**: juego *low cortisol*, llamativo, estilo indie.
+- **Fantasía = lo sobrenatural en la exploración** (no es un estilo de arte): la aventura puede incluir experiencias paranormales que en la vida real no pasarían. Se prefiere la **sugerencia** (ruidos, susurros, luces, objetos que se mueven, una presencia) antes que monstruos o sustos violentos, para mantener el tono tranquilo. Son eventos de exploración opcionales y de baja frecuencia; encajan con la Fase 4 (acontecimientos) y la Fase 8 (misterios).
 - **Regiones con identidad propia**, incluso de género distinto: bosque con zona de terror, selva brasileña "estilo narcos", etc. (sujeto a la regla vigente: primero se completa la primera expedición del Bosque de las Ruinas; no se agregan regiones hasta nuevo aviso).
 - **Mecánicas buenas pero NO complejas**: cada sistema debe entenderse en un minuto. Se evita la microgestión.
 - **Progresión como motor**: el jugador siempre debe sentir que sube de nivel y desbloquea algo (herramientas, zonas, mejoras del vehículo).
