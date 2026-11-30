@@ -26,6 +26,15 @@ namespace HuesoOxido.Player
 
         public Transform RightHand => _hand;
         public Transform Shovel => _shovel;
+        /// <summary>Herramienta de excavar que lleva en la mano (null = ninguna); el animador la muestra mientras no excava.</summary>
+        public DigTool? HeldTool { get; set; }
+        readonly System.Collections.Generic.Dictionary<DigTool, GameObject> _digTools = new System.Collections.Generic.Dictionary<DigTool, GameObject>();
+
+        /// <summary>Muestra el modelo de la herramienta con la que se excava (las manos no tienen modelo).</summary>
+        public void SetDigTool(DigTool tool)
+        {
+            foreach (var kv in _digTools) if (kv.Value != null) kv.Value.SetActive(kv.Key == tool);
+        }
         public Transform Torso => _torso;
         public Transform LeftLeg => _legL;
         public Transform RightLeg => _legR;
@@ -130,7 +139,7 @@ namespace HuesoOxido.Player
             _torso = SpineBone != null ? SpineBone : root;
             _armR = ArmRBone; _armL = ArmLBone;
 
-            _shovel = BuildShovel(_hand);
+            _shovel = BuildHandTools(_hand) ?? BuildShovel(_hand);
             _shovel.gameObject.SetActive(false);
             _brush = BuildBrush(_hand);
             _brush.gameObject.SetActive(false);
@@ -159,6 +168,35 @@ namespace HuesoOxido.Player
             head.transform.localPosition = new Vector3(0f, 0f, 0.27f);
             head.transform.localScale = new Vector3(0.07f, 0.03f, 0.09f);
             return brush;
+        }
+
+        /// <summary>Soporte con los modelos reales de pala, pico y minipala (solo uno visible a la vez). Null si faltan los modelos.</summary>
+        Transform BuildHandTools(Transform hand)
+        {
+            var holder = new GameObject("DigTools").transform;
+            holder.SetParent(hand, false);
+            foreach (DigTool t in System.Enum.GetValues(typeof(DigTool)))
+            {
+                var spec = HandToolSpecs.For(t);
+                if (spec == null) continue;
+                var model = ArtLibrary.Get(spec.Asset);
+                if (model == null) { MaterialUtil.Dispose(holder.gameObject); _digTools.Clear(); return null; }
+                var rot = Quaternion.Euler(spec.Euler);
+                var child = new GameObject(t.ToString()).transform;
+                child.SetParent(holder, false);
+                child.localRotation = rot;
+                child.localPosition = -(rot * spec.Grip);
+                for (int i = 0; i < model.Materials.Length; i++)
+                {
+                    if (model.Meshes[0][i] == null) continue;
+                    var g = new GameObject("part" + i); g.transform.SetParent(child, false);
+                    g.AddComponent<MeshFilter>().sharedMesh = model.Meshes[0][i];
+                    g.AddComponent<MeshRenderer>().sharedMaterial = model.Materials[i];
+                }
+                child.gameObject.SetActive(t == DigTool.Shovel);
+                _digTools[t] = child.gameObject;
+            }
+            return holder;
         }
 
         static Transform BuildShovel(Transform hand)

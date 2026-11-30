@@ -91,3 +91,11 @@ Se **reutiliza** `Equipment`/`Loadout`/`EquipmentEffects` en vez de crear un sis
 - **Guardado**: bloque opcional `Tools` (desgaste y batería); equipo en el bloque `Loadout` que ya existía.
 - **Verificado**: 243 tests de lógica; compila con el compilador de Unity (0 errores); guardado anterior y arte OK; la barra se fotografió en Unity real. **No verificado**: cómo se siente jugar con todo esto, la luz de la linterna en el mundo, el aspecto de la pestaña Equipo, el balance de precios/desgaste/riesgo.
 - **Pendiente**: ver la herramienta en la mano (hay modelos de pala, minipala, pico y linternas importados), animaciones de excavar a mano, lámpara de excavación colocable, localizador de mano con sonido.
+
+## 12. Herramientas en la mano
+- **Modelos reales** (Poly Haven CC0): pala `rusted_spade_01`, pico `picke_dirty_01`, minipala `trowel_01`. `Core/HandToolSpecs.cs` define cómo se gira cada modelo y qué punto queda en la mano (la hoja/cabeza apunta hacia donde apunta el brazo).
+- **Primera persona**: `Detection/ToolVisual.cs` cuelga la herramienta elegida de la cámara (abajo a la derecha) y la hace subir y bajar al ritmo de los golpes al excavar; muestra la herramienta con la que realmente se excava (la elegida, o la que el juego escoge sola).
+- **Tercera persona**: `PlaceholderCharacter` lleva los tres modelos en la mano (se reemplazó la pala hecha con formas por código); el animador la muestra en el brazo extendido mientras no se excava y con el balanceo de excavar. `HeldTool` y `SetDigTool` lo mueven.
+- **El detector** solo se ve cuando está en la mano (tecla 3); con otra herramienta o con las manos libres desaparece.
+- **Verificado**: compila con el compilador de Unity; la primera persona se fotografió en Unity real (`ToolCheck`: pala, pico y minipala, quietas y en dos momentos del golpe). **No verificado**: la mano del personaje en tercera persona (la vista previa sin GPU no mostró al personaje, ver nota abajo), cómo se siente el movimiento, ni el tamaño en tu pantalla.
+- **Sin modelo todavía**: linterna en la mano (la luz sí funciona), cepillo, localizador de mano y cámara.

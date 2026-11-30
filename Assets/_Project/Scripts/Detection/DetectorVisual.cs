@@ -16,6 +16,9 @@ namespace HuesoOxido.Detection
         Transform _tpHand, _player;
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
+        /// <summary>Si devuelve false el detector no esta en la mano (hay otra herramienta o las manos estan libres) y no se dibuja.</summary>
+        public System.Func<bool> Held { get; set; }
+
         public void Initialize(IViewState view, Transform cameraTransform, Transform playerRoot, MetalDetector detector, IDigActivity dig, Transform tpHand = null)
         {
             _view = view; _detector = detector; _dig = dig; _tpHand = tpHand; _player = playerRoot;
@@ -149,7 +152,7 @@ namespace HuesoOxido.Detection
             bool fp = _view.FirstPersonWeight > 0.5f;
             if (fp != _inFirstPerson) Attach(fp);
 
-            bool hidden = (_dig != null && _dig.IsDigging) || !_detector.DetectorEnabled;
+            bool hidden = (_dig != null && _dig.IsDigging) || !_detector.DetectorEnabled || (Held != null && !Held());
             if (_root.gameObject.activeSelf == hidden) _root.gameObject.SetActive(!hidden);
             if (hidden) return;
 

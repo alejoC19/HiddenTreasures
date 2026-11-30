@@ -13,6 +13,10 @@ namespace HuesoOxido.Core
     {
         static string[] Names => ToolBelt.SlotNames;
 
+        /// <summary>Personaje: se le dice que herramienta de excavar lleva en la mano.</summary>
+        public Player.PlaceholderCharacter Character { get; set; }
+        DigTool? _lastHeld;
+
         GameInput _input;
         ToolBelt _belt;
         Loadout _loadout;
@@ -55,6 +59,11 @@ namespace HuesoOxido.Core
             }
             Watch();
             ApplyLight();
+            if (Character != null)
+            {
+                var held = DigTechnique.ToolFor(_belt.Active);
+                if (held != _lastHeld) { _lastHeld = held; Character.HeldTool = held; if (held.HasValue) Character.SetDigTool(held.Value); }
+            }
         }
 
         void Select(int slot)

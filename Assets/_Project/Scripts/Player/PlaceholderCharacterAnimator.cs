@@ -119,7 +119,8 @@ namespace HuesoOxido.Player
 
         void ShowTools(PlayerAction act)
         {
-            if (_body.Shovel != null && _body.Shovel.gameObject.activeSelf != (act == PlayerAction.Digging)) _body.Shovel.gameObject.SetActive(act == PlayerAction.Digging);
+            bool showTool = act == PlayerAction.Digging || (_body.HeldTool.HasValue && act != PlayerAction.Cleaning && act != PlayerAction.PickingUp);
+            if (_body.Shovel != null && _body.Shovel.gameObject.activeSelf != showTool) _body.Shovel.gameObject.SetActive(showTool);
             if (_body.Brush != null && _body.Brush.gameObject.activeSelf != (act == PlayerAction.Cleaning)) _body.Brush.gameObject.SetActive(act == PlayerAction.Cleaning);
         }
 
@@ -193,6 +194,13 @@ namespace HuesoOxido.Player
                     float sweep = Mathf.Sin(Time.time * 1.3f) * 14f;
                     Vector3 dir = Quaternion.AngleAxis(sweep, Vector3.up) * (Quaternion.AngleAxis(24f, right) * fwd);
                     AimArm(body.ArmRBone, body.ForeArmRBone, hand, dir, 1f);
+                    if (body.HeldTool.HasValue)
+                    {
+                        // Herramienta de excavar en la mano, llevada con la punta hacia delante y abajo.
+                        Vector3 toolDir = Quaternion.AngleAxis(sweep * 0.3f, Vector3.up) * (Quaternion.AngleAxis(60f, right) * fwd);
+                        body.Shovel.rotation = Quaternion.LookRotation(toolDir, Vector3.up);
+                        body.Shovel.position = hand.position;
+                    }
                     break;
                 }
             }

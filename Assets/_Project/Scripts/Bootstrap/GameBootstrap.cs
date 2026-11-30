@@ -118,7 +118,13 @@ namespace HuesoOxido.Core
             ctx.PlayerState.Initialize(ctx.Motor, ctx.Dig, ctx.Character);
             animator.Initialize(ctx.Character, ctx.Motor, ctx.Dig);
             animator.Machine = ctx.PlayerState.Machine;
-            systems.AddComponent<DetectorVisual>().Initialize(ctx.Rig, ctx.Cam.transform, ctx.Player.transform, ctx.Detector, ctx.PlayerState, ctx.Character.IsModel ? ctx.Character.RightHand : null);
+            var detectorVisual = systems.AddComponent<DetectorVisual>();
+            detectorVisual.Initialize(ctx.Rig, ctx.Cam.transform, ctx.Player.transform, ctx.Detector, ctx.PlayerState, ctx.Character.IsModel ? ctx.Character.RightHand : null);
+            detectorVisual.Held = () => s.Belt.Active == EquipmentKind.Detector;   // el detector solo se ve cuando esta en la mano
+            // Herramientas de excavar en la mano (primera persona): la pala, el pico o la minipala elegidas, o la que se usa al excavar
+            System.Func<DigTool?> shownTool = () => ctx.Dig.IsDigging ? (ctx.Dig.ActivePlan != null ? ctx.Dig.ActivePlan.Tool : DigTool.Shovel) : DigTechnique.ToolFor(s.Belt.Active);
+            systems.AddComponent<ToolVisual>().Initialize(ctx.Rig, ctx.Cam.transform, ctx.Dig, shownTool);
+            ctx.Dig.DigStarted += site => { var t = shownTool(); if (t.HasValue && ctx.Character.IsModel) ctx.Character.SetDigTool(t.Value); };
 
             // Interaccion
             ctx.Sensor = systems.AddComponent<InteractionSensor>();
@@ -128,6 +134,7 @@ namespace HuesoOxido.Core
 
             // Herramientas: teclas 2..9 y rueda, linterna con bateria, y como se excava segun lo que hay en la mano
             var toolCtl = systems.AddComponent<ToolBeltController>();
+            toolCtl.Character = ctx.Character;
             toolCtl.Initialize(ctx.Input, s.Belt, s.Loadout, ctx.Cam.transform, s.Notifier.Post, () => !ctx.Vehicle.HasDriver,
                 () => (ctx.Player.transform.position - campPos).sqrMagnitude < 14f * 14f);
             SoilKind SoilAt(Detection.BuriedSite site) => SoilMap.From(biome.Id, ctx.World.SurfaceAt(site.transform.position.x, site.transform.position.z));

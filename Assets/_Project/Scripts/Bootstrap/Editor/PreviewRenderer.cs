@@ -160,6 +160,8 @@ namespace HuesoOxido.Core.EditorTools
                 st.Det = (Transform)typeof(HuesoOxido.Detection.DetectorVisual).GetField("_root", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(dv);
             }
             else ch.RightArm.localRotation = Quaternion.Euler(-62f, 0f, 0f);
+            if (System.Enum.TryParse(System.Environment.GetEnvironmentVariable("HT_TOOL"), true, out DigTool previewTool) && previewTool != DigTool.Hands)
+            { ch.HeldTool = previewTool; ch.SetDigTool(previewTool); }
 
             st.Vehicle = new GameObject("Vehicle");
             st.Vehicle.transform.SetPositionAndRotation(new Vector3(st.World.VehicleSpawn.x, st.World.HeightAt(st.World.VehicleSpawn.x, st.World.VehicleSpawn.z) + 0.40f, st.World.VehicleSpawn.z), Quaternion.Euler(0f, 140f, 0f));
@@ -221,7 +223,7 @@ namespace HuesoOxido.Core.EditorTools
             BakeCharacter(st);
             var t = st.Player.transform;
             Vector3 dir = Quaternion.AngleAxis(24f, t.right) * t.forward;
-            st.Det.gameObject.SetActive(!digging);
+            st.Det.gameObject.SetActive(!digging && !st.Char.HeldTool.HasValue);
             st.Det.SetParent(null, true);
             var tp = st.Player.transform;
             Debug.Log("[PREVIEW] mano(local jugador)=" + tp.InverseTransformPoint(st.Char.RightHand.position).ToString("0.00") + " hombro=" + tp.InverseTransformPoint(st.Char.ArmRBone.position).ToString("0.00") + " izq=" + tp.InverseTransformPoint(st.Char.ArmLBone.position).ToString("0.00") + " dir(local)=" + tp.InverseTransformDirection(dir).ToString("0.00") + " pala activa=" + st.Char.Shovel.gameObject.activeSelf);
