@@ -27,7 +27,7 @@ namespace HuesoOxido.Economy
     {
         static readonly EquipmentKind[] Sold =
         {
-            EquipmentKind.Trowel, EquipmentKind.Pick, EquipmentKind.Brush, EquipmentKind.Pinpointer,
+            EquipmentKind.Trowel, EquipmentKind.Pick, EquipmentKind.Brush, EquipmentKind.Pinpointer, EquipmentKind.Compass,
             EquipmentKind.Flashlight, EquipmentKind.WorkLight, EquipmentKind.Camera,
         };
 

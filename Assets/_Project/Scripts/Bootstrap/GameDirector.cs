@@ -117,10 +117,10 @@ namespace HuesoOxido.Core
         void WireInteractables()
         {
             var w = _c.World;
-            Add(w.ShopPoint, () => "Mostrador: vender, restaurar, mejoras y permisos", _ => _c.Ui.OpenShop());
+            Add(w.ShopPoint, () => "Mostrador: vender, equipo, permisos y viajes", _ => _c.Ui.OpenShop());
             Add(w.MuseumPoint, () => "Museo del campamento", _ => _c.Ui.OpenMuseum());
             Add(w.TentPoint, () => "Cama: dormir hasta la mañana (guarda la partida)", _ => Sleep());
-            Add(w.TablePoint, () => _s.Progress.PendingLevels > 0 ? "Mesa de trabajo: ¡tenés un nivel para subir!" : "Mesa de trabajo: nivel, mochilas y la casa", _ => _c.Ui.OpenShop());
+            Add(w.TablePoint, () => _s.Progress.PendingLevels > 0 ? "Mesa de trabajo: ¡tenés un nivel para subir!" : "Mesa de trabajo: nivel, mochilas y la casa", _ => _c.Ui.OpenTable());
             Add(w.FuelPoint, () => "Cargar combustible ($" + FuelPurchase.CostToFill(_s.Fuel) + " para llenar)", _ => BuyFuel());
 
             var display = new GameObject("Display").transform;
@@ -357,7 +357,8 @@ namespace HuesoOxido.Core
             _s.Wetness.Set(0f);
             _s.Progress.Restore(0);
             _s.Pack.Restore(0);
-            var start = Loadout.ExplorerStart().Snapshot();
+            _s.Home.Restore(0, null);
+            var start = Loadout.GameStart().Snapshot();
             _s.Loadout.Restore(start.owned, start.equipped, start.water, start.rations);
             _s.Belt.RestoreState(null, -1f);
             _s.Belt.ResetLayout();
@@ -370,7 +371,7 @@ namespace HuesoOxido.Core
             _c.Motor.Teleport(_c.World.PlayerSpawn, 200f);
             _c.Look.SetRotation(200f, 10f);
             _c.Vehicle.Teleport(_c.World.VehicleSpawn, 140f);
-            _s.Notifier.Post("Nueva partida. Comprá el permiso de excavación en el mostrador.");
+            _s.Notifier.Post("Nueva partida. Sacá el permiso de excavación en el mostrador ($40); la brújula y la linterna también se compran ahí.");
         }
 
         // ---------- Guardado ----------
@@ -434,7 +435,7 @@ namespace HuesoOxido.Core
                 s.Pack.Restore(data.BackpackTier);
                 // Casa: un guardado viejo (sin bloque) conserva la casilla con lo que ya tenia disponible.
                 if (data.Home != null && data.Home.Has) s.Home.Restore(data.Home.Stage, data.Home.Features);
-                else s.Home.Restore(0, new[] { Economy.HomeCatalog.Restoration });
+                else s.Home.Restore(0, new[] { Economy.HomeCatalog.Restoration, Economy.HomeCatalog.Showcase });
                 if (data.Xp > 0) s.Progress.Restore(data.Xp, data.ClaimedLevel);
                 else
                 {

@@ -144,7 +144,18 @@ namespace HuesoOxido.Core
             Changed?.Invoke();
         }
 
-        /// <summary>Equipo del juego: lo basico de <see cref="Starter"/> mas linterna (tecla 2) y brujula (tecla 1). Las demas herramientas se compran en el mostrador.</summary>
+        /// <summary>
+        /// Arranque de una partida nueva: pobre. Detector, pala y pico (el pico se tiene pero no se equipa: la pala sigue en mano) y ropa liviana.
+        /// Sin linterna ni brujula: se compran en el mostrador de la casilla.
+        /// </summary>
+        public static Loadout GameStart()
+        {
+            var l = Starter();
+            l.Grant("eq_pick");
+            return l;
+        }
+
+        /// <summary>Equipo completo para pruebas y renders: lo basico de <see cref="Starter"/> mas linterna (tecla 2) y brujula (tecla 1). Las demas herramientas se compran en el mostrador.</summary>
         public static Loadout ExplorerStart()
         {
             var l = Starter();

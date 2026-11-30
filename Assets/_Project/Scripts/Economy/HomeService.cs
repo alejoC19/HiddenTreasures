@@ -130,3 +130,26 @@ namespace HuesoOxido.Economy
         }
     }
 }
+
+namespace HuesoOxido.Economy
+{
+    /// <summary>Que se habilita al reclamar cada nivel (mochilas, etapas de la casa y mejoras). Para mostrar "que viene" en la mesa. Logica pura.</summary>
+    public static class LevelUnlocks
+    {
+        public static List<string> At(int level)
+        {
+            var list = new List<string>();
+            foreach (var b in Backpacks.All) if (b.MinLevel == level && b.Index > 0) list.Add(b.Name);
+            foreach (var s in HomeCatalog.Stages) if (s.MinLevel == level && s.Index > 0) list.Add(s.Name);
+            foreach (var f in HomeCatalog.Features) if (f.MinLevel == level) list.Add(f.Name);
+            return list;
+        }
+
+        /// <summary>El proximo nivel (mayor al dado) que habilita algo, o 0 si no queda ninguno.</summary>
+        public static int NextWithUnlocks(int level)
+        {
+            for (int l = level + 1; l <= PlayerProgress.MaxLevel; l++) if (At(l).Count > 0) return l;
+            return 0;
+        }
+    }
+}

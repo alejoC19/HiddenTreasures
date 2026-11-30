@@ -88,5 +88,40 @@ namespace HuesoOxido.Tests
             h.Restore(99, null); Assert.AreEqual(2, h.Stage);
             h.Restore(-4, null); Assert.AreEqual(0, h.Stage);
         }
+
+        [Test]
+        public void LevelUnlocks_ListBackpacksStagesAndFeaturesByLevel()
+        {
+            CollectionAssert.AreEquivalent(new[] { "Mochila de campo", "Mesa de restauración" }, LevelUnlocks.At(2));
+            CollectionAssert.Contains(LevelUnlocks.At(4), "Cabaña de madera");
+            CollectionAssert.Contains(LevelUnlocks.At(4), "Mochila de explorador");
+            Assert.IsEmpty(LevelUnlocks.At(5));
+            Assert.AreEqual(2, LevelUnlocks.NextWithUnlocks(1));
+            Assert.AreEqual(3, LevelUnlocks.NextWithUnlocks(2));
+            Assert.AreEqual(0, LevelUnlocks.NextWithUnlocks(PlayerProgress.MaxLevel));
+            for (int l = 1; l <= PlayerProgress.MaxLevel; l++)                  // nada del catalogo queda sin nivel que lo habilite
+                Assert.IsNotNull(LevelUnlocks.At(l));
+        }
+
+        [Test]
+        public void GameStart_IsPoor_ShovelAndPickButNoFlashlightNorCompass()
+        {
+            var l = Loadout.GameStart();
+            Assert.IsTrue(l.Owns("eq_detector_basic")); Assert.IsTrue(l.Owns("eq_shovel")); Assert.IsTrue(l.Owns("eq_pick"));
+            Assert.IsTrue(l.IsEquipped("eq_shovel")); Assert.IsFalse(l.IsEquipped("eq_pick"));
+            Assert.IsFalse(l.Owns("eq_flashlight")); Assert.IsFalse(l.Owns("eq_compass"));
+            Assert.IsFalse(l.Owns("eq_trowel")); Assert.IsFalse(l.Owns("eq_brush"));
+        }
+
+        [Test]
+        public void Compass_IsSoldAtTheCounter_AndPoorStartCanAffordPermitPlusCompass()
+        {
+            var l = Loadout.GameStart(); var w = new Wallet(60);
+            var shop = new ToolShop(l, new ToolBelt(l), w);
+            Assert.IsTrue(shop.Rows().Any(r => r.Id == "eq_compass"));
+            Assert.IsTrue(w.TrySpend(PermitService.ForestRuins.Cost));
+            Assert.IsTrue(shop.Buy("eq_compass"));
+            Assert.IsTrue(l.Owns("eq_compass"));
+        }
     }
 }

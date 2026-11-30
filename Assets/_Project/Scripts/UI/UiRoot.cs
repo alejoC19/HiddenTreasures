@@ -55,6 +55,7 @@ namespace HuesoOxido.UI
 
         public void OpenInventory() { CloseAll(); _inventory.Open(); _input.SetUiMode(true); }
         public void OpenShop() { CloseAll(); _shop.Open(); _input.SetUiMode(true); }
+        public void OpenTable() { CloseAll(); _shop.OpenTable(); _input.SetUiMode(true); }
         public void OpenMap() { CloseAll(); _map.Open(); _input.SetUiMode(true); }
         public void OpenJournal() { CloseAll(); if (_journal != null) _journal.Open(); _input.SetUiMode(true); }
         public void OpenMainMenu() { CloseAll(); _menu.OpenMain(); _input.SetUiMode(true); }

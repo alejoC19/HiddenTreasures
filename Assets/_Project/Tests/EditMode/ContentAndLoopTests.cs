@@ -54,7 +54,7 @@ namespace HuesoOxido.Tests
             Assert.Less(PermitService.ForestRuins.Cost, GameStartMoney, "el jugador debe poder pagar el primer permiso");
         }
 
-        const int GameStartMoney = 120;
+        const int GameStartMoney = 60;
     }
 
     public class CentralLoopTests

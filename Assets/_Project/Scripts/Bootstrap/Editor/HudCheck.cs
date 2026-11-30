@@ -125,12 +125,21 @@ namespace HuesoOxido.Core.EditorTools
             shop.Initialize(canvas.transform, new ShopView.Deps
             {
                 Trade = trade, Upgrades = new UpgradeService(DefaultUpgrades.Create()), Permits = new PermitService(PermitService.ForBiomes()), Collection = coll, Wallet = wallet,
-                Lookup = catalog, AllItems = new System.Collections.Generic.List<IItemInfo>(), Backpack = packModel, Trunk = trunkModel, Pack = pack, Progress = progress,
+                Lookup = catalog, AllItems = new System.Collections.Generic.List<IItemInfo>(), Backpack = packModel, Trunk = trunkModel, Pack = pack, Home = new HomeService(progress, wallet), Progress = progress,
                 CurrentBiome = () => Biomes.ForestId, Travel = _ => { }, GetSensitivity = () => 1f, SetSensitivity = _ => { },
             });
             shop.PreviewBackpacks();
             Canvas.ForceUpdateCanvases();
-            Shot(cam, outDir, "07_mostrador_mochilas");
+            Shot(cam, outDir, "07_mesa_mochilas");
+            progress.Restore(PlayerProgress.XpForLevel(4), 2);                       // nivel 4 alcanzado en el campo, 2 reclamado: tiene 2 niveles por subir
+            shop.PreviewTable(0); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "08_mesa_nivel");
+            progress.Restore(PlayerProgress.XpForLevel(4));
+            shop.PreviewTable(3); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "09_mesa_casa");
+            shop.PreviewCounter(1); Canvas.ForceUpdateCanvases();                    // restaurar sin la mesa de restauracion comprada
+            Shot(cam, outDir, "10_mostrador_restaurar_bloqueado");
+
             Debug.Log("[HUD] listo");
         }
 

@@ -18,7 +18,7 @@ namespace HuesoOxido.Core
     public sealed class GameServices
     {
         public const float BaseBackpackKg = 8f, BaseTrunkKg = Economy.GameServicesConstants.BaseTrunkKg, BaseEnergy = 100f, BaseFuel = Economy.GameServicesConstants.BaseFuel;
-        public const int StartMoney = 120;
+        public const int StartMoney = 60;       // se arranca pobre: alcanza para el permiso ($40) y poco mas
 
         public readonly Notifier Notifier = new Notifier();
         public readonly ItemCatalog Catalog = DefaultItems.CreateCatalog();
@@ -42,7 +42,7 @@ namespace HuesoOxido.Core
         /// <summary>La casa (sede principal): casilla rodante que se mejora con nivel y dinero.</summary>
         public readonly Economy.HomeService Home;
         /// <summary>Equipo del explorador y su barra de herramientas (teclas 1 a 9).</summary>
-        public readonly Loadout Loadout = Loadout.ExplorerStart();
+        public readonly Loadout Loadout = Loadout.GameStart();
         public readonly ToolBelt Belt;
         public readonly Economy.ToolShop Tools;
         public readonly TradingService Trade;

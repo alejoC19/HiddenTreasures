@@ -18,7 +18,7 @@ namespace HuesoOxido.Tests
         {
             var (shop, _, _, _) = Make(0);
             var ids = shop.Rows().Select(r => r.Id).ToList();
-            CollectionAssert.AreEquivalent(new[] { "eq_trowel", "eq_pick", "eq_brush", "eq_pinpointer", "eq_flashlight", "eq_flashlight_2", "eq_worklight", "eq_camera" }, ids);
+            CollectionAssert.AreEquivalent(new[] { "eq_trowel", "eq_pick", "eq_brush", "eq_pinpointer", "eq_compass", "eq_flashlight", "eq_flashlight_2", "eq_worklight", "eq_camera" }, ids);
             Assert.IsFalse(ids.Contains("eq_shovel"));       // ya se tiene y es gratis
             Assert.IsFalse(ids.Contains("eq_machete"));
         }

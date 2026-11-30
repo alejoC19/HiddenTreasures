@@ -182,7 +182,7 @@ namespace HuesoOxido.UI
             UiFactory.SetBar(_packFill, b.LoadFraction, b.LoadFraction > 0.85f ? UiFactory.Bad : UiFactory.Accent);
 
             var pr = _c.Progress;
-            _moneyText.text = (pr != null ? "Nivel <b>" + pr.Level + "</b>   " : "") + "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _c.Wallet.Money + "</color>";
+            _moneyText.text = (pr != null ? "Nivel <b>" + pr.Level + "</b>" + (pr.PendingLevels > 0 ? " <color=#" + UiFactory.Hex(UiFactory.Good) + ">+" + pr.PendingLevels + "</color>" : "") + "   " : "") + "<color=#" + UiFactory.Hex(UiFactory.Accent) + ">$ " + _c.Wallet.Money + "</color>";
             if (pr != null) UiFactory.SetBar(_levelFill, pr.Progress01, UiFactory.Good);
             _timeText.text = "Día " + _c.Clock.Day + "  " + _c.Clock.Format() + "  ·  " + WeatherName(_c.Weather.Current)
                              + (_c.Clock.IsNight ? "  ·  Noche" : "");
