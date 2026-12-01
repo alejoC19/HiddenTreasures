@@ -15,6 +15,7 @@ namespace HuesoOxido.Core
         public float RenderScale;               // resolucion interna (URP)
         public float ShadowDistance;            // metros
         public int ShadowCascades;
+        public int Msaa;                        // muestras de suavizado de bordes (1 = sin suavizado, 2, 4)
         public bool Ssao, DepthOfField;
 
         public static QualityProfile For(QualityTier t)
@@ -22,11 +23,11 @@ namespace HuesoOxido.Core
             switch (t)
             {
                 case QualityTier.Low:
-                    return new QualityProfile { Tier = t, Name = "Bajo", VegetationDistanceScale = 0.6f, TreeLodScale = 0.65f, TreeShadowScale = 0.5f, RenderScale = 0.75f, ShadowDistance = 28f, ShadowCascades = 1, Ssao = false, DepthOfField = false };
+                    return new QualityProfile { Tier = t, Name = "Bajo", VegetationDistanceScale = 0.6f, TreeLodScale = 0.65f, TreeShadowScale = 0.5f, RenderScale = 0.75f, Msaa = 1, ShadowDistance = 28f, ShadowCascades = 1, Ssao = false, DepthOfField = false };
                 case QualityTier.High:
-                    return new QualityProfile { Tier = t, Name = "Alto", VegetationDistanceScale = 1f, TreeLodScale = 1.3f, TreeShadowScale = 1.3f, RenderScale = 1f, ShadowDistance = 55f, ShadowCascades = 3, Ssao = true, DepthOfField = true };
+                    return new QualityProfile { Tier = t, Name = "Alto", VegetationDistanceScale = 1f, TreeLodScale = 1.3f, TreeShadowScale = 1.3f, RenderScale = 1f, Msaa = 4, ShadowDistance = 60f, ShadowCascades = 4, Ssao = true, DepthOfField = true };
                 default:
-                    return new QualityProfile { Tier = QualityTier.Medium, Name = "Medio", VegetationDistanceScale = 0.8f, TreeLodScale = 1f, TreeShadowScale = 0.9f, RenderScale = 0.9f, ShadowDistance = 40f, ShadowCascades = 2, Ssao = true, DepthOfField = false };
+                    return new QualityProfile { Tier = QualityTier.Medium, Name = "Medio", VegetationDistanceScale = 0.8f, TreeLodScale = 1f, TreeShadowScale = 0.9f, RenderScale = 0.95f, Msaa = 2, ShadowDistance = 45f, ShadowCascades = 3, Ssao = true, DepthOfField = false };
             }
         }
 

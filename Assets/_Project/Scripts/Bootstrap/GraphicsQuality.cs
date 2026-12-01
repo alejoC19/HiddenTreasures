@@ -56,6 +56,7 @@ namespace HuesoOxido.Core
             SetAsset("renderScale", p.RenderScale);
             SetAsset("shadowDistance", p.ShadowDistance);
             SetAsset("shadowCascadeCount", p.ShadowCascades);
+            SetAsset("msaaSampleCount", p.Msaa);
             SetSsao(p.Ssao);
         }
 

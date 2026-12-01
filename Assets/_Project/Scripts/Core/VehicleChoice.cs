@@ -11,12 +11,12 @@ namespace HuesoOxido.Core
         public const string Silverado = "silverado", OldPickup = "old_pickup";
         const string Key = "ht_vehicle";
 
-        /// <summary>Acepta variantes ("old", "vieja", "OLD_PICKUP"...) y cae a la Silverado ante cualquier otro valor.</summary>
+        /// <summary>Acepta variantes ("old", "vieja", "OLD_PICKUP"...) y cae a la camioneta vieja (la del arranque pobre) ante cualquier otro valor; la Silverado se elige a proposito.</summary>
         public static string Normalize(string raw)
         {
-            if (string.IsNullOrEmpty(raw)) return Silverado;
+            if (string.IsNullOrEmpty(raw)) return OldPickup;
             string s = raw.Trim().ToLowerInvariant();
-            return s == OldPickup || s == "old" || s == "vieja" || s == "pickup_old" ? OldPickup : Silverado;
+            return s == Silverado || s == "chevrolet" || s == "nueva" ? Silverado : OldPickup;
         }
 
         public static string Next(string current) => Normalize(current) == OldPickup ? Silverado : OldPickup;
@@ -27,7 +27,7 @@ namespace HuesoOxido.Core
             {
                 var args = System.Environment.GetCommandLineArgs();
                 for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-htvehicle") return Normalize(args[i + 1]);
-                try { return Normalize(PlayerPrefs.GetString(Key, Silverado)); } catch { return Silverado; }
+                try { return Normalize(PlayerPrefs.GetString(Key, OldPickup)); } catch { return OldPickup; }
             }
         }
 

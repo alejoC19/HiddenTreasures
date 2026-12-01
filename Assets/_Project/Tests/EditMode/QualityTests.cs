@@ -15,6 +15,7 @@ namespace HuesoOxido.Tests
             Assert.LessOrEqual(l.ShadowCascades, m.ShadowCascades); Assert.LessOrEqual(m.ShadowCascades, h.ShadowCascades);
             Assert.IsFalse(l.Ssao); Assert.IsTrue(h.DepthOfField); Assert.IsFalse(m.DepthOfField);
             Assert.AreEqual(1f, h.RenderScale);
+            Assert.LessOrEqual(l.Msaa, m.Msaa); Assert.LessOrEqual(m.Msaa, h.Msaa); Assert.AreEqual(1, l.Msaa, "en Bajo no hay suavizado");
         }
 
         [Test]

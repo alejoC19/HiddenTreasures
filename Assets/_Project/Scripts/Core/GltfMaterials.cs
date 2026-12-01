@@ -15,13 +15,13 @@ namespace HuesoOxido.Core
         static float Num(Material m, string prop, float def) => m.HasProperty(prop) ? m.GetFloat(prop) : def;
         static Color Col(Material m, string prop, Color def) => m.HasProperty(prop) ? m.GetColor(prop) : def;
 
-        public static void ConvertToLit(GameObject root, float smoothnessCap = 1f)
+        public static void ConvertToLit(GameObject root, float smoothnessCap = 1f, bool normalMaps = true)
         {
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var src = r.sharedMaterials;
                 var dst = new Material[src.Length];
-                for (int i = 0; i < src.Length; i++) dst[i] = Convert(src[i], smoothnessCap);
+                for (int i = 0; i < src.Length; i++) dst[i] = Convert(src[i], smoothnessCap, normalMaps);
                 r.sharedMaterials = dst;
             }
         }
@@ -29,7 +29,7 @@ namespace HuesoOxido.Core
         /// <summary>Color de la pintura de la carroceria (null = el del modelo).</summary>
         public static Color? PaintOverride = new Color(0.22f, 0.38f, 0.28f);
 
-        static Material Convert(Material m, float smoothCap)
+        static Material Convert(Material m, float smoothCap, bool normalMaps)
         {
             if (m == null) return null;
             if (!m.HasProperty("baseColorFactor")) return m;            // ya es un material normal
@@ -59,6 +59,12 @@ namespace HuesoOxido.Core
             else if (n.Contains("chrome") || n.Contains("alum")) { metal = Mathf.Max(metal, 0.9f); smooth = Mathf.Clamp(smooth, 0.55f, 0.85f); }
             else if (n.Contains("brushed") || n.Contains("lights") || n == "base" || n == "yell") { metal = Mathf.Max(metal, 0.6f); smooth = Mathf.Min(smooth, 0.65f); }
             smooth = Mathf.Min(smooth, smoothCap);
+            // Cueros, plasticos y alfombra del interior vienen casi negros (0,01): con la luz del juego se pierde todo el detalle. Se levantan a gris oscuro.
+            if (baseTex == null && (n.Contains("cuero") || n.Contains("plastic") || n.Contains("rubber") || n.Contains("speaker") || n.Contains("carpet") || n == "material_30" || n == "base"))
+            {
+                float lum = baseCol.r * 0.3f + baseCol.g * 0.59f + baseCol.b * 0.11f;
+                if (lum < 0.09f) baseCol = Color.Lerp(baseCol, new Color(0.17f, 0.15f, 0.13f, baseCol.a), 0.85f);
+            }
 
             if (o.HasProperty("_BaseColor")) o.SetColor("_BaseColor", baseCol);
             if (o.HasProperty("_Color")) o.SetColor("_Color", baseCol);
@@ -67,7 +73,7 @@ namespace HuesoOxido.Core
             if (o.HasProperty("_Smoothness")) o.SetFloat("_Smoothness", smooth);
 
             var nor = Tex(m, "normalTexture");
-            if (nor != null && !paint && o.HasProperty("_BumpMap"))
+            if (normalMaps && nor != null && !paint && o.HasProperty("_BumpMap"))
             {
                 o.SetTexture("_BumpMap", nor);
                 o.EnableKeyword("_NORMALMAP");
