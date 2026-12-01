@@ -66,7 +66,7 @@ namespace HuesoOxido.Core
             _s.Pack.Changed += ApplyUpgrades;
             _s.Progress.LevelUp += OnLevelUp;
             _s.Progress.LevelReached += OnLevelReached;
-            _s.Home.Changed += () => { var hv = _c.World.HomeRoot != null ? _c.World.HomeRoot.GetComponent<HomeVisual>() : null; if (hv != null) hv.Show(_s.Home.Stage); };
+            _s.Home.Changed += () => { var hv = _c.World.HomeRoot != null ? _c.World.HomeRoot.GetComponent<HomeVisual>() : null; if (hv != null) hv.Show(_s.Home.Stage); ApplyHomeInterior(); };
             _s.Trade.Sold += OnSold;
             if (!_s.Quests.HasQuest) _s.Quests.Start(QuestManager.RelicHunt());
             _c.Dig.Stroke += pos => DirtBit.Burst(pos + Vector3.up * 0.1f, 5, _dirt);
@@ -81,6 +81,7 @@ namespace HuesoOxido.Core
             };
 
             WireInteractables();
+            ApplyHomeInterior();
             _c.Map.AddMarker(new MapMarker
             {
                 Label = "Objetos caídos", Color = new Color(1f, 0.4f, 0.3f), Position = () => _faintSpot,
@@ -121,6 +122,10 @@ namespace HuesoOxido.Core
             Add(w.MuseumPoint, () => "Museo del campamento", _ => _c.Ui.OpenMuseum());
             Add(w.TentPoint, () => "Cama: dormir hasta la mañana (guarda la partida)", _ => Sleep());
             Add(w.TablePoint, () => _s.Progress.PendingLevels > 0 ? "Mesa de trabajo: ¡tenés un nivel para subir!" : "Mesa de trabajo: nivel, mochilas y la casa", _ => _c.Ui.OpenTable());
+            Add(w.DoorOutPoint, () => "Entrar a la casilla", _ => PassDoor(true));
+            Add(w.BedInPoint, () => "Cama: dormir hasta la mañana (guarda la partida)", _ => Sleep());
+            Add(w.ShopInPoint, () => "Mesa: vender, equipo, permisos y viajes", _ => _c.Ui.OpenShop());
+            Add(w.DoorInPoint, () => "Salir de la casilla", _ => PassDoor(false));
             Add(w.FuelPoint, () => "Cargar combustible ($" + FuelPurchase.CostToFill(_s.Fuel) + " para llenar)", _ => BuyFuel());
 
             var display = new GameObject("Display").transform;
@@ -238,6 +243,30 @@ namespace HuesoOxido.Core
             _s.Energy.Set(_s.Energy.Max * 0.5f);
             _s.Notifier.Post("Te desmayaste de agotamiento y despertaste en el campamento.");
             if (lost.Count > 0) _s.Notifier.Post("Se te cayeron " + lost.Count + " objetos: quedaron donde caíste (marcados en el mapa).");
+        }
+
+        float _doorUntil;
+
+        /// <summary>Casilla: puerta, cama y mostrador adentro. Cabañas (sin interior): cama y mostrador quedan afuera como antes.</summary>
+        void ApplyHomeInterior()
+        {
+            var w = _c.World; bool caravan = _s.Home.Stage == 0;
+            void Set(Transform t, bool on) { if (t != null) t.gameObject.SetActive(on); }
+            Set(w.DoorOutPoint, caravan); Set(w.DoorInPoint, caravan); Set(w.BedInPoint, caravan); Set(w.ShopInPoint, caravan);
+            Set(w.TentPoint, !caravan); Set(w.ShopPoint, !caravan);
+        }
+
+        /// <summary>Entrar o salir de la casilla: fundido cortito y el jugador pasa al otro lado, sin pantalla de carga (como subir a la camioneta).</summary>
+        void PassDoor(bool enter)
+        {
+            if (Time.unscaledTime < _doorUntil) return;
+            _doorUntil = Time.unscaledTime + 0.7f;
+            var w = _c.World;
+            _c.Ui.Blink(0.45f, () =>
+            {
+                _c.Motor.Teleport(enter ? w.HomeEntry : w.HomeExit, enter ? w.HomeEntryYaw : w.HomeExitYaw);
+                _c.Look.SetRotation(enter ? w.HomeEntryYaw : w.HomeExitYaw, 4f);
+            });
         }
 
         void Sleep()

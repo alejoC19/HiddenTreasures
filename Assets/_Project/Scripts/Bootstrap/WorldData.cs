@@ -47,5 +47,9 @@ namespace HuesoOxido.Core
         public Transform ShopPoint, TentPoint, FuelPoint, MuseumPoint;
         /// <summary>La mesa de trabajo de la casilla (nivel, mochilas, mejoras de la casa) y la raiz de la casa para cambiar de modelo.</summary>
         public Transform TablePoint, HomeRoot;
+        /// <summary>La puerta de la casilla: afuera (entrar) y adentro (salir), y donde queda el jugador al cruzarla.</summary>
+        public Transform DoorOutPoint, DoorInPoint, BedInPoint, ShopInPoint;
+        public Vector3 HomeEntry, HomeExit;
+        public float HomeEntryYaw, HomeExitYaw;
     }
 }

@@ -70,7 +70,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
             Capture(st.Cam, Path.Combine(dir, "_warmup.png")); File.Delete(Path.Combine(dir, "_warmup.png"));
             string only = System.Environment.GetEnvironmentVariable("HT_PREVIEW_ONLY");
-            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home";
+            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap";
             if (onlyVeh)
             {
                 var vt = st.Vehicle.transform;
@@ -79,6 +79,36 @@ namespace HuesoOxido.Core.EditorTools
                 Shot(st, dir, "32_camioneta_atras", 17.0f, WeatherKind.Clear, vt.TransformPoint(new Vector3(4.5f, 1.8f, -7f)), vt.position + Vector3.up * 1.0f, 48f);
                 Shot(st, dir, "34_cabina_conductor", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-0.38f, 1.32f, 0.05f)), vt.TransformPoint(new Vector3(-0.38f, 1.15f, 3f)), 75f);
                 Shot(st, dir, "33_camioneta_ruedas", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-3.2f, 0.7f, 2.6f)), vt.TransformPoint(new Vector3(-1f, 0.45f, 1.6f)), 50f);
+            }
+            if (only == "homemap")
+            {
+                Physics.SyncTransforms();
+                var hp0 = camp + new Vector3(-10f, 0f, 3f);
+                var sb = new System.Text.StringBuilder("[HOMEMAP] z (filas, 3.6 -> -3.6) x (columnas, -1.4 -> 1.4); # = bloqueado a la altura del cuerpo, . = libre; numero = altura del piso\n");
+                for (float z = 3.6f; z >= -3.61f; z -= 0.2f)
+                {
+                    var row = new System.Text.StringBuilder();
+                    for (float x = -1.4f; x <= 1.41f; x += 0.1f)
+                    {
+                        var wp = hp0 + new Vector3(x, 0f, z);
+                        float fy = float.NaN;
+                        if (Physics.Raycast(wp + Vector3.up * 2.3f, Vector3.down, out var hit, 4f)) fy = hit.point.y - hp0.y;
+                        float baseY = float.IsNaN(fy) ? 0f : Mathf.Max(0f, fy);
+                        bool blocked = Physics.CheckCapsule(wp + Vector3.up * (baseY + 0.45f), wp + Vector3.up * (baseY + 1.45f), 0.22f);
+                        row.Append(blocked ? '#' : (float.IsNaN(fy) ? '?' : (fy > 0.15f ? 'h' : '.')));
+                    }
+                    sb.Append(z.ToString("0.0").PadLeft(5)).Append(' ').Append(row).Append('\n');
+                }
+                Debug.Log(sb.ToString());
+                var cm = ArtLibrary.Get("home_caravan");
+                for (int mi = 0; mi < cm.Materials.Length; mi++)
+                {
+                    var me = cm.Meshes[0][mi]; if (me == null) continue;
+                    var bb = me.bounds;
+                    Debug.Log("[HOMEMAP] malla " + cm.Materials[mi].name.Replace("home_caravan_", "") + " centro=" + bb.center.ToString("F2") + " tam=" + bb.size.ToString("F2"));
+                }
+                Physics.Raycast(hp0 + new Vector3(0f, 2.3f, 0f), Vector3.down, out var h2, 4f);
+                Debug.Log("[HOMEMAP] piso en el centro y=" + (h2.point.y - hp0.y).ToString("0.00") + " terreno=" + (st.World.HeightAt(hp0.x, hp0.z) - hp0.y).ToString("0.00"));
             }
             if (onlyHome)
             {
@@ -90,10 +120,17 @@ namespace HuesoOxido.Core.EditorTools
                     Shot(st, dir, "41_casa_etapa" + stage + "_lado", 17.3f, WeatherKind.Clear, camp + new Vector3(-14f, 2.2f, -4f), camp + new Vector3(-9f, 1.2f, 3f), 55f);
                 }
                 hv.Show(0);
+                var hp = camp + new Vector3(-10f, 0f, 3f);
+                Shot(st, dir, "44b_casilla_interior_puerta", 17.3f, WeatherKind.Clear, st.World.HomeEntry + Vector3.up * 1.6f, st.World.HomeEntry + new Vector3(0f, 1.3f, -3f), 80f);
+                Shot(st, dir, "44c_casilla_interior_mesa", 17.3f, WeatherKind.Clear, st.World.HomeEntry + new Vector3(0.3f, 1.6f, -1.2f), st.World.HomeEntry + new Vector3(-0.9f, 1.0f, -1.5f), 75f);
+                Shot(st, dir, "44_casilla_interior_n", 17.3f, WeatherKind.Clear, hp + new Vector3(0f, 1.5f, -2.8f), hp + new Vector3(0f, 1.2f, 3f), 80f);
+                Shot(st, dir, "45_casilla_interior_s", 17.3f, WeatherKind.Clear, hp + new Vector3(0f, 1.5f, 2.8f), hp + new Vector3(0f, 1.2f, -3f), 80f);
+                Shot(st, dir, "46_casilla_lado_este", 17.3f, WeatherKind.Clear, hp + new Vector3(5f, 1.6f, 0f), hp + new Vector3(0f, 1.2f, 0f), 60f);
+                Shot(st, dir, "47_casilla_lado_oeste", 17.3f, WeatherKind.Clear, hp + new Vector3(-5f, 1.6f, 0f), hp + new Vector3(0f, 1.2f, 0f), 60f);
                 Shot(st, dir, "42_mesa", 17.3f, WeatherKind.Clear, camp + new Vector3(-3.6f, 1.6f, 1f), camp + new Vector3(-6.2f, 0.8f, 3f), 55f);
                 Shot(st, dir, "43_casa_noche", 22.0f, WeatherKind.Clear, camp + new Vector3(-2f, 1.8f, -3f), camp + new Vector3(-8f, 1.2f, 3f), 60f);
             }
-            if (!onlyChar && !onlyForest && !onlyVeh && !onlyHome && only != "biome")
+            if (!onlyChar && !onlyForest && !onlyVeh && !onlyHome && !onlyMap && only != "biome")
             {
             Shot(st, dir, "01_campamento_hora_dorada", 17.2f, WeatherKind.Clear, camp + new Vector3(12f, 2.4f, -7f), camp + new Vector3(-1f, 1.6f, 6f), 62f);
             Shot(st, dir, "02_ruinas_hora_dorada", 17.4f, WeatherKind.Clear, ruins + new Vector3(7f, 2.6f, -21f), ruins + new Vector3(0f, 2.2f, 0f), 62f);

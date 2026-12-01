@@ -56,7 +56,27 @@ namespace HuesoOxido.Core
                 visual.Add(st.Index, holder.gameObject);
             }
             visual.Show(0);
-            data.TentPoint = Trigger(home, "BedTrigger", new Vector3(3.2f, 1f, 0f), new Vector3(2.4f, 2.2f, 4f));
+
+            // Puerta de la casilla (lado este, cerca del enganche): se entra y se sale con un fundido cortito, sin pantalla de carga
+            // (como subir a la camioneta). Adentro estan la cama (al fondo) y la mesa del mostrador (el banco del lado oeste).
+            // Medidas sacadas del modelo: piso a 0,38 m del terreno, cama en z -2,9, banco en x -0,8.
+            Vector3 hp = home.position;
+            data.DoorOutPoint = Trigger(home, "DoorOutTrigger", new Vector3(2.0f, 1f, 1.15f), new Vector3(2.2f, 2.2f, 1.6f));
+            data.DoorInPoint = Trigger(home, "DoorInTrigger", new Vector3(0.7f, 1.8f, 1.1f), new Vector3(1.0f, 2.2f, 1.3f));
+            data.BedInPoint = Trigger(home, "BedInTrigger", new Vector3(0.06f, 1.7f, -2.3f), new Vector3(1.8f, 1.8f, 1.5f));
+            data.ShopInPoint = Trigger(home, "ShopInTrigger", new Vector3(-0.55f, 1.7f, -1.9f), new Vector3(1.4f, 1.8f, 1.8f));
+            float floorY = data.HeightAt(hp.x, hp.z) + 0.42f;
+            data.HomeEntry = new Vector3(hp.x + 0.45f, floorY, hp.z + 1.0f); data.HomeEntryYaw = 180f;
+            data.HomeExit = new Vector3(hp.x + 2.7f, data.HeightAt(hp.x + 2.7f, hp.z + 1.15f) + 0.1f, hp.z + 1.15f); data.HomeExitYaw = 90f;
+            data.TentPoint = Trigger(home, "BedTrigger", new Vector3(3.2f, 1f, 0f), new Vector3(2.4f, 2.2f, 4f));   // cama de afuera: solo para las cabañas (sin interior)
+            // Luz calida adentro (el interior queda a oscuras: las paredes tapan el sol y el ambiente)
+            var lightsRoot = new GameObject("InteriorLights").transform; lightsRoot.SetParent(visual.StageRoot(0), false);
+            foreach (var lz in new[] { -2.5f, -0.9f, 0.6f })
+            {
+                var lg = new GameObject("Lamp").AddComponent<Light>();
+                lg.transform.SetParent(lightsRoot, false); lg.transform.position = new Vector3(hp.x, hp.y + 2.3f, hp.z + lz);
+                lg.type = LightType.Point; lg.color = new Color(1f, 0.82f, 0.58f); lg.intensity = 3.2f; lg.range = 4.2f; lg.shadows = LightShadows.None;
+            }
 
             // Mesa de trabajo junto a la casa (nivel, mochilas, mejoras de la casa).
             var table = new GameObject("WorkTable").transform;

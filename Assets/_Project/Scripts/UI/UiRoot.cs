@@ -18,7 +18,8 @@ namespace HuesoOxido.UI
         Canvas _canvas;
         UnityEngine.UI.Image _fade;
         float _fadeT = -1f;
-        const float FadeSeconds = 1.6f;
+        float _fadeSeconds = 1.6f;
+        System.Action _atPeak;
 
         public Transform CanvasTransform => _canvas.transform;
         public bool AnyOpen => (_inventory != null && _inventory.IsOpen) || (_shop != null && _shop.IsOpen) || (_table != null && _table.IsOpen) || (_map != null && _map.IsOpen) || (_menu != null && _menu.IsOpen) || (_journal != null && _journal.IsOpen);
@@ -65,7 +66,8 @@ namespace HuesoOxido.UI
         public void OpenMuseum() { CloseAll(); _shop.OpenMuseum(); _input.SetUiMode(true); }
 
         /// <summary>Oscurece y vuelve a aclarar la pantalla (dormir, desmayo).</summary>
-        public void Blink() { _fadeT = 0f; }
+        /// <summary>Oscurece y aclara la pantalla. <paramref name="atPeak"/> se llama cuando esta casi negra (para mover al jugador sin que se vea). Cortito (0,4 s) sirve de "puerta" sin pantalla de carga.</summary>
+        public void Blink(float seconds = 1.6f, System.Action atPeak = null) { _fadeT = 0f; _fadeSeconds = seconds; _atPeak = atPeak; }
 
         public void CloseAll()
         {
@@ -85,7 +87,8 @@ namespace HuesoOxido.UI
             if (_fadeT >= 0f)
             {
                 _fadeT += Time.unscaledDeltaTime;
-                float k = _fadeT / FadeSeconds;
+                float k = _fadeT / _fadeSeconds;
+                if (k >= 0.35f && _atPeak != null) { var cb = _atPeak; _atPeak = null; cb(); }
                 float a = k < 0.35f ? k / 0.35f : Mathf.Clamp01(1f - (k - 0.35f) / 0.65f);
                 _fade.color = new Color(0f, 0f, 0f, a);
                 if (k >= 1f) { _fadeT = -1f; _fade.color = new Color(0f, 0f, 0f, 0f); }

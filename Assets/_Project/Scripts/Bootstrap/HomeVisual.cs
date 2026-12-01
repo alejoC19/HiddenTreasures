@@ -9,6 +9,7 @@ namespace HuesoOxido.Core
         readonly Dictionary<int, GameObject> _stages = new Dictionary<int, GameObject>();
 
         public void Add(int stage, GameObject model) { _stages[stage] = model; }
+        public Transform StageRoot(int stage) => _stages[stage].transform;
 
         public void Show(int stage)
         {
