@@ -54,19 +54,19 @@ namespace HuesoOxido.Survival
 
             _moon.transform.rotation = Quaternion.Euler(48f, 140f, 0f);
             _moon.color = Moon;
-            _moon.intensity = 0.16f * (1f - dayAmt) * Mathf.Lerp(0.6f, 1f, light);
+            _moon.intensity = 0.55f * (1f - dayAmt) * Mathf.Lerp(0.6f, 1f, light);
             _moon.enabled = _moon.intensity > 0.005f;
 
             var daySky = C(_biome.SkyDay);
             var duskSky = new Color(0.80f, 0.58f, 0.48f);
-            var nightSky = new Color(0.05f, 0.07f, 0.14f);
+            var nightSky = new Color(0.10f, 0.13f, 0.24f);          // noche azulada pero con luz suficiente para ver el terreno
             Color sky = Color.Lerp(nightSky, Color.Lerp(daySky, duskSky, warm * 0.8f), dayAmt);
             RenderSettings.ambientSkyColor = sky * light * Mathf.Lerp(1f, 0.8f, warm);
             RenderSettings.ambientEquatorColor = Color.Lerp(sky, new Color(0.55f, 0.50f, 0.42f), 0.35f) * 0.85f * light;
-            RenderSettings.ambientGroundColor = C(_biome.AmbientGround) * Mathf.Lerp(0.3f, 1f, dayAmt);
+            RenderSettings.ambientGroundColor = C(_biome.AmbientGround) * Mathf.Lerp(0.55f, 1f, dayAmt);
 
             Color fogDay = Color.Lerp(C(_biome.FogDay), C(_biome.FogDusk), warm * 0.8f);
-            RenderSettings.fogColor = Color.Lerp(new Color(0.03f, 0.04f, 0.08f), fogDay, dayAmt) * Mathf.Lerp(0.55f, 1f, light);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.055f, 0.07f, 0.12f), fogDay, dayAmt) * Mathf.Lerp(0.55f, 1f, light);
             float night = 1f - dayAmt;
             RenderSettings.fogDensity = (_weather != null ? _weather.FogDensity : 0.006f) * (1f + night * 0.6f) * _biome.FogMultiplier;
 

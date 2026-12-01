@@ -145,9 +145,9 @@ namespace HuesoOxido.Core
             PropLibrary.Spawn("wooden_ladder_02", root, new Vector3(-5.2f, 0f, 14.6f), 90f, 1f, false);
             var lamp = PropLibrary.Spawn("vintage_oil_lamp", shop, new Vector3(-0.8f, 1.1f, 0.05f), 20f, 1f, false, 0.4f);
             var lantern = PropLibrary.Spawn("wooden_lantern_01", table, new Vector3(0f, 0.9f, 0f), 0f, 1f, false, 0.35f);
-            AddNightLight(lamp != null ? lamp.transform : shop, new Vector3(0f, 0.25f, 0f), new Color(1f, 0.72f, 0.38f), 1.6f, 9f, clock);
-            AddNightLight(lantern != null ? lantern.transform : table, new Vector3(0f, 0.3f, 0f), new Color(1f, 0.70f, 0.35f), 1.8f, 10f, clock);
-            AddNightLight(root, new Vector3(13f, 2.4f, -2f), new Color(1f, 0.85f, 0.6f), 1.3f, 10f, clock);
+            AddNightLight(lamp != null ? lamp.transform : shop, new Vector3(0f, 0.25f, 0f), new Color(1f, 0.72f, 0.38f), 2.4f, 12f, clock);
+            AddNightLight(lantern != null ? lantern.transform : table, new Vector3(0f, 0.3f, 0f), new Color(1f, 0.70f, 0.35f), 2.6f, 13f, clock);
+            AddNightLight(root, new Vector3(13f, 2.4f, -2f), new Color(1f, 0.85f, 0.6f), 2.0f, 12f, clock);
 
             // Cartel de entrada.
             Part(PrimitiveType.Cube, "Sign", root, wood, new Vector3(0f, 1.2f, 16f), new Vector3(2.2f, 0.9f, 0.1f), false);
