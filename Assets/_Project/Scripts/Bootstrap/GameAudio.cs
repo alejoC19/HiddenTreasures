@@ -19,7 +19,7 @@ namespace HuesoOxido.Core
 
         readonly Dictionary<SurfaceKind, AudioClip[]> _steps = new Dictionary<SurfaceKind, AudioClip[]>();
         AudioClip[] _crickets;
-        AudioClip _shovel, _brush, _clink, _coin, _rustle;
+        AudioClip _shovel, _brush, _clink, _clink2, _coin, _rustle;
         AudioSource _wind, _sfx, _ambient;
         bool _realAmbience;
 
@@ -49,11 +49,13 @@ namespace HuesoOxido.Core
                 _steps[k] = arr;
             }
             _crickets = new AudioClip[3]; for (int i = 0; i < _crickets.Length; i++) _crickets[i] = Make("cricket" + i, ProceduralSounds.Cricket(400 + i));
-            _shovel = Make("shovel", ProceduralSounds.Shovel(500));
-            _brush = Make("brush", ProceduralSounds.Brush(600));
-            _clink = Make("clink", ProceduralSounds.Clink(700));
-            _coin = Make("coin", ProceduralSounds.Coin(800));
-            _rustle = _steps[SurfaceKind.Grass][0];
+            // Sonidos reales (CC0) si estan; si faltan, los generados por codigo
+            _shovel = Resources.Load<AudioClip>("Audio/Sfx/Dig") ?? Make("shovel", ProceduralSounds.Shovel(500));
+            _brush = Resources.Load<AudioClip>("Audio/Sfx/Brush") ?? Make("brush", ProceduralSounds.Brush(600));
+            _clink = Resources.Load<AudioClip>("Audio/Sfx/Clink1") ?? Make("clink", ProceduralSounds.Clink(700));
+            _clink2 = Resources.Load<AudioClip>("Audio/Sfx/Clink2");
+            _coin = Resources.Load<AudioClip>("Audio/Sfx/Coin") ?? Make("coin", ProceduralSounds.Coin(800));
+            _rustle = Resources.Load<AudioClip>("Audio/Sfx/Pickup") ?? _steps[SurfaceKind.Grass][0];
 
             _wind = NewSource("Wind", true);
             var forest = Resources.Load<AudioClip>("Audio/Ambient/Forest");
@@ -66,11 +68,11 @@ namespace HuesoOxido.Core
 
             if (dig != null)
             {
-                dig.Stroke += _ => PlaySfx(_shovel, 0.45f, 0.92f + (float)_rng.NextDouble() * 0.16f);
+                dig.Stroke += _ => PlaySfx(_shovel, 0.6f, 0.92f + (float)_rng.NextDouble() * 0.16f);
                 dig.FindUnearthed += (site, item) =>
                 {
                     bool relic = item != null && item.DefinitionId != null && item.DefinitionId.StartsWith(QuestManager.RelicPrefix, System.StringComparison.Ordinal);
-                    PlaySfx(_clink, relic ? 0.95f : 0.45f, relic ? 1f : 1.25f);
+                    PlaySfx(relic && _clink2 != null ? _clink2 : _clink, relic ? 0.9f : 0.45f, relic ? 1f : 1.15f);
                 };
             }
             if (fsm != null) fsm.Changed += OnState;

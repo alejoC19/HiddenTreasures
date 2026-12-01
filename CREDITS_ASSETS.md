@@ -155,3 +155,11 @@ Se reescalaron a nueve zonas y se variaron de tono (selección, disponible, roto
 | `Resources/Audio/Steps/*` (pisadas en arena y piedra; normalizadas) | [Fantozzi's Footsteps (Grass/Sand & Stone)](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) — Fantozzi | CC0 |
 
 Siguen provisorios y generados por código: grillos de noche, pala, cepillo, "clink" de reliquia y moneda (pendiente reemplazarlos por sonidos reales).
+
+### Sonido, parte 2 (CC0)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| `Resources/Audio/Sfx/Dig.ogg` (palada) | [Shovel Sound](https://opengameart.org/content/shovel-sound) — themightyglider | CC0 |
+| `Resources/Audio/Sfx/Clink1/2.ogg`, `Coin.ogg`, `Brush.ogg`, `Pickup.ogg`; `Ambient/Water.ogg` (agua, para lagos y rios) | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) — rubberduck | CC0 |
+
+Normalizados en volumen. Siguen generados por código (provisorios): grillos de noche.

@@ -55,6 +55,10 @@ namespace HuesoOxido.Core
             foreach (var site in _c.World.Sites.Sites) _initialHints[site.SiteId] = site.HasHint;
 
             _c.Dig.FindUnearthed += OnFound;
+            _c.Dig.Stroke += _ => _s.Tutorial.Report(TutorialStep.Dig);
+            _c.Dig.FindUnearthed += (_, __) => _s.Tutorial.Report(TutorialStep.Find);
+            _s.Trade.Sold += (_, __) => _s.Tutorial.Report(TutorialStep.Sell);
+            _tutorialLast = _c.Player != null ? _c.Player.transform.position : Vector3.zero;
             _c.Dig.FindUnearthed += (_, item) => { if (!SiteLoot.IsJunkId(item.DefinitionId)) _c.PlayerState.Machine.NotifyFind(); };
             AddRelicMarkers();
             // La tarjeta de hallazgo aparece al terminar de limpiar la pieza (tras recoger y cepillar).
@@ -246,6 +250,18 @@ namespace HuesoOxido.Core
         }
 
         float _doorUntil;
+        Vector3 _tutorialLast; float _tutorialWalked;
+
+        void TutorialUpdate()
+        {
+            var t = _s.Tutorial;
+            if (!t.Active || _c.Player == null) return;
+            Vector3 p = _c.Player.transform.position; Vector3 d = p - _tutorialLast; d.y = 0f; _tutorialLast = p;
+            if (d.magnitude < 3f) _tutorialWalked += d.magnitude;
+            if (_tutorialWalked >= 8f) t.Report(TutorialStep.Move);
+            if (_s.Belt.Active == EquipmentKind.Detector) t.Report(TutorialStep.Detector);
+            if (_c.Ui != null && _c.Ui.InventoryOpen) t.Report(TutorialStep.Backpack);
+        }
 
         /// <summary>Casilla: puerta, cama y mostrador adentro. Cabañas (sin interior): cama y mostrador quedan afuera como antes.</summary>
         void ApplyHomeInterior()
@@ -260,6 +276,7 @@ namespace HuesoOxido.Core
         void PassDoor(bool enter)
         {
             if (Time.unscaledTime < _doorUntil) return;
+            if (enter) _s.Tutorial.Report(TutorialStep.Door);
             _doorUntil = Time.unscaledTime + 0.7f;
             var w = _c.World;
             _c.Ui.Blink(0.45f, () =>
@@ -328,6 +345,7 @@ namespace HuesoOxido.Core
         // ---------- Actualizacion ----------
         void Update()
         {
+            TutorialUpdate();
             if (_c == null) return;
             if (_c.Ui.MenuMode == MenuView.Mode.Main)
             {
@@ -387,6 +405,8 @@ namespace HuesoOxido.Core
             _s.Progress.Restore(0);
             _s.Pack.Restore(0);
             _s.Home.Restore(0, null);
+            _tutorialWalked = 0f;
+            _s.Tutorial.Start();
             var start = Loadout.GameStart().Snapshot();
             _s.Loadout.Restore(start.owned, start.equipped, start.water, start.rations);
             _s.Belt.RestoreState(null, -1f);
@@ -422,6 +442,7 @@ namespace HuesoOxido.Core
                 data.Xp = s.Progress.Xp;
                 data.BackpackTier = s.Pack.Tier;
                 data.ClaimedLevel = s.Progress.ClaimedLevelForSave;
+                data.TutorialStage = s.Tutorial.StageForSave;
                 data.Home = new HomeDto { Has = true, Stage = s.Home.Stage };
                 data.Home.Features.AddRange(s.Home.FeaturesSnapshot());
                 data.Tools = new ToolsDto { Has = true, Battery = s.Belt.BatterySeconds };
@@ -465,6 +486,7 @@ namespace HuesoOxido.Core
                 // Casa: un guardado viejo (sin bloque) conserva la casilla con lo que ya tenia disponible.
                 if (data.Home != null && data.Home.Has) s.Home.Restore(data.Home.Stage, data.Home.Features);
                 else s.Home.Restore(0, new[] { Economy.HomeCatalog.Restoration, Economy.HomeCatalog.Showcase });
+                s.Tutorial.Restore(data.TutorialStage);
                 if (data.Xp > 0) s.Progress.Restore(data.Xp, data.ClaimedLevel);
                 else
                 {

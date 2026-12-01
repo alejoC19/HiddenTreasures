@@ -166,6 +166,10 @@ namespace HuesoOxido.Core.EditorTools
             Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "14_tarjeta_hallazgo");
             findCard.Hide();
+            var tut = new TutorialModel(); tut.Start(); tut.Report(TutorialStep.Move);
+            new GameObject("Tutorial").AddComponent<TutorialView>().Initialize(canvas.transform, tut, () => 3);
+            Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "15_tutorial");
             Debug.Log("[HUD] listo");
         }
 

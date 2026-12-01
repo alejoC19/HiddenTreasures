@@ -41,6 +41,8 @@ namespace HuesoOxido.Core
         public readonly Economy.BackpackService Pack;
         /// <summary>La casa (sede principal): casilla rodante que se mejora con nivel y dinero.</summary>
         public readonly Economy.HomeService Home;
+        /// <summary>Tutorial de la primera partida.</summary>
+        public readonly TutorialModel Tutorial = new TutorialModel();
         /// <summary>Equipo del explorador y su barra de herramientas (teclas 1 a 9).</summary>
         public readonly Loadout Loadout = Loadout.GameStart();
         public readonly ToolBelt Belt;
