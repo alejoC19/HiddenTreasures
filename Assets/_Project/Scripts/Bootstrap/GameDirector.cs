@@ -73,7 +73,7 @@ namespace HuesoOxido.Core
             _s.Home.Changed += () => { var hv = _c.World.HomeRoot != null ? _c.World.HomeRoot.GetComponent<HomeVisual>() : null; if (hv != null) hv.Show(_s.Home.Stage); ApplyHomeInterior(); };
             _s.Trade.Sold += OnSold;
             if (!_s.Quests.HasQuest) _s.Quests.Start(QuestManager.RelicHunt());
-            _c.Dig.Stroke += pos => DirtBit.Burst(pos + Vector3.up * 0.1f, 5, _dirt);
+            // La tierra que sale y el pozo los maneja GroundMarks (particulas con la foto de suelo); ya no hay cubitos.
             _c.Services.Energy.Exhausted += OnExhausted;
             _c.EnergyComp.HardLanding += loss => _s.Notifier.Post("Caída fuerte: perdiste " + Mathf.RoundToInt(loss) + " de energía");
             _s.Upgrades.Changed += ApplyUpgrades;
