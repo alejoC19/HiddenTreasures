@@ -87,7 +87,8 @@ namespace HuesoOxido.Core
         {
             Id = ForestId, Name = "Bosque de las Ruinas", ZoneId = "forest_ruins", PermitId = "permit_forest_ruins", PermitCost = 40,
             SitePrefix = "forest_site_",
-            Description = "Bosque denso de coníferas con ruinas cubiertas de musgo. Terreno tranquilo para empezar."
+            Description = "Bosque denso de coníferas con ruinas cubiertas de musgo. Terreno tranquilo para empezar.",
+            WaterFraction = 0.07f      // lagunas y lagos en las hondonadas (el agua nunca llega al camino, al campamento ni a las ruinas)
         };
 
         public static readonly BiomeProfile Desert = new BiomeProfile

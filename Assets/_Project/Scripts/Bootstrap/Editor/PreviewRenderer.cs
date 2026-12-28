@@ -65,6 +65,7 @@ namespace HuesoOxido.Core.EditorTools
             Debug.Log("[PREVIEW] mundo construido en " + sw.ElapsedMilliseconds + " ms (Mono del Editor, sin GPU)");
             File.WriteAllBytes(Path.Combine(dir, "00_mapa.png"), st.World.MapTexture.EncodeToPNG());
 
+            UnityEditor.ShaderUtil.allowAsyncCompilation = false;   // sin esto los shaders nuevos salen magenta (se compilan en segundo plano)
             var camp = st.World.CampPosition; var ruins = st.World.RuinsCenter;
             // El primer cuadro tras construir en modo edicion sale sin luz ambiente calculada: se descarta.
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
@@ -79,6 +80,22 @@ namespace HuesoOxido.Core.EditorTools
                 Shot(st, dir, "32_camioneta_atras", 17.0f, WeatherKind.Clear, vt.TransformPoint(new Vector3(4.5f, 1.8f, -7f)), vt.position + Vector3.up * 1.0f, 48f);
                 Shot(st, dir, "34_cabina_conductor", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-0.38f, 1.32f, 0.05f)), vt.TransformPoint(new Vector3(-0.38f, 1.15f, 3f)), 75f);
                 Shot(st, dir, "33_camioneta_ruedas", 17.3f, WeatherKind.Clear, vt.TransformPoint(new Vector3(-3.2f, 0.7f, 2.6f)), vt.TransformPoint(new Vector3(-1f, 0.45f, 1.6f)), 50f);
+            }
+            if (only == "water" || only == null)
+            {
+                var wf = st.World.Field; float wl = st.World.WaterLevel;
+                if (!float.IsNegativeInfinity(wl))
+                {
+                    Vector3 best = Vector3.zero; float bd = float.MaxValue;
+                    for (int zz = 0; zz < HeightField.Nodes; zz += 2) for (int xx = 0; xx < HeightField.Nodes; xx += 2)
+                        if (wf.H[zz, xx] < wl - 0.3f) { var q = new Vector3(xx * HeightField.Step - HeightField.Half, wl, zz * HeightField.Step - HeightField.Half); float d = (q - camp).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
+                    if (bd < float.MaxValue)
+                    {
+                        Debug.Log("[PREVIEW] lago mas cercano a " + Mathf.Sqrt(bd).ToString("0") + " m del campamento");
+                        Shot(st, dir, "50_lago_cerca", 15.5f, WeatherKind.Clear, best + new Vector3(9f, 4f, 9f), best, 60f);
+                        Shot(st, dir, "51_lago_aereo", 15.5f, WeatherKind.Clear, best + new Vector3(0f, 60f, -50f), best, 60f);
+                    }
+                }
             }
             if (only == "homemap")
             {

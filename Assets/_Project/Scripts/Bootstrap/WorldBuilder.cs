@@ -110,7 +110,9 @@ namespace HuesoOxido.Core
             go.transform.position = new Vector3(0f, _waterLevel, 0f);
             go.transform.localScale = new Vector3(Size / 10f, 1f, Size / 10f);
             var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = MaterialUtil.Lit(new Color(0.05f, 0.08f, 0.06f), 0.92f);
+            // Agua de Unity (ejemplo "Production Ready" de Shader Graph): reflejo, profundidad y oleaje. Si falta, el plano oscuro de antes.
+            var water = Resources.Load<Material>("Art/Water/WaterLake");
+            r.sharedMaterial = water != null ? water : MaterialUtil.Lit(new Color(0.05f, 0.08f, 0.06f), 0.92f);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Debug.Log("[VEG] agua a y=" + _waterLevel.ToString("0.00"));
         }

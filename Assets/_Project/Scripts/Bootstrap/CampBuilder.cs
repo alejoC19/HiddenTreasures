@@ -70,7 +70,7 @@ namespace HuesoOxido.Core
             data.HomeExit = new Vector3(hp.x + 2.7f, data.HeightAt(hp.x + 2.7f, hp.z + 1.15f) + 0.1f, hp.z + 1.15f); data.HomeExitYaw = 90f;
             data.TentPoint = Trigger(home, "BedTrigger", new Vector3(3.2f, 1f, 0f), new Vector3(2.4f, 2.2f, 4f));   // cama de afuera: solo para las cabañas (sin interior)
             // Luz calida adentro (el interior queda a oscuras: las paredes tapan el sol y el ambiente)
-            var lightsRoot = new GameObject("InteriorLights").transform; lightsRoot.SetParent(visual.StageRoot(0), false);
+            var lightsRoot = new GameObject("InteriorLights").transform; lightsRoot.SetParent(visual.StageRoot(0) ?? home, false);
             foreach (var lz in new[] { -2.5f, -0.9f, 0.6f })
             {
                 var lg = new GameObject("Lamp").AddComponent<Light>();

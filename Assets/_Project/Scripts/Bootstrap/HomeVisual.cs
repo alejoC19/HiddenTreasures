@@ -9,7 +9,8 @@ namespace HuesoOxido.Core
         readonly Dictionary<int, GameObject> _stages = new Dictionary<int, GameObject>();
 
         public void Add(int stage, GameObject model) { _stages[stage] = model; }
-        public Transform StageRoot(int stage) => _stages[stage].transform;
+        /// <summary>Raiz del modelo de esa etapa, o null si el modelo no esta (el juego sigue sin el).</summary>
+        public Transform StageRoot(int stage) => _stages.TryGetValue(stage, out var g) && g != null ? g.transform : null;
 
         public void Show(int stage)
         {

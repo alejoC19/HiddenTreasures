@@ -163,3 +163,8 @@ Siguen provisorios y generados por código: grillos de noche, pala, cepillo, "cl
 | `Resources/Audio/Sfx/Clink1/2.ogg`, `Coin.ogg`, `Brush.ogg`, `Pickup.ogg`; `Ambient/Water.ogg` (agua, para lagos y rios) | [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) — rubberduck | CC0 |
 
 Normalizados en volumen. Siguen generados por código (provisorios): grillos de noche.
+
+### Agua (lagos)
+| Uso | Fuente | Licencia |
+|---|---|---|
+| `Resources/Art/Water` (shaders y materiales de agua, subgrafos y texturas) | Ejemplo "Production Ready" de Shader Graph (paquete `com.unity.shadergraph` de Unity 6) | Unity Companion License (uso en proyectos de Unity) |
