@@ -97,6 +97,14 @@ namespace HuesoOxido.Core.EditorTools
                     }
                 }
             }
+            if ((only == "water" || only == null) && st.World.Field.River != null)
+            {
+                var rv = st.World.Field.River; int mid = rv.Count / 2; var rp = new Vector3(rv.X[mid], rv.WaterY[mid], rv.Z[mid]);
+                for (int di = 0; di < rv.Count; di += 6)
+                    Debug.Log("[RIO] i=" + di + " agua=" + rv.WaterY[di].ToString("0.00") + " terreno_centro=" + st.World.HeightAt(rv.X[di], rv.Z[di]).ToString("0.00") + " x=" + rv.X[di].ToString("0") + " z=" + rv.Z[di].ToString("0"));
+                Shot(st, dir, "52_rio_cerca", 15.5f, WeatherKind.Clear, rp + new Vector3(7f, 3.5f, 7f), rp, 60f);
+                Shot(st, dir, "53_rio_aereo", 15.5f, WeatherKind.Clear, rp + new Vector3(0f, 90f, -60f), rp, 60f);
+            }
             if (only == "homemap")
             {
                 Physics.SyncTransforms();

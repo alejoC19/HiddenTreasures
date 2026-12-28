@@ -16,6 +16,8 @@ namespace HuesoOxido.Core
 
         public readonly float[,] H = new float[Nodes, Nodes]; // [z, x]
         public RoadPath Road { get; private set; }
+        /// <summary>Rio que cruza el mundo (null si no se encontro un trazado valido).</summary>
+        public RiverPath River { get; private set; }
 
         // ---- Forma del mundo: ya no es un cuadrado, es una silueta irregular (lobulos y bahias) ----
         PerlinNoise _shape; float _sox, _soz;
@@ -92,7 +94,28 @@ namespace HuesoOxido.Core
                 }
             }
             if (road != null) f.CarveRoad(road);
+            if (bp.Id == Biomes.ForestId)
+            {
+                f.River = RiverPath.TryCreate(seed, null, f.HeightAt, a => f.BoundaryRadiusMeters(a), (x, z) => road != null ? road.DistanceTo(x, z) : 99f, campX, campZ, ruinsX, ruinsZ);
+                if (f.River != null) f.CarveRiver();
+            }
             return f;
+        }
+
+        void CarveRiver()
+        {
+            var r = River;
+            for (int zi = 0; zi < Nodes; zi++)
+                for (int xi = 0; xi < Nodes; xi++)
+                {
+                    float x = -Half + xi * Step, z = -Half + zi * Step;
+                    float d = r.DistanceTo(x, z, out int seg, out float t);
+                    if (d > RiverPath.BankWidth) continue;
+                    float bed = r.WaterAt(seg, t) - RiverPath.DepthBelowWater;
+                    float w = 1f - Smooth(d, 1.0f, 4.2f);          // orillas en pendiente: el terreno llega al nivel del agua a ~3 m del eje
+                    float target = H[zi, xi] + (bed - H[zi, xi]) * w;
+                    H[zi, xi] = Math.Min(H[zi, xi], target);
+                }
         }
 
         void CarveRoad(RoadPath road)

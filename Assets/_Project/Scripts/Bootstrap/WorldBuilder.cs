@@ -45,6 +45,7 @@ namespace HuesoOxido.Core
             BuildBounds(parent);
             BuildSkirt(parent);
             BuildWater(parent, data);
+            BuildRiver(parent);
             _veg = new GameObject("Vegetation").AddComponent<InstancedVegetation>();
             data.Vegetation = _veg;
             _veg.transform.SetParent(parent, false);
@@ -116,8 +117,7 @@ namespace HuesoOxido.Core
             {
                 // Copia propia para ajustar el color (verde azulado, mas claro arriba y oscuro en lo hondo) sin tocar el material original
                 var inst = new Material(water) { name = "WaterLake_Bosque" };
-                if (inst.HasProperty("_Color")) inst.SetColor("_Color", new Color(0.62f, 0.86f, 0.82f, 0f));
-                if (inst.HasProperty("_DepthColor")) inst.SetColor("_DepthColor", new Color(0.02f, 0.11f, 0.13f, 0f));
+                MakeMurky(inst);
                 r.sharedMaterial = inst;
                 // Capa de reflejo: un plano casi transparente y muy liso que refleja el cielo y el brillo del sol (el agua del ejemplo no lo trae)
                 var refl = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -134,11 +134,20 @@ namespace HuesoOxido.Core
             Debug.Log("[VEG] agua a y=" + _waterLevel.ToString("0.00"));
         }
 
-        /// <summary>Material transparente (mezcla premultiplicada) muy liso: solo aporta reflejo del cielo y brillo del sol.</summary>
+        /// <summary>Agua turbia como la de un lago o rio de verdad: a poca profundidad ya no se ve el fondo, verde amarronado y con barro.</summary>
+        static void MakeMurky(Material m)
+        {
+            if (m.HasProperty("_Color")) m.SetColor("_Color", new Color(0.50f, 0.62f, 0.48f, 0f));
+            if (m.HasProperty("_DepthColor")) m.SetColor("_DepthColor", new Color(0.09f, 0.12f, 0.07f, 0f));
+            if (m.HasProperty("_OpaqueDepth")) m.SetFloat("_OpaqueDepth", 0.55f);            // metros hasta que el agua tapa el fondo
+            if (m.HasProperty("_RefractionStrength")) m.SetFloat("_RefractionStrength", 0.008f);
+        }
+
+        /// <summary>Material transparente (mezcla premultiplicada) muy liso: agua turbia (verde amarronada, casi opaca) con el reflejo del cielo y el brillo del sol encima.</summary>
         static Material ReflectionLayerMaterial()
         {
             var m = new Material(MaterialUtil.LitMaterialTemplate()) { name = "WaterReflection" };
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.015f, 0.03f, 0.035f, 0.22f));
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.11f, 0.14f, 0.075f, 0.74f));          // barro en suspension: tapa el fondo (turbia) y deja el reflejo del cielo encima
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.9f);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
             if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
@@ -152,7 +161,52 @@ namespace HuesoOxido.Core
             return m;
         }
 
-        bool Underwater(Vector2 p) => _field.HeightAt(p.x, p.y) < _waterLevel + 0.25f;
+        bool Underwater(Vector2 p) => _field.HeightAt(p.x, p.y) < _waterLevel + 0.25f || (_field.River != null && _field.River.DistanceTo(p.x, p.y) < 5.5f);
+
+        /// <summary>El rio: una cinta de agua que sigue el cauce tallado y baja con el terreno (agua del ejemplo de Unity + capa de reflejo).</summary>
+        void BuildRiver(Transform parent)
+        {
+            var r = _field.River;
+            var lake = Resources.Load<Material>("Art/Water/WaterLake");
+            if (r == null || r.Count < 3 || lake == null) return;
+            var mesh = new Mesh { name = "River" };
+            int n = r.Count;
+            var vs = new Vector3[n * 2]; var uv = new Vector2[n * 2]; var tris = new int[(n - 1) * 6];
+            float run = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                int a = Mathf.Max(0, i - 1), b = Mathf.Min(n - 1, i + 1);
+                Vector2 dir = new Vector2(r.X[b] - r.X[a], r.Z[b] - r.Z[a]).normalized;
+                Vector2 perp = new Vector2(-dir.y, dir.x);
+                float hw = RiverPath.WaterHalfWidth * (0.9f + 0.2f * Mathf.Sin(i * 0.7f));
+                vs[i * 2] = new Vector3(r.X[i] - perp.x * hw, r.WaterY[i], r.Z[i] - perp.y * hw);
+                vs[i * 2 + 1] = new Vector3(r.X[i] + perp.x * hw, r.WaterY[i], r.Z[i] + perp.y * hw);
+                if (i > 0) run += RiverPath.StepMeters;
+                uv[i * 2] = new Vector2(0f, run / 6f); uv[i * 2 + 1] = new Vector2(1f, run / 6f);
+                if (i < n - 1) { int k = i * 6, v = i * 2; tris[k] = v; tris[k + 1] = v + 1; tris[k + 2] = v + 2; tris[k + 3] = v + 1; tris[k + 4] = v + 3; tris[k + 5] = v + 2; }   // caras hacia arriba (sentido horario visto desde arriba)
+            }
+            mesh.vertices = vs; mesh.uv = uv; mesh.triangles = tris; mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("River"); go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var inst = new Material(lake) { name = "WaterRiver" };
+            MakeMurky(inst);
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = inst; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var refl = new GameObject("RiverReflection"); refl.transform.SetParent(go.transform, false); refl.transform.localPosition = Vector3.up * 0.015f;
+            refl.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var rr = refl.AddComponent<MeshRenderer>(); rr.sharedMaterial = ReflectionLayerMaterial(); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rr.receiveShadows = false;
+            // Sonido del agua (real, CC0), en 3D: se oye cuando te acercas al rio. Un emisor cada ~48 m del cauce.
+            var waterClip = Resources.Load<AudioClip>("Audio/Ambient/Water");
+            if (waterClip != null)
+                for (int i = 4; i < n; i += 12)
+                {
+                    var src = new GameObject("RiverSound").AddComponent<AudioSource>();
+                    src.transform.SetParent(go.transform, false); src.transform.position = new Vector3(r.X[i], r.WaterY[i] + 0.5f, r.Z[i]);
+                    src.clip = waterClip; src.loop = true; src.spatialBlend = 1f; src.rolloffMode = AudioRolloffMode.Linear;
+                    src.minDistance = 4f; src.maxDistance = 38f; src.volume = 0.55f; src.dopplerLevel = 0f;
+                    src.time = (i * 0.37f) % waterClip.length; src.Play();
+                }
+            Debug.Log("[VEG] rio con " + n + " puntos, agua de y=" + r.WaterY[0].ToString("0.0") + " a y=" + r.WaterY[n - 1].ToString("0.0"));
+        }
 
         /// <summary>Muros invisibles en el borde: el jugador y el vehiculo no pueden salir del mundo.</summary>
         void BuildBounds(Transform parent)
