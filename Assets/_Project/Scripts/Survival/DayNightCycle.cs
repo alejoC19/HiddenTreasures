@@ -7,6 +7,8 @@ namespace HuesoOxido.Survival
     /// <summary>Sol, luna, ambiente, niebla y cielo segun la hora y el clima. Arranca en hora dorada.</summary>
     public sealed class DayNightCycle : MonoBehaviour
     {
+        /// <summary>Se avisa cada cuadro con (noche, calidez del atardecer, cielo cubierto), 0..1, para la correccion de color. Lo conecta el arranque.</summary>
+        public static event System.Action<float, float, float> GradeChanged;
         Light _sun, _moon;
         GameClock _clock;
         WeatherModel _weather;
@@ -68,6 +70,7 @@ namespace HuesoOxido.Survival
             Color fogDay = Color.Lerp(C(_biome.FogDay), C(_biome.FogDusk), warm * 0.8f);
             RenderSettings.fogColor = Color.Lerp(new Color(0.055f, 0.07f, 0.12f), fogDay, dayAmt) * Mathf.Lerp(0.55f, 1f, light);
             float night = 1f - dayAmt;
+            GradeChanged?.Invoke(night, warm, 1f - Mathf.Clamp01(light));
             RenderSettings.fogDensity = (_weather != null ? _weather.FogDensity : 0.006f) * (1f + night * 0.6f) * _biome.FogMultiplier;
 
             if (_sky == null && _cam != null)

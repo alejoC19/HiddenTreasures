@@ -240,6 +240,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.nearClipPlane = 0.1f; st.Cam.farClipPlane = 700f; st.Cam.allowHDR = true;
             st.Cam.clearFlags = CameraClearFlags.Skybox;
             PostProcessSetup.Apply(st.Cam);
+            DayNightCycle.GradeChanged -= PostProcessSetup.Grade; DayNightCycle.GradeChanged += PostProcessSetup.Grade;
 
             string hide = System.Environment.GetEnvironmentVariable("HT_HIDE");   // lista separada por ; de nombres de objetos a ocultar (diagnostico)
             if (!string.IsNullOrEmpty(hide))

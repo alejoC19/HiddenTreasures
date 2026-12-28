@@ -17,6 +17,26 @@ namespace HuesoOxido.Core
         public readonly float[,] H = new float[Nodes, Nodes]; // [z, x]
         public RoadPath Road { get; private set; }
 
+        // ---- Forma del mundo: ya no es un cuadrado, es una silueta irregular (lobulos y bahias) ----
+        PerlinNoise _shape; float _sox, _soz;
+
+        /// <summary>Radio (relativo a la mitad del mundo) de la silueta jugable en esa direccion: entre 0,80 y 1,08.</summary>
+        public float ShapeRadius(float angle)
+        {
+            float n = _shape.Fbm((float)Math.Cos(angle) * 1.3f + _sox, (float)Math.Sin(angle) * 1.3f + _soz, 3, 2.1f, 0.5f);
+            return 0.80f + 0.28f * Math.Max(0f, Math.Min(1f, n));
+        }
+
+        /// <summary>Distancia normalizada al borde de la silueta: 0 en el centro, 1 en el borde del mundo jugable, mas de 1 afuera.</summary>
+        public float EdgeValue(float x, float z)
+        {
+            float d = (float)Math.Sqrt(x * x + z * z) / Half;
+            return d / ShapeRadius((float)Math.Atan2(z, x));
+        }
+
+        /// <summary>Radio en metros al que se corta el mundo jugable en esa direccion (un poco antes de la cima de los cerros).</summary>
+        public float BoundaryRadiusMeters(float angle) => 0.97f * ShapeRadius(angle) * Half;
+
         static float Smooth(float d, float a, float b)
         {
             float t = Math.Max(0f, Math.Min(1f, (d - a) / (b - a)));
@@ -39,6 +59,7 @@ namespace HuesoOxido.Core
             var f = new HeightField { Road = road };
             var noise = new PerlinNoise(seed);
             float ox = seed * 0.37f, oz = seed * 0.61f;
+            f._shape = new PerlinNoise(seed + 911); f._sox = seed * 0.13f + 5f; f._soz = seed * 0.29f + 3f;
 
             float Base(float x, float z)
             {
@@ -65,7 +86,7 @@ namespace HuesoOxido.Core
                     float dr = (float)Math.Sqrt((x - ruinsX) * (x - ruinsX) + (z - ruinsZ) * (z - ruinsZ));
                     h += (campH - h) * (1f - Smooth(dc, 20f, 48f));
                     h += (ruinsH - h) * (1f - Smooth(dr, 26f, 52f));
-                    float edge = Math.Max(Math.Abs(x), Math.Abs(z)) / Half;
+                    float edge = f.EdgeValue(x, z);
                     h += Smooth(edge, 0.80f, 0.98f) * bp.EdgeRise;
                     f.H[zi, xi] = h;
                 }

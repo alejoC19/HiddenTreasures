@@ -63,6 +63,7 @@ namespace HuesoOxido.Core
             // Camara
             ctx.Cam = PrepareCamera();
             PostProcessSetup.Apply(ctx.Cam);
+            DayNightCycle.GradeChanged -= PostProcessSetup.Grade; DayNightCycle.GradeChanged += PostProcessSetup.Grade;
             ctx.Look = ctx.Cam.gameObject.AddComponent<LookController>();
             ctx.Rig = ctx.Cam.gameObject.AddComponent<CameraRig>();
             ctx.Look.Initialize(ctx.Input);

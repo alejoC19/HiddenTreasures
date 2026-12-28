@@ -112,9 +112,44 @@ namespace HuesoOxido.Core
             var r = go.GetComponent<MeshRenderer>();
             // Agua de Unity (ejemplo "Production Ready" de Shader Graph): reflejo, profundidad y oleaje. Si falta, el plano oscuro de antes.
             var water = Resources.Load<Material>("Art/Water/WaterLake");
-            r.sharedMaterial = water != null ? water : MaterialUtil.Lit(new Color(0.05f, 0.08f, 0.06f), 0.92f);
+            if (water != null)
+            {
+                // Copia propia para ajustar el color (verde azulado, mas claro arriba y oscuro en lo hondo) sin tocar el material original
+                var inst = new Material(water) { name = "WaterLake_Bosque" };
+                if (inst.HasProperty("_Color")) inst.SetColor("_Color", new Color(0.62f, 0.86f, 0.82f, 0f));
+                if (inst.HasProperty("_DepthColor")) inst.SetColor("_DepthColor", new Color(0.02f, 0.11f, 0.13f, 0f));
+                r.sharedMaterial = inst;
+                // Capa de reflejo: un plano casi transparente y muy liso que refleja el cielo y el brillo del sol (el agua del ejemplo no lo trae)
+                var refl = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                refl.name = "WaterReflection";
+                MaterialUtil.Dispose(refl.GetComponent<Collider>());
+                refl.transform.SetParent(go.transform, false);
+                refl.transform.localPosition = new Vector3(0f, 0.015f / Mathf.Max(0.01f, go.transform.localScale.y), 0f);
+                var rr = refl.GetComponent<MeshRenderer>();
+                rr.sharedMaterial = ReflectionLayerMaterial();
+                rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rr.receiveShadows = false;
+            }
+            else r.sharedMaterial = MaterialUtil.Lit(new Color(0.05f, 0.08f, 0.06f), 0.92f);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Debug.Log("[VEG] agua a y=" + _waterLevel.ToString("0.00"));
+        }
+
+        /// <summary>Material transparente (mezcla premultiplicada) muy liso: solo aporta reflejo del cielo y brillo del sol.</summary>
+        static Material ReflectionLayerMaterial()
+        {
+            var m = new Material(MaterialUtil.LitMaterialTemplate()) { name = "WaterReflection" };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", new Color(0.015f, 0.03f, 0.035f, 0.22f));
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.9f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+            if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 1f);                 // premultiplicado: conserva el brillo especular
+            if (m.HasProperty("_SrcBlend")) m.SetFloat("_SrcBlend", 1f);
+            if (m.HasProperty("_DstBlend")) m.SetFloat("_DstBlend", 10f);
+            if (m.HasProperty("_ZWrite")) m.SetFloat("_ZWrite", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.renderQueue = 3000;
+            return m;
         }
 
         bool Underwater(Vector2 p) => _field.HeightAt(p.x, p.y) < _waterLevel + 0.25f;
@@ -124,16 +159,20 @@ namespace HuesoOxido.Core
         {
             var root = new GameObject("WorldBounds").transform;
             root.SetParent(parent, false);
-            float h = 90f, t = 6f, e = Size * 0.5f - 3f;
-            foreach (var (pos, scale) in new[] {
-                (new Vector3(0f, h * 0.5f, e + t * 0.5f), new Vector3(Size + 2f * t, h, t)),
-                (new Vector3(0f, h * 0.5f, -e - t * 0.5f), new Vector3(Size + 2f * t, h, t)),
-                (new Vector3(e + t * 0.5f, h * 0.5f, 0f), new Vector3(t, h, Size + 2f * t)),
-                (new Vector3(-e - t * 0.5f, h * 0.5f, 0f), new Vector3(t, h, Size + 2f * t)) })
+            const int segments = 96;
+            float h = 90f, t = 6f;
+            for (int i = 0; i < segments; i++)
             {
+                float a0 = i * Mathf.PI * 2f / segments, a1 = (i + 1) * Mathf.PI * 2f / segments, am = (a0 + a1) * 0.5f;
+                float r = _field.BoundaryRadiusMeters(am) + t * 0.5f;
+                Vector3 p0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * (_field.BoundaryRadiusMeters(a0) + t * 0.5f);
+                Vector3 p1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * (_field.BoundaryRadiusMeters(a1) + t * 0.5f);
+                Vector3 mid = (p0 + p1) * 0.5f; Vector3 dir = p1 - p0;
                 var w = new GameObject("Wall").AddComponent<BoxCollider>();
                 w.transform.SetParent(root, false);
-                w.transform.localPosition = pos; w.size = scale;
+                w.transform.localPosition = new Vector3(mid.x, h * 0.5f, mid.z);
+                w.transform.localRotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+                w.size = new Vector3(t, h, dir.magnitude * 1.15f);
             }
         }
 
@@ -662,6 +701,9 @@ namespace HuesoOxido.Core
                     if (dr < 13f) c = Color.Lerp(c, new Color(0.66f, 0.38f, 0.26f), 0.7f);
                     c = c * (0.6f + shade * 0.8f);
                     c.a = 1f;
+                    // Afuera de la silueta del mundo (los cerros del borde) el mapa se apaga: se ve la forma irregular del terreno jugable
+                    float ev = _field.EdgeValue(wx, wz);
+                    if (ev > 0.97f) c = Color.Lerp(c, new Color(0.10f, 0.10f, 0.09f), Mathf.Clamp01((ev - 0.97f) / 0.06f));
                     px[y * MapRes + x] = c;
                 }
             }
