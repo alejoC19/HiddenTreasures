@@ -1,0 +1,2 @@
+Vanguard_VisorMat=tex_1.jpg
+VanguardBodyMat=tex_1.jpg

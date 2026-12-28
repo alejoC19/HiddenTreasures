@@ -1,0 +1,12 @@
+Interior=tex_0.jpg
+COSTURAS1=tex_2.png
+WOOD=tex_5.jpg
+Carbon=tex_6.png
+Logo_Rear=tex_9.png
+discbrake=tex_10.jpg
+Plates=tex_12.jpg
+CARPET=tex_13.jpg
+SEATBELT=tex_15.jpg
+COSTURAS=tex_16.png
+Trunk_Logo=tex_17.png
+Tires=tex_19.png

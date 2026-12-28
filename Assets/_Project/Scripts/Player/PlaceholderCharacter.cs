@@ -112,6 +112,7 @@ namespace HuesoOxido.Player
             var model = Object.Instantiate(prefab, root);
             model.name = "Model";
             GltfMaterials.ConvertToLit(model, 0.25f);
+            GltfMaterials.ApplyExternalTextures(model, "Soldier");
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // el glTF mira hacia -Z en Unity
             ModelRoot = model.transform;

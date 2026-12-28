@@ -173,7 +173,8 @@ namespace HuesoOxido.Vehicle
                 MaterialUtil.Dispose(model); return null;
             }
 
-            GltfMaterials.ConvertToLit(model, 1f, false);   // sin mapas de normales: los del modelo se leen mal en URP y manchan de violeta ruedas y cabina
+            GltfMaterials.ConvertToLit(model, 1f, false);
+            GltfMaterials.ApplyExternalTextures(model, "Silverado");   // sin mapas de normales: los del modelo se leen mal en URP y manchan de violeta ruedas y cabina
 
             // 1) orientacion: el frente (puerta delantera) debe quedar hacia +Z
             Vector3 f = root.InverseTransformDirection(mFront.position - mRear.position); f.y = 0f;

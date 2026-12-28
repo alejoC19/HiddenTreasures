@@ -26,6 +26,32 @@ namespace HuesoOxido.Core
             }
         }
 
+        /// <summary>
+        /// Asigna las texturas de color extraidas del modelo (tools/art/extract_glb_textures.py -> Resources/Art/ModelTex/&lt;modelo&gt;/map.txt, lineas "material=archivo").
+        /// Las texturas incrustadas en los .glb llegan como 4x4 (manchas de color) con el importador, asi que se usan estas copias. Llamar despues de <see cref="ConvertToLit"/>.
+        /// </summary>
+        public static void ApplyExternalTextures(GameObject root, string modelName)
+        {
+            var map = Resources.Load<TextAsset>("Art/ModelTex/" + modelName + "/map");
+            if (map == null) return;
+            var byMat = new Dictionary<string, Texture2D>();
+            foreach (var line in map.text.Split('\n'))
+            {
+                int eq = line.LastIndexOf('=');
+                if (eq <= 0) continue;
+                var tex = Resources.Load<Texture2D>("Art/ModelTex/" + modelName + "/" + System.IO.Path.GetFileNameWithoutExtension(line.Substring(eq + 1).Trim()));
+                if (tex != null) byMat[line.Substring(0, eq).Trim()] = tex;
+            }
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || m.renderQueue >= 3000 || !m.HasProperty("_BaseMap")) continue;          // el vidrio no lleva textura
+                    if (!byMat.TryGetValue(m.name.Replace("_Lit", ""), out var tex)) continue;
+                    m.SetTexture("_BaseMap", tex);
+                    if (m.HasProperty("_BaseColor") && m.GetColor("_BaseColor").maxColorComponent < 0.2f) m.SetColor("_BaseColor", Color.white);
+                }
+        }
+
         /// <summary>Color de la pintura de la carroceria (null = el del modelo).</summary>
         public static Color? PaintOverride = new Color(0.22f, 0.38f, 0.28f);
 
