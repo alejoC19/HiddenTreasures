@@ -32,7 +32,8 @@ namespace HuesoOxido.Core
         static Material Convert(Material m, float smoothCap, bool normalMaps)
         {
             if (m == null) return null;
-            if (!m.HasProperty("baseColorFactor")) return m;            // ya es un material normal
+            bool specGloss = m.HasProperty("diffuseFactor") || (m.shader != null && m.shader.name.Contains("SpecularGlossiness"));   // formato antiguo "especular/brillo" (alces, osos de Sketchfab)
+            if (!specGloss && !m.HasProperty("baseColorFactor")) return m;            // ya es un material normal
             if (Cache.TryGetValue(m.GetInstanceID(), out var cached) && cached != null) return cached;
 
             string n = (m.name ?? "").ToLowerInvariant();
@@ -40,10 +41,13 @@ namespace HuesoOxido.Core
             bool glass = Num(m, "transmissionFactor", 0f) > 0.5f || (n.Contains("glass") && !n.Contains("glasssolid")) || m.renderQueue >= 3000;
 
             var o = new Material(MaterialUtil.LitMaterialTemplate()) { name = m.name + "_Lit" };
-            Color baseCol = Col(m, "baseColorFactor", Color.white);
-            var baseTex = Tex(m, "baseColorTexture");
+            Color baseCol = Col(m, specGloss ? "diffuseFactor" : "baseColorFactor", Color.white);
+            var baseTex = Tex(m, specGloss ? "diffuseTexture" : "baseColorTexture");
+            // Algunos exportes dejan el color base en negro aunque haya textura: multiplicaria todo a negro. Con textura y factor casi negro se usa blanco.
+            if (baseTex != null && baseCol.r + baseCol.g + baseCol.b < 0.06f) baseCol = new Color(1f, 1f, 1f, baseCol.a);
             float metal = Mathf.Clamp01(Num(m, "metallicFactor", 0f));
-            float smooth = Mathf.Clamp01(1f - Num(m, "roughnessFactor", 1f));
+            float smooth = specGloss ? Mathf.Clamp01(Num(m, "glossinessFactor", 0.2f)) : Mathf.Clamp01(1f - Num(m, "roughnessFactor", 1f));
+            if (specGloss) metal = 0f;
             if (Tex(m, "metallicRoughnessTexture") != null) { metal = Mathf.Min(metal, 0.85f); smooth = Mathf.Max(smooth, 0.4f); }
             // Correccion por tipo de material (los exportes de autos suelen traer metal/brillo exagerados para un visor, no para un bosque).
             if (n.Contains("tire") || n.Contains("rubber") || n.Contains("plastic") || n.Contains("cuero") || n.Contains("leather") || n.Contains("carpet")

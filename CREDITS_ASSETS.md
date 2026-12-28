@@ -168,3 +168,14 @@ Normalizados en volumen. Siguen generados por código (provisorios): grillos de 
 | Uso | Fuente | Licencia |
 |---|---|---|
 | `Resources/Art/Water` (shaders y materiales de agua, subgrafos y texturas) | Ejemplo "Production Ready" de Shader Graph (paquete `com.unity.shadergraph` de Unity 6) | Unity Companion License (uso en proyectos de Unity) |
+
+### Fauna (modelos animados, Sketchfab, CC BY 4.0)
+| Uso | Modelo | Autor | Licencia |
+|---|---|---|---|
+| `Resources/Art/Animals/alce.glb` | [Realistic Animated Elk 3D Model](https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7) | WildMesh 3D | CC BY 4.0 |
+| `Resources/Art/Animals/oso.glb` | [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) | WildMesh 3D | CC BY 4.0 |
+| `Resources/Art/Animals/liebre.glb` | [Hare (animated)](https://sketchfab.com/3d-models/hare-animated-948938cd237d49a9868662213fa05543) | bluekiwi.dog | CC BY 4.0 |
+| `Resources/Art/Animals/paloma.glb` | [Pigeon](https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c) | kenchoo | CC BY 4.0 |
+| `Resources/Art/Animals/pajaro.glb` | [Bird Flying Animation](https://sketchfab.com/3d-models/bird-flying-animation-c221ef6d36024feab16f4f43f4974bbb) | Rukh3D | CC BY 4.0 |
+
+Cambios: escalados a tamano real y texturas de color extraidas del propio modelo a `Resources/Art/Animals/Tex` (el importador no leia las incrustadas). Comportamiento propio (`WildlifeSystem`, `WanderBrain`).

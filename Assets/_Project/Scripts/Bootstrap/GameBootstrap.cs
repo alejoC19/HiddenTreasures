@@ -116,6 +116,7 @@ namespace HuesoOxido.Core
                 () => 1f + s.Upgrades.Bonus(Economy.UpgradeKind.DigSpeed), worldSeed + 99);
             systems.AddComponent<FootprintSystem>().Initialize(ctx.Motor, ctx.Player.transform, ctx.World);
             systems.AddComponent<GroundMarks>().Initialize(ctx.World, ctx.Dig, ctx.Vehicle);
+            systems.AddComponent<WildlifeSystem>().Initialize(ctx.World, ctx.Player.transform, s.Clock);
             ctx.PlayerState = ctx.Player.AddComponent<PlayerStateDriver>();
             systems.AddComponent<GameAudio>().Initialize(ctx.Player.transform, ctx.Motor, ctx.World, s.Clock, s.Weather, ctx.Dig, ctx.PlayerState.Machine, s.Trade);
             ctx.PlayerState.Initialize(ctx.Motor, ctx.Dig, ctx.Character);

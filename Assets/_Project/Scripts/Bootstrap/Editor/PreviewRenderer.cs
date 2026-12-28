@@ -71,7 +71,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
             Capture(st.Cam, Path.Combine(dir, "_warmup.png")); File.Delete(Path.Combine(dir, "_warmup.png"));
             string only = System.Environment.GetEnvironmentVariable("HT_PREVIEW_ONLY");
-            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap";
+            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap" || only == "fauna";
             if (onlyVeh)
             {
                 var vt = st.Vehicle.transform;
@@ -104,6 +104,26 @@ namespace HuesoOxido.Core.EditorTools
                     Debug.Log("[RIO] i=" + di + " agua=" + rv.WaterY[di].ToString("0.00") + " terreno_centro=" + st.World.HeightAt(rv.X[di], rv.Z[di]).ToString("0.00") + " x=" + rv.X[di].ToString("0") + " z=" + rv.Z[di].ToString("0"));
                 Shot(st, dir, "52_rio_cerca", 15.5f, WeatherKind.Clear, rp + new Vector3(7f, 3.5f, 7f), rp, 60f);
                 Shot(st, dir, "53_rio_aereo", 15.5f, WeatherKind.Clear, rp + new Vector3(0f, 90f, -60f), rp, 60f);
+            }
+            if (only == "fauna")
+            {
+                var wl = new GameObject("Wildlife").AddComponent<WildlifeSystem>();
+                wl.Initialize(st.World, st.Cam.transform, null);
+                var seen = new System.Collections.Generic.HashSet<string>(); int k = 0;
+                foreach (var t in wl.Animals())
+                {
+                    if (!seen.Add(t.name)) continue;
+                    var a = t.GetComponentInChildren<Animation>();
+                    if (a != null) foreach (AnimationState s2 in a) { a.Play(s2.name); s2.time = Mathf.Min(0.4f, s2.length * 0.5f); a.Sample(); Debug.Log("[FAUNA] " + t.name + " clip=" + s2.name + " largo=" + s2.length.ToString("0.0")); break; }
+                    if (t.name == "pajaro" || t.name == "paloma")       // las aves vuelan a 15-25 m: para la foto se bajan a la altura de los ojos
+                    {
+                        var cp = st.World.CampPosition + new Vector3(8f, 0f, 8f);
+                        t.position = new Vector3(cp.x, st.World.HeightAt(cp.x, cp.z) + 1.8f, cp.z);
+                    }
+                    var sz = t.name == "oso" || t.name == "alce" ? 5.5f : 2.2f;
+                    Shot(st, dir, "60_fauna_" + t.name, 15.5f, WeatherKind.Clear, t.position + new Vector3(sz, 1.3f, sz), t.position + Vector3.up * (t.name == "pajaro" || t.name == "paloma" ? 0f : 0.7f), 50f);
+                    if (++k >= 6) break;
+                }
             }
             if (only == "homemap")
             {
