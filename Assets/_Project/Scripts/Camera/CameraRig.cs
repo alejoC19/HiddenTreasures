@@ -122,6 +122,11 @@ namespace HuesoOxido.Camera
             _pivotHeight = _playerEye;
         }
 
+        readonly HuesoOxido.Core.LandingKick _kick = new HuesoOxido.Core.LandingKick();
+
+        /// <summary>Aterrizaje: baja la vista un instante segun la velocidad del impacto.</summary>
+        public void OnLanded(float impactSpeed) => _kick.Hit(impactSpeed);
+
         void LateUpdate()
         {
             if (_cam == null || _target == null || _look == null) return;
@@ -172,6 +177,8 @@ namespace HuesoOxido.Camera
             transform.position = Vector3.Lerp(thirdPos, firstPos, Mathf.SmoothStep(0f, 1f, _fpWeight));
             transform.rotation = rot;
             _cam.fieldOfView = Mathf.Lerp(thirdFov, firstFov, _fpWeight);
+            _kick.Tick(dt);
+            if (_kick.Offset != 0f) transform.position += Vector3.up * (_kick.Offset * _fpWeight);
 
             _body?.SetVisible(_vehicleMode ? true : _fpWeight < 0.7f);
         }

@@ -74,6 +74,7 @@ namespace HuesoOxido.Core
             var load = new InventoryLoadSource(s.Backpack);
             ctx.EnergyComp = systems.AddComponent<EnergyComponent>();
             ctx.Motor.Initialize(ctx.Input, ctx.Look, ctx.EnergyComp, load);
+            ctx.Motor.Landed += ctx.Rig.OnLanded;
             var clockComp = systems.AddComponent<WorldClockComponent>();
             clockComp.Initialize(s.Clock, s.Weather, () => ctx.Input.UiMode);
             clockComp.Wetness = s.Wetness;
