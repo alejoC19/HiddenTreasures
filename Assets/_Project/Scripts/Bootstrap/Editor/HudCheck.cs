@@ -156,9 +156,20 @@ namespace HuesoOxido.Core.EditorTools
 
             // Libreta de campo y tarjeta de hallazgo
             var journal = new GameObject("Journal").AddComponent<JournalView>();
-            journal.Initialize(canvas.transform, () => new System.Collections.Generic.List<JournalSite>(), catalog, new QuestManager());
+            var hist = HuesoOxido.Discovery.HistoricalCatalog.Default();
+            var cdx = new HuesoOxido.Discovery.Codex(hist); var leadBook = new HuesoOxido.Discovery.LeadBook(HuesoOxido.Discovery.LeadCatalog.Default());
+            cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "a", ItemId = "iron_nail", Day = 2, Tier = HuesoOxido.Discovery.DiscoveryTier.Common });
+            cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "b", ItemId = "bronze_axe", Day = 4, Tier = HuesoOxido.Discovery.DiscoveryTier.Exceptional });
+            cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "c", ItemId = "medieval_key", Day = 5, Tier = HuesoOxido.Discovery.DiscoveryTier.Rare });
+            cdx.NoteStage("bronze_axe", HuesoOxido.Discovery.ResearchStage.Identified); cdx.NoteStage("iron_nail", HuesoOxido.Discovery.ResearchStage.Cleaned);
+            leadBook.Unlock("lead_smith_av"); leadBook.Unlock("lead_roman_road");
+            journal.Initialize(canvas.transform, () => new System.Collections.Generic.List<JournalSite>(), catalog, new QuestManager(), cdx, leadBook, leadBook.Catalog);
             journal.Open(); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "13_libreta");
+            journal.OpenTab(1); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "13b_codice");
+            journal.OpenTab(2); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "13c_pistas");
             journal.Close();
             var findCard = new GameObject("FindCard").AddComponent<FindCardView>();
             findCard.Initialize(canvas.transform);

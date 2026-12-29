@@ -69,6 +69,7 @@ namespace HuesoOxido.Discovery
         readonly HashSet<string> _zones = new HashSet<string>();
         readonly Dictionary<string, HashSet<string>> _zoneFinds = new Dictionary<string, HashSet<string>>();
         public LeadBook(LeadCatalog cat) { _cat = cat; }
+        public LeadCatalog Catalog => _cat;
         public event Action<string> ZoneOpened;
         public event Action<string> LeadUnlockedEvent;
 

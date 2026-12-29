@@ -268,7 +268,7 @@ var gameAudio = systems.AddComponent<GameAudio>();
             var menu = uiGo.AddComponent<MenuView>();
             menu.Initialize(canvas, director.Menu);
             var journal = uiGo.AddComponent<JournalView>();
-            journal.Initialize(canvas, () => JournalSites(ctx), ctx.Services.Catalog, ctx.Services.Quests);
+            journal.Initialize(canvas, () => JournalSites(ctx), ctx.Services.Catalog, ctx.Services.Quests, ctx.Services.Codex, ctx.Services.Leads, ctx.Services.Leads.Catalog);
             var watchCompass = uiGo.AddComponent<WatchCompassView>();
             watchCompass.Initialize(canvas, new WatchCompassView.Deps
             {
