@@ -102,6 +102,14 @@ namespace HuesoOxido.Core
             _salvage = SalvageLibrary.Default(_s.MaterialCatalog);
             _s.Leads.LeadUnlockedEvent += id => _s.Notifier.Post("Nueva pista en tu libreta: " + LeadTitle(id));
             _s.Leads.ZoneOpened += id => _s.Notifier.Post("Nueva zona de exploración abierta.");
+            float lastCond = _s.VehicleState.Value;
+            _s.VehicleState.Changed += () =>
+            {
+                float v = _s.VehicleState.Value;
+                if (v < lastCond && ((lastCond > 0.55f && v <= 0.55f) || (lastCond > 0.25f && v <= 0.25f)))
+                    _s.Notifier.Post("La camioneta quedó " + _s.VehicleState.Label + ": se repara en el mostrador.");
+                lastCond = v;
+            };
 
             var mode = BiomeSelection.ConsumeMode();
             if (mode == StartMode.Continue && _c.Save.Load())

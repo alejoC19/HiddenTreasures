@@ -33,6 +33,8 @@ namespace HuesoOxido.Core
         public readonly GameClock Clock = new GameClock(17f, 1);
         public readonly WeatherModel Weather;
         public readonly FuelTank Fuel = new FuelTank(BaseFuel);
+        public readonly VehicleCondition VehicleState = new VehicleCondition();
+        public HuesoOxido.Materials.VehicleMaterialRepair VehicleRepair;
         /// <summary>Cuanto esta empapado el suelo (lluvia reciente): empeora el manejo del vehiculo.</summary>
         public readonly GroundWetness Wetness = new GroundWetness();
         public readonly Economy.GarageService Garage;
@@ -64,7 +66,7 @@ namespace HuesoOxido.Core
         public SaveBundle SaveState => new SaveBundle
         {
             Wallet = Wallet, Backpack = Backpack, Trunk = Trunk, Upgrades = Upgrades, Permits = Permits, Collection = Collection,
-            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout, Materials = Materials, Codex = Codex, Research = Research, Leads = Leads, Workbook = Workbook,
+            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, VehicleState = VehicleState, Quests = Quests, Loadout = Loadout, Materials = Materials, Codex = Codex, Research = Research, Leads = Leads, Workbook = Workbook,
         };
 
         public GameServices(int seed)
@@ -81,6 +83,7 @@ namespace HuesoOxido.Core
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
             MatRepair = new HuesoOxido.Materials.MaterialRepair(Materials, Belt, MaterialCatalog);
+            VehicleRepair = new HuesoOxido.Materials.VehicleMaterialRepair(Materials, VehicleState, MaterialCatalog);
             Workbook = new FindWorkbook(seed);
             Codex = new HuesoOxido.Discovery.Codex(Historical); Research = new HuesoOxido.Discovery.ResearchLog(Historical); Research.LeadUnlocked += id => Leads.Unlock(id); Bench = new HuesoOxido.Discovery.CleaningBench(Workbook, Research, Codex);
             Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Materiales", MaterialCatalog, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", MaterialCatalog));

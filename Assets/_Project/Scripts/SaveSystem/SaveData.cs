@@ -58,6 +58,7 @@ namespace HuesoOxido.SaveSystem
         public int Day = 1;
         public int Weather;
         public float Fuel = -1f;
+        public float VehicleCondition = -1f;     // estado de la camioneta 0..1 (guardados viejos: -1 = como nueva)
         public List<string> ExcavatedSites = new List<string>();
         public Vec3Dto Player = new Vec3Dto();
         public Vec3Dto Vehicle = new Vec3Dto();

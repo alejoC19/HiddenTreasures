@@ -20,6 +20,7 @@ namespace HuesoOxido.SaveSystem
         public GameClock Clock;
         public WeatherModel Weather;
         public FuelTank Fuel;
+        public VehicleCondition VehicleState;
         public QuestManager Quests;
         // Sistemas de expedicion: opcionales (null = no se guardan ni se restauran)
         public NeedsModel Needs;
@@ -54,6 +55,7 @@ namespace HuesoOxido.SaveSystem
             data.Hour = s.Clock.Hour; data.Day = s.Clock.Day;
             data.Weather = (int)s.Weather.Current;
             data.Fuel = s.Fuel.Level;
+            if (s.VehicleState != null) data.VehicleCondition = s.VehicleState.Value;
             if (s.Quests != null && s.Quests.HasQuest)
             {
                 data.QuestId = s.Quests.Current.Id; data.QuestProgress = s.Quests.Progress; data.QuestCompleted = s.Quests.IsCompleted;
@@ -124,6 +126,7 @@ namespace HuesoOxido.SaveSystem
             s.Clock.Set(data.Hour, data.Day);
             s.Weather.Set((WeatherKind)Math.Max(0, Math.Min(3, data.Weather)));
             if (data.Fuel >= 0f) s.Fuel.SetLevel(data.Fuel);
+            if (s.VehicleState != null) s.VehicleState.Set(data.VehicleCondition >= 0f ? data.VehicleCondition : 1f);
 
             if (s.Quests != null)
             {

@@ -91,6 +91,7 @@ namespace HuesoOxido.Core
             vehicleGo.transform.rotation = Quaternion.Euler(0f, 140f, 0f);
             ctx.Vehicle = vehicleGo.AddComponent<VehicleController>();
             ctx.Vehicle.Initialize(ctx.Input, s.Fuel, ctx.Rig);
+            ctx.Vehicle.Condition = s.VehicleState;
             ctx.Vehicle.Darkness = () => NightLight.NightFactor(s.Clock.Hour);
             // Terreno + clima + neumaticos -> manejo. La tabla se recalcula solo cuando cambia la humedad (en pasos de 2 %) o los neumaticos.
             var tractionCache = new Traction[System.Enum.GetValues(typeof(TerrainSurface)).Length];
@@ -249,7 +250,7 @@ var gameAudio = systems.AddComponent<GameAudio>();
             var shop = uiGo.AddComponent<ShopView>();
             shop.Initialize(canvas, new ShopView.Deps
             {
-                Tools = s.Tools, MatRepair = s.MatRepair, MatCatalog = s.MaterialCatalog, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
+                Tools = s.Tools, MatRepair = s.MatRepair, VehicleState = s.VehicleState, VehicleRepair = s.VehicleRepair, MatCatalog = s.MaterialCatalog, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
                 Lookup = s.Catalog, AllItems = allItems, Backpack = s.Backpack, Trunk = s.Trunk, Session = director.Session,
                 CurrentBiome = () => ctx.World.Biome.Id, Travel = director.Session.TravelTo,
                 GetSensitivity = () => ctx.Look.Sensitivity,

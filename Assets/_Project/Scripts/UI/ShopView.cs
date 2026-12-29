@@ -23,7 +23,7 @@ namespace HuesoOxido.UI
         public sealed class Deps
         {
             public TradingService Trade; public UpgradeService Upgrades; public PermitService Permits;
-            public CollectionLog Collection; public Wallet Wallet; public IItemLookup Lookup; public HuesoOxido.Materials.MaterialRepair MatRepair; public HuesoOxido.Materials.MaterialCatalog MatCatalog;
+            public CollectionLog Collection; public Wallet Wallet; public IItemLookup Lookup; public HuesoOxido.Materials.MaterialRepair MatRepair; public VehicleCondition VehicleState; public HuesoOxido.Materials.VehicleMaterialRepair VehicleRepair; public HuesoOxido.Materials.MaterialCatalog MatCatalog;
             public IReadOnlyList<IItemInfo> AllItems;
             public InventoryModel Backpack; public InventoryModel Trunk;
             public ISessionActions Session;
@@ -79,6 +79,7 @@ namespace HuesoOxido.UI
             UiFactory.Region(hint.rectTransform, 0.6f, 0.0f, 0.97f, 0.04f);
 
             _d.Wallet.Changed += _ => MarkDirty();
+            if (_d.VehicleState != null) _d.VehicleState.Changed += MarkDirty;
             if (_d.Home != null) _d.Home.Changed += MarkDirty;
             _d.Permits.Changed += MarkDirty;
             _d.Collection.Changed += MarkDirty;
@@ -220,9 +221,11 @@ namespace HuesoOxido.UI
                 b.interactable = r.CanBuy;
             }
             var repairs = _d.Tools.Repairs();
-            if (repairs.Count > 0)
+            bool vehicleDamaged = _d.VehicleState != null && _d.VehicleState.NeedsRepair;
+            if (repairs.Count > 0 || vehicleDamaged)
             {
                 UiFactory.Label(_content, "<b>Reparaciones</b>", 22, UiFactory.Accent);
+                if (vehicleDamaged) BuildVehicleRepair();
                 foreach (var r in repairs)
                 {
                     var kind = r.Kind;
@@ -242,6 +245,23 @@ namespace HuesoOxido.UI
                         }
                     }
                 }
+            }
+        }
+
+        void BuildVehicleRepair()
+        {
+            var vs = _d.VehicleState;
+            var row = UiFactory.Row(_content, 56f);
+            UiFactory.RowText(row, "<b>Camioneta</b>  " + vs.Label + "  (daño " + Mathf.RoundToInt(vs.Damage * 100f) + "%)", 20);
+            int cost = vs.MoneyCost;
+            var b = UiFactory.MakeButton(row, "Reparar  $" + cost, () => { if (_d.Wallet.TrySpend(cost)) vs.Repair(); MarkDirty(); }, 170f, 42f, 18);
+            b.interactable = _d.Wallet.Money >= cost;
+            if (_d.VehicleRepair != null)
+            {
+                var q = _d.VehicleRepair.Quote();
+                var mb = UiFactory.MakeButton(row, "Con materiales:\n<size=14>" + HuesoOxido.Materials.MaterialRepair.Describe(q, _d.MatCatalog) + "</size>",
+                                              () => { _d.VehicleRepair.Repair("vrepair:" + System.Guid.NewGuid().ToString("N")); MarkDirty(); }, 300f, 46f, 17);
+                mb.interactable = q.CanAfford; UiFactory.SetStyle(mb, q.CanAfford ? ButtonStyle.Green : ButtonStyle.Grey);
             }
         }
 

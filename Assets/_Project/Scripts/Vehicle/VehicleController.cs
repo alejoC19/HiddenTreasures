@@ -60,6 +60,17 @@ namespace HuesoOxido.Vehicle
         public Func<Vector3, Traction> TractionAt { get; set; }
         /// <summary>Multiplicador de fuerza/velocidad del motor (mejoras del taller). null = 1.</summary>
         public Func<float> PowerMultiplier { get; set; }
+        /// <summary>Estado de la camioneta: los golpes fuertes la danan y bajan la potencia. null = sin danio.</summary>
+        public VehicleCondition Condition { get; set; }
+        float _lastHitTime = -10f;
+
+        void OnCollisionEnter(Collision c)
+        {
+            if (Condition == null || Time.time - _lastHitTime < 0.6f) return;
+            float v = c.relativeVelocity.magnitude;
+            if (VehicleCondition.DamageFor(v) <= 0f) return;
+            _lastHitTime = Time.time; Condition.Hit(v);
+        }
         /// <summary>Multiplicador de la luz de los faros (bateria mejorada). null = 1.</summary>
         public Func<float> LightBoost { get; set; }
         /// <summary>Terreno y agarre medidos bajo las ruedas en el ultimo paso de fisica (para el HUD). Sin datos: camino seco.</summary>
@@ -147,7 +158,7 @@ namespace HuesoOxido.Vehicle
             Vector3 up = transform.up;
             bool parked = !HasDriver;
             int grounded = 0;
-            float power = PowerMultiplier != null ? Mathf.Max(0.5f, PowerMultiplier()) : 1f;
+            float power = (PowerMultiplier != null ? Mathf.Max(0.5f, PowerMultiplier()) : 1f) * (Condition != null ? Condition.PowerFactor : 1f);
             float gripSum = 0f; Traction lastTraction = null;
 
             for (int i = 0; i < 4; i++)

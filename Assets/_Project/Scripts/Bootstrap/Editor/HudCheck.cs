@@ -148,6 +148,9 @@ namespace HuesoOxido.Core.EditorTools
             var lo = Loadout.GameStart(); var tbelt = new ToolBelt(lo); var toolShop = new ToolShop(lo, tbelt, wallet);
             for (int w = 0; w < 40; w++) tbelt.WearFromDig(EquipmentKind.Shovel, SoilKind.Rocky);
             camp.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 2);
+            camp.Shared.Add("sheet_metal", HuesoOxido.Materials.Grade.Normal, 2); camp.Shared.Add("mech_parts", HuesoOxido.Materials.Grade.Normal, 1); camp.Shared.Add("screws", HuesoOxido.Materials.Grade.Normal, 6);
+            var vcond = new VehicleCondition(); vcond.Set(0.45f);
+            var vrepair = new HuesoOxido.Materials.VehicleMaterialRepair(camp, vcond, matCat);
             var matRepair = new HuesoOxido.Materials.MaterialRepair(camp, tbelt, matCat);
             var shop = new GameObject("Shop").AddComponent<ShopView>();
             shop.Initialize(canvas.transform, new ShopView.Deps
@@ -155,7 +158,7 @@ namespace HuesoOxido.Core.EditorTools
                 Trade = trade, Upgrades = upgrades, Permits = new PermitService(PermitService.ForBiomes()), Collection = coll, Wallet = wallet, Home = new HomeService(progress, wallet),
                 Lookup = catalog, AllItems = new System.Collections.Generic.List<IItemInfo>(), Backpack = packModel, Trunk = trunkModel,
                 CurrentBiome = () => Biomes.ForestId, Travel = _ => { }, GetSensitivity = () => 1f, SetSensitivity = _ => { },
-                Tools = toolShop, MatRepair = matRepair, MatCatalog = matCat,
+                Tools = toolShop, MatRepair = matRepair, MatCatalog = matCat, VehicleState = vcond, VehicleRepair = vrepair,
             });
             shop.PreviewCounter(1); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "11_mostrador_restaurar_bloqueado");
