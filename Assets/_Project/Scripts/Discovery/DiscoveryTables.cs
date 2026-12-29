@@ -22,8 +22,8 @@ namespace HuesoOxido.Discovery
             foreach (var j in new[] { "junk_tin_can", "junk_bottle_cap", "junk_barbed_wire", "junk_shell_casing", "junk_foil", "junk_bolt", "junk_fish_hook", "junk_pull_tab" })
                 t.Entries.Add(E(j, DiscoveryTier.Junk, 9f, recent, modern, 0f, 0.5f));
             // Recientes con algo de historia
-            t.Entries.Add(E("iron_nail", DiscoveryTier.Common, 7f, new[] { SiteKind.Village, SiteKind.Workshop, SiteKind.Campsite }, new[] { Era.Medieval, Era.Colonial, Era.TwentiethCentury }, 0.1f, 0.8f, false, 1, 4));
-            t.Entries.Add(E("pottery_shard", DiscoveryTier.Common, 6f, new[] { SiteKind.Village, SiteKind.Dump, SiteKind.Workshop }, new[] { Era.Ancient, Era.Medieval, Era.Colonial }, 0.2f, 1.0f, false, 1, 3, 3));
+            t.Entries.Add(E("iron_nail", DiscoveryTier.Common, 5f, new[] { SiteKind.Village, SiteKind.Workshop, SiteKind.Campsite }, new[] { Era.Medieval, Era.Colonial, Era.TwentiethCentury }, 0.1f, 0.8f, false, 1, 4));
+            t.Entries.Add(E("pottery_shard", DiscoveryTier.Common, 3.5f, new[] { SiteKind.Village, SiteKind.Dump, SiteKind.Workshop }, new[] { Era.Ancient, Era.Medieval, Era.Colonial }, 0.2f, 1.0f, false, 1, 3, 3));
             t.Entries.Add(E("medieval_key", DiscoveryTier.Uncommon, 2.4f, new[] { SiteKind.Village, SiteKind.Road }, new[] { Era.Medieval }, 0.3f, 1.0f));
             t.Entries.Add(E("expedition_journal", DiscoveryTier.Interesting, 1.2f, new[] { SiteKind.Campsite }, new[] { Era.TwentiethCentury }, 0.2f, 0.7f));
             t.Entries.Add(E("roman_denarius", DiscoveryTier.Interesting, 1.5f, new[] { SiteKind.Road, SiteKind.Ford, SiteKind.Village }, new[] { Era.Ancient }, 0.4f, 1.1f));

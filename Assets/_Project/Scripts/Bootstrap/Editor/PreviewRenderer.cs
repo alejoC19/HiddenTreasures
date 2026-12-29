@@ -105,6 +105,18 @@ namespace HuesoOxido.Core.EditorTools
                 Shot(st, dir, "52_rio_cerca", 15.5f, WeatherKind.Clear, rp + new Vector3(7f, 3.5f, 7f), rp, 60f);
                 Shot(st, dir, "53_rio_aereo", 15.5f, WeatherKind.Clear, rp + new Vector3(0f, 90f, -60f), rp, 60f);
             }
+            if (only == "sites")
+            {
+                var counts = new System.Collections.Generic.SortedDictionary<string, int>(); float dmin = 9f, dmax = 0f; int junkN = 0;
+                foreach (var site in st.World.Sites.Sites)
+                {
+                    counts.TryGetValue(site.ItemId, out var c); counts[site.ItemId] = c + 1; dmin = Mathf.Min(dmin, site.DepthMeters); dmax = Mathf.Max(dmax, site.DepthMeters);
+                    if (site.ItemId.StartsWith("junk_")) junkN++;
+                }
+                Debug.Log("[SITES] total=" + st.World.Sites.Sites.Count + " chatarra=" + junkN + " prof=" + dmin.ToString("0.00") + ".." + dmax.ToString("0.00"));
+                foreach (var kv in counts) Debug.Log("[SITES] " + kv.Key + " x" + kv.Value);
+                return;
+            }
             if (only == "phys")
             {
                 Physics.simulationMode = SimulationMode.Script; Physics.SyncTransforms();
@@ -277,7 +289,9 @@ namespace HuesoOxido.Core.EditorTools
             st.Clock = new GameClock(17f, 1);
             st.Weather = new WeatherModel(7);
             var bp = Biomes.ById(System.Environment.GetEnvironmentVariable("HT_BIOME"));
-            st.World = new WorldBuilder(1337 + bp.SeedOffset, bp).Build(items, root, st.Clock);
+            var wb = new WorldBuilder(1337 + bp.SeedOffset, bp);
+            var ss = System.Environment.GetEnvironmentVariable("HT_SITESEED"); if (!string.IsNullOrEmpty(ss)) wb.SiteSeed = int.Parse(ss);
+            st.World = wb.Build(items, root, st.Clock);
 
             st.Player = new GameObject("Player");
             var ch = st.Player.AddComponent<PlaceholderCharacter>(); ch.Build();

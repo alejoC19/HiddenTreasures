@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using HuesoOxido.Collection;
 using HuesoOxido.Detection;
+using HuesoOxido.Discovery;
+using HuesoOxido.Materials;
 using HuesoOxido.Digging;
 using HuesoOxido.Economy;
 using HuesoOxido.Interaction;
@@ -34,6 +36,8 @@ namespace HuesoOxido.Core
         int _worldSeed = 1337;
         /// <summary>true si este mundo ya se jugo o se cargo una partida: una partida nueva necesita regenerarlo con otra semilla de sitios.</summary>
         bool _worldDirty;
+        int _leadDay = -1;
+        SalvageLibrary _salvage;
         public void SetWorldSeed(int seed) { _worldSeed = seed; }
 
         public IInventoryActions InventoryActions { get; private set; }
@@ -95,6 +99,9 @@ namespace HuesoOxido.Core
             _c.Save.Register(new SaveParticipant(this));
             _c.Save.Message += _s.Notifier.Post;
             ApplyUpgrades();
+            _salvage = SalvageLibrary.Default(_s.MaterialCatalog);
+            _s.Leads.LeadUnlockedEvent += id => _s.Notifier.Post("Nueva pista en tu libreta: " + LeadTitle(id));
+            _s.Leads.ZoneOpened += id => _s.Notifier.Post("Nueva zona de exploración abierta.");
 
             var mode = BiomeSelection.ConsumeMode();
             if (mode == StartMode.Continue && _c.Save.Load())
@@ -155,10 +162,22 @@ namespace HuesoOxido.Core
         void OnFound(BuriedSite site, ItemInstance item)
         {
             _worldDirty = true;
+            RegisterInCodex(site, item);
             if (SiteLoot.IsJunkId(item.DefinitionId))
             {
-                // Chatarra: se descarta en el acto (no ocupa mochila, no entra a la coleccion ni a la mision).
-                _s.Notifier.Post("Solo chatarra: " + (JunkItems.NameOf(item.DefinitionId) ?? "metal viejo") + ". La descartaste.");
+                // Chatarra: ya no se tira. Si tiene utilidad se desarma a mano (poco y de calidad pobre) y suma materiales; si no, se anota y se deja.
+                string jn = JunkItems.NameOf(item.DefinitionId) ?? "metal viejo";
+                if (_salvage.TryGet(item.DefinitionId, out var prof))
+                {
+                    var got = new List<string>();
+                    foreach (var g in SalvageRules.Preview(prof, item, SalvageMethod.ByHand))
+                    {
+                        int ok = _s.Materials.Personal.Add(g.material, g.grade, g.amount);
+                        if (ok > 0 && _s.MaterialCatalog.TryGet(g.material, out var md)) got.Add(md.Name + " ×" + ok);
+                    }
+                    _s.Notifier.Post(got.Count > 0 ? "Chatarra: " + jn + " · recuperaste " + string.Join(", ", got) : "Chatarra: " + jn + " (sin nada aprovechable o sin espacio).");
+                }
+                else _s.Notifier.Post("Solo chatarra: " + jn + ". Anotada en tu libreta.");
                 return;
             }
             var res = _s.Collection.RegisterFind(item.DefinitionId);
@@ -184,6 +203,15 @@ namespace HuesoOxido.Core
                 _s.Notifier.Post("Mochila llena: la pieza quedó en el suelo.");
             }
         }
+
+        void RegisterInCodex(BuriedSite site, ItemInstance item)
+        {
+            _s.Catalog.TryGet(item.DefinitionId, out var info);
+            var tier = SiteLoot.IsJunkId(item.DefinitionId) ? DiscoveryTier.Junk : info != null ? TierMap.FromRarity(info.Rarity) : DiscoveryTier.Common;
+            _s.Codex.Register(new CodexFind { Uid = item.Uid, ItemId = item.DefinitionId, Territory = "forest_ruins", SiteId = site.SiteId, Depth = site.DepthMeters, Day = _s.Clock.Day, Finder = "player", Tier = tier });
+        }
+
+        string LeadTitle(string id) => LeadCatalog.Default().TryGet(id, out var l) ? l.Title : id;
 
         /// <summary>Marca en el mapa cada reliquia ya desenterrada (las que faltan no se revelan).</summary>
         void AddRelicMarkers()
@@ -347,6 +375,7 @@ namespace HuesoOxido.Core
         {
             TutorialUpdate();
             if (_c == null) return;
+            if (_s.Clock.Day != _leadDay) { _leadDay = _s.Clock.Day; _s.Leads.Advance(_leadDay); }
             if (_c.Ui.MenuMode == MenuView.Mode.Main)
             {
                 // Camara lenta alrededor del campamento detras del menu principal.

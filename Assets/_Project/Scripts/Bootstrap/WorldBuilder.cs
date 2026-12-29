@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using HuesoOxido.Detection;
+using HuesoOxido.Discovery;
 
 namespace HuesoOxido.Core
 {
@@ -658,14 +659,57 @@ namespace HuesoOxido.Core
                 if (Vector2.Distance(p, _camp) < 30f || Slope(p) > 24f || RoadDistance(p) < 2.5f || Underwater(p)) continue;
                 if (nearRuins && Mathf.Abs(p.x - _ruins.x) < 9f && Mathf.Abs(p.y - _ruins.y) < 9f) continue;
                 if (TooClose(placed, p, 5f) || NearTree(p, 1.6f)) continue;
-                var info = fresh ? SiteLoot.Roll(srng, picks, junk) : LootTable.Pick(picks, srng);
-                bool isJunk = SiteLoot.IsJunk(info);
-                float depth = isJunk ? 0.12f + R(0f, 0.2f) : 0.3f + (int)info.Rarity * 0.12f + R(0f, 0.15f);
+                IItemInfo info; float depth;
+                if (fresh && _bp.IsDefault && TryContextualRoll(srng, p, picks, junk, n, out info, out depth)) { }
+                else
+                {
+                    info = fresh ? SiteLoot.Roll(srng, picks, junk) : LootTable.Pick(picks, srng);
+                    bool isJunk = SiteLoot.IsJunk(info);
+                    depth = isJunk ? 0.12f + R(0f, 0.2f) : 0.3f + (int)info.Rarity * 0.12f + R(0f, 0.15f);
+                }
                 bool hint = fresh ? srng.NextDouble() < 0.25 : srng.NextDouble() < 0.5;   // en partidas nuevas la pista no delata el valor
                 Add(root, data, placed, p, info.Id, _bp.SitePrefix + n.ToString("00"), depth, hint);
                 n++;
             }
             if (_bp.IsDefault) PlaceRelics(root, data, placed, items, srng);   // las reliquias de la mision principal solo estan en el bosque
+        }
+
+        static DiscoveryTable _discTable;
+
+        /// <summary>
+        /// Partidas nuevas del bosque: lo que hay bajo cada señal sale de la tabla de descubrimientos segun el lugar (cerca de las ruinas,
+        /// tipo de sitio, epoca, profundidad), no de un sorteo generico. Determinista por (SiteSeed, sitio). Devuelve false si no hay nada plausible.
+        /// </summary>
+        bool TryContextualRoll(System.Random srng, Vector2 p, List<IItemInfo> picks, List<IItemInfo> junk, int index, out IItemInfo info, out float depth)
+        {
+            info = null; depth = 0f;
+            _discTable = _discTable ?? DiscoveryTables.ForestRuins();
+            float d2 = Vector2.Distance(p, _ruins);
+            bool zone = d2 < 22f;
+            double k = srng.NextDouble();
+            SiteKind kind; Era era;
+            if (d2 < 40f && srng.NextDouble() < 0.40)
+            {
+                // visitantes recientes: cerca de las ruinas tambien hay restos modernos (la mayoria de las señales no es antigua)
+                kind = k < 0.40 ? SiteKind.Campsite : k < 0.75 ? SiteKind.Road : SiteKind.Dump; era = srng.NextDouble() < 0.6 ? Era.Modern : Era.TwentiethCentury; zone = false;
+            }
+            else if (d2 < 40f) { kind = k < 0.30 ? SiteKind.Village : k < 0.50 ? SiteKind.Burial : k < 0.70 ? SiteKind.Workshop : k < 0.85 ? SiteKind.Road : SiteKind.Campsite; era = zone ? Era.Ancient : (srng.NextDouble() < 0.5 ? Era.Medieval : Era.Ancient); }
+            else { kind = k < 0.35 ? SiteKind.Wilderness : k < 0.60 ? SiteKind.Campsite : k < 0.80 ? SiteKind.Dump : SiteKind.Road; era = kind == SiteKind.Wilderness ? Era.Prehistoric : (srng.NextDouble() < 0.6 ? Era.Modern : Era.TwentiethCentury); }
+            float dep = 0.10f + Mathf.Pow((float)srng.NextDouble(), 1.6f) * 1.1f;
+            var ctx = new DiscoveryContext { TerritoryId = "forest_ruins", Kind = kind, Era = era, DepthMeters = dep, ArchaeologicalZone = zone };
+            for (int retry = 0; retry < 4; retry++)
+            {
+                var r = DiscoveryGenerator.Roll(ctx, _discTable, SiteSeed, _bp.SitePrefix + "d" + index + (retry == 0 ? "" : ":r" + retry));
+                if (r == null) return false;
+                string id = r.Entry.ItemId;
+                if (id.StartsWith(QuestManager.RelicPrefix, System.StringComparison.Ordinal)) continue;     // las reliquias de la mision tienen sitios propios
+                IItemInfo found = null;
+                foreach (var i in picks) if (i.Id == id) { found = i; break; }
+                if (found == null) foreach (var j in junk) if (j.Id == id) { found = j; break; }
+                if (found == null) continue;
+                info = found; depth = dep; return true;
+            }
+            return false;
         }
 
         /// <summary>

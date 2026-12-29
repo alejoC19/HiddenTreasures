@@ -34,6 +34,9 @@ namespace HuesoOxido.Core
                 Collection = new CollectionLog(), Energy = new EnergyModel(100f), Clock = new GameClock(17f, 1), Weather = new WeatherModel(7),
                 Fuel = new FuelTank(40f), Quests = new QuestManager(),
                 Needs = new NeedsModel(), Loadout = new Loadout(), Workbook = new FindWorkbook(1337), Contracts = new ContractBoard(DefaultContracts.All),
+                Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("p", HuesoOxido.Materials.MaterialCatalog.Default(), 6f), new HuesoOxido.Materials.MaterialStash("c", HuesoOxido.Materials.MaterialCatalog.Default())),
+                Codex = new HuesoOxido.Discovery.Codex(HuesoOxido.Discovery.HistoricalCatalog.Default()), Research = new HuesoOxido.Discovery.ResearchLog(HuesoOxido.Discovery.HistoricalCatalog.Default()),
+                Leads = new HuesoOxido.Discovery.LeadBook(HuesoOxido.Discovery.LeadCatalog.Default()),
             };
         }
 
@@ -56,6 +59,7 @@ namespace HuesoOxido.Core
                 Check("mision restaurada", b.Quests.HasQuest && b.Quests.Progress == 1);
                 Check("necesidades al inicial", Math.Abs(b.Needs.Hydration - 1f) < 1e-4f && Math.Abs(b.Needs.BodyTemperatureC - 37f) < 1e-3f);
                 Check("equipo inicial", b.Loadout.Has(EquipmentKind.Detector) && b.Loadout.Has(EquipmentKind.Shovel) && Math.Abs(b.Loadout.WaterLiters - 1f) < 1e-4f);
+                Check("v1 migra a v2 con codice y materiales vacios", old.Version == SaveData.CurrentVersion && old.Codex.Has && b.Materials.Personal.Total == 0 && b.Materials.Shared.Total == 0);
                 Check("contratos en cero", b.Contracts.Reputation == 0 && b.Contracts.Active.Count == 0);
 
                 // 2) Guardado nuevo: ida y vuelta completa por JSON.
@@ -66,6 +70,9 @@ namespace HuesoOxido.Core
                 var item = new ItemInstance("UID-XYZ", "roman_denarius", 0.7f);
                 a.Workbook.Clean(item, 0.7f, 0.6f);
                 a.Contracts.Restore(150, null, null); a.Contracts.Accept("c_village", 2);
+                a.Materials.Personal.Add("steel", HuesoOxido.Materials.Grade.Poor, 3); a.Materials.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 2);
+                a.Codex.Register(new HuesoOxido.Discovery.CodexFind { Uid = "UID-XYZ", ItemId = "roman_denarius", Territory = "forest_ruins", SiteId = "s1", Day = 4, Depth = 0.6f, Finder = "player", Tier = HuesoOxido.Discovery.DiscoveryTier.Rare });
+                a.Leads.Unlock("lead_roman_road"); a.Leads.StartInvestigation("lead_roman_road", 4); a.Leads.Advance(6);
                 var data = new SaveData { BiomeId = Biomes.ForestId };
                 GameSaveCodec.Capture(data, a);
                 string json = JsonUtility.ToJson(data, true);
@@ -76,6 +83,9 @@ namespace HuesoOxido.Core
                 Check("equipo y provisiones ida y vuelta", c.Loadout.Has(EquipmentKind.Flashlight) && Math.Abs(c.Loadout.WaterLiters - a.Loadout.WaterLiters) < 1e-4f);
                 Check("estado de hallazgo ida y vuelta", Math.Abs(a.Workbook.State(item).Dirt - c.Workbook.State(item).Dirt) < 1e-5f && a.Workbook.State(item).Authentic == c.Workbook.State(item).Authentic);
                 Check("contrato activo ida y vuelta", c.Contracts.IsActive("c_village") && c.Contracts.Reputation == 150);
+                Check("materiales ida y vuelta por JSON", c.Materials.Personal.Count("steel", HuesoOxido.Materials.Grade.Poor) == 3 && c.Materials.Shared.Count("timber", HuesoOxido.Materials.Grade.Normal) == 2);
+                Check("codice ida y vuelta por JSON", c.Codex.TimesFound("roman_denarius") == 1 && c.Codex.FirstFind("roman_denarius").Day == 4);
+                Check("pistas y zonas ida y vuelta por JSON", c.Leads.ZoneOpen("roman_road") && c.Leads.StateOf("lead_roman_road") == HuesoOxido.Discovery.LeadState.Completed);
                 Check("el dinero y la mochila siguen iguales", c.Wallet.Money == 135 && c.Backpack.Items.Count == 2);
             }
             catch (Exception e) { sb.AppendLine("FALLO excepcion: " + e); ok = false; }
