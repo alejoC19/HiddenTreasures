@@ -29,6 +29,7 @@ namespace HuesoOxido.SaveSystem
         public HuesoOxido.Materials.CampStore Materials;
         public HuesoOxido.Discovery.Codex Codex;
         public HuesoOxido.Discovery.ResearchLog Research;
+        public HuesoOxido.Discovery.LeadBook Leads;
     }
 
     /// <summary>
@@ -76,6 +77,12 @@ namespace HuesoOxido.SaveSystem
                 foreach (var f in s.Codex.SnapshotFinds()) cx.Finds.Add(new CodexFindDto { Uid = f.Uid, ItemId = f.ItemId, Territory = f.Territory, SiteId = f.SiteId, Finder = f.Finder, Day = f.Day, Tier = (int)f.Tier, Depth = f.Depth });
                 foreach (var st in s.Codex.SnapshotStages()) cx.Stages.Add(new CodexStageDto { ItemId = st.itemId, Stage = st.stage });
                 if (s.Research != null) foreach (var r in s.Research.Snapshot()) cx.Research.Add(new ResearchDto { Uid = r.uid, ItemId = r.itemId, Stage = r.stage, Inscription = r.inscription, Compared = r.compared, Restored = r.restored });
+                if (s.Leads != null)
+                {
+                    foreach (var l in s.Leads.SnapshotLeads()) cx.Leads.Add(new LeadDto { Id = l.id, State = l.state, Start = l.start });
+                    cx.Zones.AddRange(s.Leads.SnapshotZones());
+                    foreach (var zf in s.Leads.SnapshotZoneFinds()) cx.ZoneFinds.Add(new ZoneFindDto { Zone = zf.zone, Uid = zf.uid });
+                }
                 data.Codex = cx;
             }
             if (s.Materials != null)
@@ -148,7 +155,17 @@ namespace HuesoOxido.SaveSystem
                     s.Codex.Restore(finds, stages);
                     if (s.Research != null) { var rows = new List<(string, string, int, bool, bool, float)>(); foreach (var r in cx.Research) if (r != null) rows.Add((r.Uid, r.ItemId, r.Stage, r.Inscription, r.Compared, r.Restored)); s.Research.Restore(rows); }
                 }
-                else { s.Codex.Restore(null, null); s.Research?.Restore(null); }
+                if (s.Leads != null)
+                {
+                    if (cx != null && cx.Has)
+                    {
+                        var ls = new List<(string, int, int)>(); foreach (var l in cx.Leads) if (l != null) ls.Add((l.Id, l.State, l.Start));
+                        var zf = new List<(string, string)>(); foreach (var f in cx.ZoneFinds) if (f != null) zf.Add((f.Zone, f.Uid));
+                        s.Leads.Restore(ls, cx.Zones, zf);
+                    }
+                    else s.Leads.Restore(null, null, null);
+                }
+                if (!(cx != null && cx.Has)) { s.Codex.Restore(null, null); s.Research?.Restore(null); }
             }
             if (s.Materials != null)
             {

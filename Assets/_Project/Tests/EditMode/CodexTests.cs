@@ -71,6 +71,7 @@ namespace HuesoOxido.Tests
             Assert.AreEqual(4, abc1.TotalFinds); Assert.AreEqual(ResearchStage.Restored, abc1.BestStage("ammonite"));
         }
 
+        static LeadBook Leads;
         static SaveBundle Bundle(Codex cx, ResearchLog rl)
         {
             var l = new TestLookup();
@@ -81,7 +82,7 @@ namespace HuesoOxido.Tests
                 Permits = new HuesoOxido.Economy.PermitService(new[] { HuesoOxido.Economy.PermitService.ForestRuins }),
                 Collection = new CollectionLog(), Energy = new HuesoOxido.Survival.EnergyModel(100f),
                 Clock = new HuesoOxido.Survival.GameClock(17f, 1), Weather = new HuesoOxido.Survival.WeatherModel(7), Fuel = new FuelTank(40f),
-                Quests = new QuestManager(), Codex = cx, Research = rl,
+                Quests = new QuestManager(), Codex = cx, Research = rl, Leads = Leads,
             };
         }
 
@@ -96,6 +97,16 @@ namespace HuesoOxido.Tests
             var cx2 = new Codex(Cat); var rl2 = new ResearchLog(Cat); GameSaveCodec.Restore(back, Bundle(cx2, rl2));
             Assert.AreEqual("ana", cx2.FirstFind("medieval_key").Finder); Assert.AreEqual(7, cx2.FirstFind("medieval_key").Day);
             Assert.AreEqual(ResearchStage.Identified, cx2.BestStage("medieval_key")); Assert.IsTrue(rl2.Get("u1").InscriptionRead);
+        }
+
+        [Test]
+        public void SaveRoundTrip_KeepsLeadsZonesAndZoneFinds()
+        {
+            var cat = LeadCatalog.Default(); var a = new LeadBook(cat); a.Unlock("lead_roman_road"); a.StartInvestigation("lead_roman_road", 2); a.Advance(5); a.NoteZoneFind("roman_road", "u9"); a.Unlock("lead_smith_av");
+            var d = new SaveData(); Leads = a; GameSaveCodec.Capture(d, Bundle(new Codex(Cat), new ResearchLog(Cat)));
+            var b = new LeadBook(cat); Leads = b; GameSaveCodec.Restore(SaveMigrator.Migrate(d), Bundle(new Codex(Cat), new ResearchLog(Cat))); Leads = null;
+            Assert.IsTrue(b.ZoneOpen("roman_road")); Assert.AreEqual(1, b.ZoneFinds("roman_road"));
+            Assert.AreEqual(LeadState.Completed, b.StateOf("lead_roman_road")); Assert.AreEqual(LeadState.Unlocked, b.StateOf("lead_smith_av"));
         }
 
         [Test]

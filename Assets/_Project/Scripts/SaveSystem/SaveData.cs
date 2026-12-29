@@ -132,6 +132,9 @@ namespace HuesoOxido.SaveSystem
             if (data.Codex.Finds == null) data.Codex.Finds = new List<CodexFindDto>();
             if (data.Codex.Stages == null) data.Codex.Stages = new List<CodexStageDto>();
             if (data.Codex.Research == null) data.Codex.Research = new List<ResearchDto>();
+            if (data.Codex.Leads == null) data.Codex.Leads = new List<LeadDto>();
+            if (data.Codex.Zones == null) data.Codex.Zones = new List<string>();
+            if (data.Codex.ZoneFinds == null) data.Codex.ZoneFinds = new List<ZoneFindDto>();
             if (data.Version < 2 && !data.Codex.Has)
             {
                 // v1 -> v2: lo ya descubierto entra al codice con procedencia "anterior" (sin dia ni sitio conocidos)
@@ -157,6 +160,12 @@ namespace HuesoOxido.SaveSystem
     public sealed class CodexStageDto { public string ItemId; public int Stage; }
 
     [System.Serializable]
+    public sealed class LeadDto { public string Id; public int State, Start; }
+
+    [System.Serializable]
+    public sealed class ZoneFindDto { public string Zone, Uid; }
+
+    [System.Serializable]
     public sealed class ResearchDto { public string Uid, ItemId; public int Stage; public bool Inscription, Compared; public float Restored = -1f; }
 
     /// <summary>Codice y estado de investigacion (v2). Un guardado v1 se migra desde su coleccion.</summary>
@@ -167,6 +176,9 @@ namespace HuesoOxido.SaveSystem
         public List<CodexFindDto> Finds = new List<CodexFindDto>();
         public List<CodexStageDto> Stages = new List<CodexStageDto>();
         public List<ResearchDto> Research = new List<ResearchDto>();
+        public List<LeadDto> Leads = new List<LeadDto>();
+        public List<string> Zones = new List<string>();
+        public List<ZoneFindDto> ZoneFinds = new List<ZoneFindDto>();
     }
 
     [System.Serializable]
