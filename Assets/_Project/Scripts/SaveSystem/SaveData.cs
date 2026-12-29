@@ -42,7 +42,7 @@ namespace HuesoOxido.SaveSystem
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc;
@@ -67,6 +67,7 @@ namespace HuesoOxido.SaveSystem
         // Sistemas de expedicion (opcionales: un guardado anterior no los trae y se usan los valores iniciales)
         public NeedsDto Needs = new NeedsDto();
         public LoadoutDto Loadout = new LoadoutDto();
+        public CodexDto Codex = new CodexDto();               // v2; guardados v1 se migran desde Collection
         public MaterialsDto Materials = new MaterialsDto();   // guardados viejos: vacio
         public List<FindStateDto> FindStates = new List<FindStateDto>();
         public ContractsDto Contracts = new ContractsDto();
@@ -127,6 +128,18 @@ namespace HuesoOxido.SaveSystem
             if (data.FindStates == null) data.FindStates = new List<FindStateDto>();
             if (data.Contracts == null) data.Contracts = new ContractsDto();
             if (data.Tools == null) data.Tools = new ToolsDto();
+            if (data.Codex == null) data.Codex = new CodexDto();
+            if (data.Codex.Finds == null) data.Codex.Finds = new List<CodexFindDto>();
+            if (data.Codex.Stages == null) data.Codex.Stages = new List<CodexStageDto>();
+            if (data.Codex.Research == null) data.Codex.Research = new List<ResearchDto>();
+            if (data.Version < 2 && !data.Codex.Has)
+            {
+                // v1 -> v2: lo ya descubierto entra al codice con procedencia "anterior" (sin dia ni sitio conocidos)
+                foreach (var c in data.Collection)
+                    for (int i = 0; i < Math.Max(1, c.TimesFound); i++)
+                        data.Codex.Finds.Add(new CodexFindDto { Uid = "legacy:" + c.Id + ":" + i, ItemId = c.Id, Territory = "legacy", Day = 0, Tier = 1 });
+                data.Codex.Has = true;
+            }
             if (data.Materials == null) data.Materials = new MaterialsDto();
             if (data.Materials.Personal == null) data.Materials.Personal = new List<MaterialEntryDto>();
             if (data.Materials.Camp == null) data.Materials.Camp = new List<MaterialEntryDto>();
@@ -138,6 +151,25 @@ namespace HuesoOxido.SaveSystem
         }
     }
 }[System.Serializable]
+    public sealed class CodexFindDto { public string Uid, ItemId, Territory, SiteId, Finder; public int Day, Tier; public float Depth; }
+
+    [System.Serializable]
+    public sealed class CodexStageDto { public string ItemId; public int Stage; }
+
+    [System.Serializable]
+    public sealed class ResearchDto { public string Uid, ItemId; public int Stage; public bool Inscription, Compared; public float Restored = -1f; }
+
+    /// <summary>Codice y estado de investigacion (v2). Un guardado v1 se migra desde su coleccion.</summary>
+    [System.Serializable]
+    public class CodexDto
+    {
+        public bool Has;
+        public List<CodexFindDto> Finds = new List<CodexFindDto>();
+        public List<CodexStageDto> Stages = new List<CodexStageDto>();
+        public List<ResearchDto> Research = new List<ResearchDto>();
+    }
+
+    [System.Serializable]
     public sealed class MaterialEntryDto { public string Id; public int Grade; public int Amount; }
 
     /// <summary>Materiales apilables: reserva personal y reserva compartida del campamento. Guardados viejos: sin bloque = vacio.</summary>

@@ -50,13 +50,17 @@ namespace HuesoOxido.Core
         /// <summary>Materiales apilables: reserva personal (con tope de peso) y compartida del campamento. Solo persistencia por ahora (D2).</summary>
         public readonly HuesoOxido.Materials.MaterialCatalog MaterialCatalog = HuesoOxido.Materials.MaterialCatalog.Default();
         public readonly HuesoOxido.Materials.CampStore Materials;
+        /// <summary>Codice de expedicion y registro de investigacion (D6): solo persistencia por ahora.</summary>
+        public readonly HuesoOxido.Discovery.HistoricalCatalog Historical = HuesoOxido.Discovery.HistoricalCatalog.Default();
+        public readonly HuesoOxido.Discovery.Codex Codex;
+        public readonly HuesoOxido.Discovery.ResearchLog Research;
         public readonly TradingService Trade;
 
         /// <summary>Los modelos que forman la partida, para el guardado.</summary>
         public SaveBundle SaveState => new SaveBundle
         {
             Wallet = Wallet, Backpack = Backpack, Trunk = Trunk, Upgrades = Upgrades, Permits = Permits, Collection = Collection,
-            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout, Materials = Materials,
+            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout, Materials = Materials, Codex = Codex, Research = Research,
         };
 
         public GameServices(int seed)
@@ -72,6 +76,7 @@ namespace HuesoOxido.Core
             Trunk.SetMaxSlots(36);
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
+            Codex = new HuesoOxido.Discovery.Codex(Historical); Research = new HuesoOxido.Discovery.ResearchLog(Historical);
             Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Materiales", MaterialCatalog, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", MaterialCatalog));
             Belt.TrySelect(Belt.SlotOf(EquipmentKind.Detector));   // empieza con el detector en la mano
         }

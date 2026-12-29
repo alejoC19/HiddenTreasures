@@ -27,6 +27,8 @@ namespace HuesoOxido.SaveSystem
         public FindWorkbook Workbook;
         public ContractBoard Contracts;
         public HuesoOxido.Materials.CampStore Materials;
+        public HuesoOxido.Discovery.Codex Codex;
+        public HuesoOxido.Discovery.ResearchLog Research;
     }
 
     /// <summary>
@@ -68,6 +70,14 @@ namespace HuesoOxido.SaveSystem
                 data.Loadout = new LoadoutDto { Has = true, Owned = l.owned, Equipped = l.equipped, Water = l.water, Rations = l.rations };
             }
             data.FindStates.Clear();
+            if (s.Codex != null)
+            {
+                var cx = new CodexDto { Has = true };
+                foreach (var f in s.Codex.SnapshotFinds()) cx.Finds.Add(new CodexFindDto { Uid = f.Uid, ItemId = f.ItemId, Territory = f.Territory, SiteId = f.SiteId, Finder = f.Finder, Day = f.Day, Tier = (int)f.Tier, Depth = f.Depth });
+                foreach (var st in s.Codex.SnapshotStages()) cx.Stages.Add(new CodexStageDto { ItemId = st.itemId, Stage = st.stage });
+                if (s.Research != null) foreach (var r in s.Research.Snapshot()) cx.Research.Add(new ResearchDto { Uid = r.uid, ItemId = r.itemId, Stage = r.stage, Inscription = r.inscription, Compared = r.compared, Restored = r.restored });
+                data.Codex = cx;
+            }
             if (s.Materials != null)
             {
                 data.Materials = new MaterialsDto { Has = true };
@@ -126,6 +136,19 @@ namespace HuesoOxido.SaveSystem
                 var states = new List<(string, string, float, bool, bool)>();
                 if (data.FindStates != null) foreach (var f in data.FindStates) states.Add((f.Uid, f.ItemId, f.Dirt, f.Identified, f.Authentic));
                 s.Workbook.Restore(states);
+            }
+            if (s.Codex != null)
+            {
+                var cx = data.Codex;
+                if (cx != null && cx.Has)
+                {
+                    var finds = new List<HuesoOxido.Discovery.CodexFind>();
+                    foreach (var f in cx.Finds) if (f != null) finds.Add(new HuesoOxido.Discovery.CodexFind { Uid = f.Uid, ItemId = f.ItemId, Territory = f.Territory, SiteId = f.SiteId, Finder = f.Finder, Day = f.Day, Depth = f.Depth, Tier = (HuesoOxido.Discovery.DiscoveryTier)Math.Max(0, Math.Min(6, f.Tier)) });
+                    var stages = new List<(string, int)>(); foreach (var st in cx.Stages) if (st != null) stages.Add((st.ItemId, st.Stage));
+                    s.Codex.Restore(finds, stages);
+                    if (s.Research != null) { var rows = new List<(string, string, int, bool, bool, float)>(); foreach (var r in cx.Research) if (r != null) rows.Add((r.Uid, r.ItemId, r.Stage, r.Inscription, r.Compared, r.Restored)); s.Research.Restore(rows); }
+                }
+                else { s.Codex.Restore(null, null); s.Research?.Restore(null); }
             }
             if (s.Materials != null)
             {
