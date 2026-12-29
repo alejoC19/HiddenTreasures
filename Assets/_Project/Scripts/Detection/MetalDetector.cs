@@ -1,3 +1,4 @@
+using HuesoOxido.Discovery;
 using UnityEngine;
 
 namespace HuesoOxido.Detection
@@ -22,6 +23,11 @@ namespace HuesoOxido.Detection
         public BuriedSite Target { get; private set; }
         public bool InDigRange { get; private set; }
         public float HorizontalDistance { get; private set; }
+        /// <summary>Lectura detallada del blanco mas cercano (material aproximado, profundidad estimada, ruido). Aditiva: <see cref="Signal"/> no cambia.
+        /// Aun no la muestra ninguna pantalla; el modelo es puro y esta probado (Discovery/DetectorModel).</summary>
+        public DetectorReading Reading { get; private set; }
+        public DetectorClass EquipmentClass { get; set; } = DetectorClass.Standard;
+        public DetectorEnvironment Environment { get; set; }
 
         public void Initialize(SiteRegistry registry, Transform player) { _registry = registry; _player = player; }
         public void SetRangeBonus(float meters) { _rangeBonus = Mathf.Max(0f, meters); }
@@ -59,7 +65,14 @@ namespace HuesoOxido.Detection
             Target = best;
             InDigRange = best != null && HorizontalDistance <= digReadyRadius;
             _signal = Mathf.Lerp(_signal, raw, 1f - Mathf.Exp(-9f * Time.deltaTime));
-            if (best == null) HorizontalDistance = float.MaxValue;
+            if (best == null) { HorizontalDistance = float.MaxValue; Reading = default; }
+            else
+            {
+                var prof = TargetProfiles.For(best.ItemId);
+                var p = best.transform.position;
+                var t = new DetectorTarget { Seed = best.SiteId != null ? best.SiteId.GetHashCode() : 0, X = p.x, Z = p.z, Depth = best.DepthMeters, Conductivity = prof.conductivity, SizeCm = prof.sizeCm, Orientation = 0.8f };
+                Reading = DetectorModel.Read(DetectorSpec.For(EquipmentClass), Environment, t, head.x, head.z);
+            }
         }
     }
 }

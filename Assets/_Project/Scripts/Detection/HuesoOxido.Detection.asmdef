@@ -2,7 +2,8 @@
   "name": "HuesoOxido.Detection",
   "rootNamespace": "HuesoOxido.Detection",
   "references": [
-    "HuesoOxido.Core"
+    "HuesoOxido.Core",
+    "HuesoOxido.Discovery"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
