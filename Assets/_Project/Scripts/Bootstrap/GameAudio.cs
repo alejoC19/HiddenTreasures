@@ -43,6 +43,8 @@ namespace HuesoOxido.Core
             foreach (SurfaceKind k in System.Enum.GetValues(typeof(SurfaceKind)))
             {
                 var real = k == SurfaceKind.Stone ? stone : sand;          // pasto y tierra: arena (el paquete no trae pasto)
+                if (k == SurfaceKind.Wood || k == SurfaceKind.Gravel || k == SurfaceKind.Mud || k == SurfaceKind.Leaves)
+                { var own = LoadSteps("Step" + k); if (own.Length > 0) real = own; }
                 if (real.Length > 0) { _steps[k] = real; continue; }
                 var arr = new AudioClip[Variants];
                 for (int i = 0; i < Variants; i++) arr[i] = Make("step_" + k + i, ProceduralSounds.Footstep(k, 100 + (int)k * 10 + i));
@@ -172,10 +174,11 @@ namespace HuesoOxido.Core
             if (_stride < step) return;
             _stride = 0f;
             if (_world != null && _world.WaterDepthAt(p.x, p.z) > 0.12f) return;      // en el agua suena el chapoteo (WaterFx), no la pisada
-            var kind = _world != null ? _world.SurfaceAt(p.x, p.z) : SurfaceKind.Grass;
+            var kind = _world != null ? _world.FootstepSurfaceAt(p.x, p.z, _weather != null && _weather.Current == WeatherKind.Rain) : SurfaceKind.Grass;
             var set = _steps[kind];
             float vol = _motor.IsCrouched ? 0.1f : (_motor.IsSprinting ? 0.32f : 0.2f);
-            PlaySfx(set[_rng.Next(set.Length)], vol, 0.93f + (float)_rng.NextDouble() * 0.14f);
+            var prof = SurfaceRules.ProfileOf(kind);
+            PlaySfx(set[_rng.Next(set.Length)], vol * prof.Volume, (0.93f + (float)_rng.NextDouble() * 0.14f) * prof.Pitch);
         }
     }
 }

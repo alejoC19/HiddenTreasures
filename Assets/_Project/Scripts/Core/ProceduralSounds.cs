@@ -2,7 +2,7 @@ using System;
 
 namespace HuesoOxido.Core
 {
-    public enum SurfaceKind { Grass, Dirt, Stone }
+    public enum SurfaceKind { Grass, Dirt, Stone, Wood, Gravel, Mud, Leaves }
 
     /// <summary>
     /// Audio procedural (PCM mono 22 050 Hz, muestras en -1..1) sin archivos: ambiente, pisadas por superficie, pala, cepillo,

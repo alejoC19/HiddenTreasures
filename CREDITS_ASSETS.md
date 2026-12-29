@@ -198,3 +198,7 @@ Normalizados en volumen. Siguen generados por código (provisorios): grillos de 
 Reducidos con `tools/art/prep.mjs` (escala real, LODs, texturas a 512 px). Sin modelo todavia (respaldo provisorio): pottery_shard, relic_gold_tunjo.
 
 Cambios: escalados a tamano real y texturas de color extraidas del propio modelo a `Resources/Art/Animals/Tex` (el importador no leia las incrustadas). Comportamiento propio (`WildlifeSystem`, `WanderBrain`).
+
+### Pisadas por superficie (sonido, CC0)
+Paquete "Different steps on wood, stone, leaves, gravel and mud" (OpenGameArt, licencia CC0): https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud
+Usado en `Resources/Audio/Steps/Step{Mud,Gravel,Wood,Leaves}*`. Madera y hojas aun no se asignan a ningun terreno del mapa (solo grava en la orilla del agua y barro con lluvia).

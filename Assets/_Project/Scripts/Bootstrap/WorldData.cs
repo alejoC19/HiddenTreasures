@@ -33,6 +33,14 @@ namespace HuesoOxido.Core
             return IsSoftGround(x, z) ? SurfaceKind.Dirt : SurfaceKind.Grass;
         }
 
+        /// <summary>Superficie que SUENA bajo los pies (suma orilla de grava y barro con lluvia a la superficie base).</summary>
+        public SurfaceKind FootstepSurfaceAt(float x, float z, bool raining)
+        {
+            float s = WaterSurfaceAt(x, z);
+            bool water = !float.IsNegativeInfinity(s);
+            return SurfaceRules.Footstep(SurfaceAt(x, z), water, water ? s - HeightAt(x, z) : 0f, raining);
+        }
+
         /// <summary>Altura de la superficie del agua en ese punto (rio o lago); -infinito si no hay agua cerca.</summary>
         public float WaterSurfaceAt(float x, float z)
         {
