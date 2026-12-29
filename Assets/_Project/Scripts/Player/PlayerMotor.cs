@@ -40,6 +40,8 @@ namespace HuesoOxido.Player
         public float SpeedMultiplier { get; set; } = 1f;
         /// <summary>Agarre del suelo (barro, grava, piedra mojada): lo fija GroundFeel; independiente del vadeo (SpeedMultiplier).</summary>
         public float GripMultiplier { get; set; } = 1f;
+        /// <summary>Velocidad externa horizontal (m/s), por ejemplo la corriente de un rio; se suma al movimiento propio.</summary>
+        public Vector3 ExternalVelocity { get; set; }
         public bool IsCrouched { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -112,7 +114,7 @@ namespace HuesoOxido.Player
             }
 
             float preVertical = _vertical;
-            _cc.Move((_horizontal + Vector3.up * _vertical) * dt);
+            _cc.Move((_horizontal + ExternalVelocity + Vector3.up * _vertical) * dt);
 
             bool grounded = _cc.isGrounded;
             if (grounded && !_wasGrounded && preVertical < -6f) Landed?.Invoke(-preVertical);

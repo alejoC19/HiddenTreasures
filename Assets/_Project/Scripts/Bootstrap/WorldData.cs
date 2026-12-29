@@ -50,6 +50,17 @@ namespace HuesoOxido.Core
             return best;
         }
 
+        /// <summary>Velocidad (m/s) con la que la corriente del rio empuja a quien esta en el agua en ese punto; cero en lagos y en seco.</summary>
+        public Vector2 CurrentAt(float x, float z)
+        {
+            var r = Field != null ? Field.River : null;
+            if (r == null || r.DistanceTo(x, z, out int seg, out _) > RiverPath.WaterHalfWidth) return Vector2.zero;
+            float exposure = WaterPhysics.CurrentExposure(WaterDepthAt(x, z));
+            if (exposure <= 0f) return Vector2.zero;
+            var f = r.FlowAt(seg); float v = WaterPhysics.FlowSpeed(f.slope) * exposure;
+            return new Vector2(f.dirX * v, f.dirZ * v);
+        }
+
         /// <summary>Profundidad (m) del agua sobre el suelo en ese punto; 0 en seco.</summary>
         public float WaterDepthAt(float x, float z)
         {

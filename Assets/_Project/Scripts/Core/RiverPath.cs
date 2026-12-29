@@ -35,6 +35,18 @@ namespace HuesoOxido.Core
             return (float)Math.Sqrt(best);
         }
 
+        /// <summary>Corriente del rio en ese tramo: direccion (hacia donde baja el agua) y caida por metro. (0,0,0) si el tramo es plano.</summary>
+        public (float dirX, float dirZ, float slope) FlowAt(int seg)
+        {
+            if (Count < 2) return (0f, 0f, 0f);
+            seg = Math.Max(0, Math.Min(seg, Count - 2));
+            float dx = X[seg + 1] - X[seg], dz = Z[seg + 1] - Z[seg], len = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (len < 1e-4f) return (0f, 0f, 0f);
+            float drop = WaterY[seg] - WaterY[seg + 1];
+            float sign = drop >= 0f ? 1f : -1f;                       // el agua baja hacia el extremo mas bajo
+            return (sign * dx / len, sign * dz / len, Math.Abs(drop) / len);
+        }
+
         public float WaterAt(int seg, float t) => WaterY[seg] + (WaterY[Math.Min(seg + 1, Count - 1)] - WaterY[seg]) * t;
 
         /// <summary>

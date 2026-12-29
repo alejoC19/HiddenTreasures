@@ -37,6 +37,12 @@ namespace HuesoOxido.Core
             return Math.Min(3.2f, (depth - 0.12f) * 2.6f);
         }
 
+        /// <summary>Velocidad de la corriente (m/s) segun la caida del cauce: 0.5 en tramos planos, hasta 1.8 en los empinados.</summary>
+        public static float FlowSpeed(float slope) => Math.Max(0.5f, Math.Min(1.8f, 0.5f + slope * 25f));
+
+        /// <summary>Cuanta corriente siente un cuerpo a pie segun la profundidad: nada en seco o con un charco, todo con el agua a las rodillas o mas.</summary>
+        public static float CurrentExposure(float depth) => depth <= 0.2f ? 0f : Math.Min(1f, (depth - 0.2f) / 0.5f);
+
         /// <summary>Cantidad de gotas de un chapoteo segun la velocidad (m/s) con la que se entra al agua.</summary>
         public static int SplashDroplets(float speed) => Math.Max(0, Math.Min(60, (int)(speed * 7f)));
     }

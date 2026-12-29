@@ -64,7 +64,11 @@ namespace HuesoOxido.Core
             Vector3 d = p - _lastP; d.y = 0f; _lastP = p;
             float moved = d.magnitude, speed = Time.deltaTime > 0f ? moved / Time.deltaTime : 0f;
 
-            if (_motor != null) _motor.SpeedMultiplier = WaterPhysics.WadeFactor(depth);
+            if (_motor != null)
+            {
+                _motor.SpeedMultiplier = WaterPhysics.WadeFactor(depth);
+                var cur = _world.CurrentAt(p.x, p.z); _motor.ExternalVelocity = new Vector3(cur.x, 0f, cur.y);
+            }
 
             bool wasIn = _playerDepth > 0.12f, isIn = depth > 0.12f;
             Vector3 surface = new Vector3(p.x, _world.WaterSurfaceAt(p.x, p.z), p.z);
