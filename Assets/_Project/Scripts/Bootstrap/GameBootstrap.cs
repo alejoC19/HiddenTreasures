@@ -117,7 +117,16 @@ namespace HuesoOxido.Core
             systems.AddComponent<FootprintSystem>().Initialize(ctx.Motor, ctx.Player.transform, ctx.World);
             systems.AddComponent<GroundMarks>().Initialize(ctx.World, ctx.Dig, ctx.Vehicle);
             systems.AddComponent<WaterFx>().Initialize(ctx.World, ctx.Player.transform, ctx.Motor, ctx.Vehicle);
-            systems.AddComponent<WildlifeSystem>().Initialize(ctx.World, ctx.Player.transform, s.Clock);
+            systems.AddComponent<WildlifeSystem>().Initialize(ctx.World, ctx.Player.transform, s.Clock, 4242, () =>
+            {
+                var pp = ctx.Player.transform.position;
+                return HearingModel.Level(new NoiseContext
+                {
+                    Moving = ctx.Motor.Speed01 > 0.05f, Sprinting = ctx.Motor.IsSprinting, Crouched = ctx.Motor.IsCrouched, Digging = ctx.Dig.IsDigging,
+                    InVehicle = ctx.Vehicle != null && ctx.Vehicle.HasDriver, Wading = ctx.World.WaterDepthAt(pp.x, pp.z) > 0.12f,
+                    Raining = s.Weather.Current == WeatherKind.Rain, Surface = ctx.World.FootstepSurfaceAt(pp.x, pp.z, s.Weather.Current == WeatherKind.Rain),
+                });
+            });
             ctx.PlayerState = ctx.Player.AddComponent<PlayerStateDriver>();
             systems.AddComponent<GameAudio>().Initialize(ctx.Player.transform, ctx.Motor, ctx.World, s.Clock, s.Weather, ctx.Dig, ctx.PlayerState.Machine, s.Trade);
             ctx.PlayerState.Initialize(ctx.Motor, ctx.Dig, ctx.Character);

@@ -30,8 +30,12 @@ namespace HuesoOxido.Core
         public IEnumerable<Transform> Animals() { foreach (var l in _land) yield return l.T; foreach (var b in _birds) yield return b.T; }
         public int BirdCount => _birds.Count;
 
-        public void Initialize(WorldData world, Transform player, GameClock clock, int seed = 4242)
+        /// <summary>Ruido actual del jugador (<see cref="HearingModel"/>); null = distancia fija de siempre.</summary>
+        System.Func<float> _noise;
+
+        public void Initialize(WorldData world, Transform player, GameClock clock, int seed = 4242, System.Func<float> noise = null)
         {
+            _noise = noise;
             _world = world; _player = player; _clock = clock; _rng = new System.Random(seed);
             var root = new GameObject("Wildlife").transform; root.SetParent(transform, false);
             Vector3 camp = world.CampPosition;
@@ -162,6 +166,7 @@ ApplyTextures(go, asset);
             if (_world == null || _player == null) return;
             float dt = Time.deltaTime; Vector3 pp = _player.position;
             bool day = _clock == null || NightLight.NightFactor(_clock.Hour) < 0.6f;
+            float flee = _noise != null ? HearingModel.FleeDistance(_noise()) : -1f;
 
             foreach (var l in _land)
             {
@@ -170,6 +175,7 @@ ApplyTextures(go, asset);
                 bool near = dd < ActiveDistance * ActiveDistance;
                 if (l.T.gameObject.activeSelf != near) l.T.gameObject.SetActive(near);
                 if (!near) continue;
+                if (flee > 0f && !l.Fleeing) l.Brain.FleeDistance = flee;
                 l.Brain.Update(dt, p.x, p.z, pp.x, pp.z, Allowed);
                 if (l.Brain.Mode != WanderMode.Idle)
                 {
