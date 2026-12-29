@@ -22,6 +22,8 @@ namespace HuesoOxido.Detection
         public string ItemId => itemId;
         public float DepthMeters => depthMeters;
         public float DigSeconds => digSeconds;
+        /// <summary>Cuantos objetos del mismo tipo hay juntos (monedas, clavos...); al excavar salen todos. Sale del sorteo del mundo, no se guarda.</summary>
+        public int GroupCount { get; set; } = 1;
         public bool Excavated { get; private set; }
         /// <summary>Se ubico con el localizador de mano: se excava con menos riesgo de dañar la pieza (solo en esta sesion, no se guarda).</summary>
         public bool Pinpointed { get; set; }

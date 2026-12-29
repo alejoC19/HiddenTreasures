@@ -166,10 +166,14 @@ namespace HuesoOxido.Digging
             _progress = 0f;
             float condition = 0.35f + (float)_rng.NextDouble() * 0.4f;
             condition = Mathf.Max(0.05f, condition - DigTechnique.RollConditionLoss(ActivePlan, _rng));   // la pala puede golpear la pieza
-            var item = ItemInstance.Create(site.ItemId, _rng, condition);
             site.MarkExcavated(true);
             _current = null;
-            FindUnearthed?.Invoke(site, item);
+            int n = Mathf.Clamp(site.GroupCount, 1, 8);
+            for (int i = 0; i < n; i++)
+            {
+                float c = i == 0 ? condition : Mathf.Clamp(condition + ((float)_rng.NextDouble() - 0.5f) * 0.2f, 0.05f, 1f);   // cada pieza del grupo en su propio estado
+                FindUnearthed?.Invoke(site, ItemInstance.Create(site.ItemId, _rng, c));
+            }
         }
     }
 }

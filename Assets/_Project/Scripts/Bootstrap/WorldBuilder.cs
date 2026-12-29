@@ -659,8 +659,8 @@ namespace HuesoOxido.Core
                 if (Vector2.Distance(p, _camp) < 30f || Slope(p) > 24f || RoadDistance(p) < 2.5f || Underwater(p)) continue;
                 if (nearRuins && Mathf.Abs(p.x - _ruins.x) < 9f && Mathf.Abs(p.y - _ruins.y) < 9f) continue;
                 if (TooClose(placed, p, 5f) || NearTree(p, 1.6f)) continue;
-                IItemInfo info; float depth;
-                if (fresh && _bp.IsDefault && TryContextualRoll(srng, p, picks, junk, n, out info, out depth)) { }
+                IItemInfo info; float depth; int group = 1;
+                if (fresh && _bp.IsDefault && TryContextualRoll(srng, p, picks, junk, n, out info, out depth, out group)) { }
                 else
                 {
                     info = fresh ? SiteLoot.Roll(srng, picks, junk) : LootTable.Pick(picks, srng);
@@ -668,7 +668,7 @@ namespace HuesoOxido.Core
                     depth = isJunk ? 0.12f + R(0f, 0.2f) : 0.3f + (int)info.Rarity * 0.12f + R(0f, 0.15f);
                 }
                 bool hint = fresh ? srng.NextDouble() < 0.25 : srng.NextDouble() < 0.5;   // en partidas nuevas la pista no delata el valor
-                Add(root, data, placed, p, info.Id, _bp.SitePrefix + n.ToString("00"), depth, hint);
+                Add(root, data, placed, p, info.Id, _bp.SitePrefix + n.ToString("00"), depth, hint, group);
                 n++;
             }
             if (_bp.IsDefault) PlaceRelics(root, data, placed, items, srng);   // las reliquias de la mision principal solo estan en el bosque
@@ -680,9 +680,9 @@ namespace HuesoOxido.Core
         /// Partidas nuevas del bosque: lo que hay bajo cada señal sale de la tabla de descubrimientos segun el lugar (cerca de las ruinas,
         /// tipo de sitio, epoca, profundidad), no de un sorteo generico. Determinista por (SiteSeed, sitio). Devuelve false si no hay nada plausible.
         /// </summary>
-        bool TryContextualRoll(System.Random srng, Vector2 p, List<IItemInfo> picks, List<IItemInfo> junk, int index, out IItemInfo info, out float depth)
+        bool TryContextualRoll(System.Random srng, Vector2 p, List<IItemInfo> picks, List<IItemInfo> junk, int index, out IItemInfo info, out float depth, out int group)
         {
-            info = null; depth = 0f;
+            info = null; depth = 0f; group = 1;
             _discTable = _discTable ?? DiscoveryTables.ForestRuins();
             float d2 = Vector2.Distance(p, _ruins);
             bool zone = d2 < 22f;
@@ -707,7 +707,7 @@ namespace HuesoOxido.Core
                 foreach (var i in picks) if (i.Id == id) { found = i; break; }
                 if (found == null) foreach (var j in junk) if (j.Id == id) { found = j; break; }
                 if (found == null) continue;
-                info = found; depth = dep; return true;
+                info = found; depth = dep; group = r.Count; return true;
             }
             return false;
         }
@@ -740,7 +740,7 @@ namespace HuesoOxido.Core
         bool TooClose(List<Vector2> l, Vector2 p, float d) { foreach (var q in l) if (Vector2.Distance(q, p) < d) return true; return false; }
         bool NearTree(Vector2 p, float d) { foreach (var q in _treePositions) if (Vector2.Distance(q, p) < d) return true; return false; }
 
-        void Add(Transform root, WorldData data, List<Vector2> placed, Vector2 xz, string itemId, string siteId, float depth, bool hint)
+        void Add(Transform root, WorldData data, List<Vector2> placed, Vector2 xz, string itemId, string siteId, float depth, bool hint, int group = 1)
         {
             var go = new GameObject(siteId);
             go.transform.SetParent(root, false);
@@ -748,6 +748,7 @@ namespace HuesoOxido.Core
             var site = go.AddComponent<BuriedSite>();
             float seconds = 2.8f + depth * 3.2f;
             site.Setup(siteId, ZoneId, itemId, depth, seconds);
+            site.GroupCount = group;
             if (hint) site.ShowHint();
             data.Sites.Add(site);
             placed.Add(xz);
