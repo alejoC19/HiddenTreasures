@@ -157,19 +157,25 @@ namespace HuesoOxido.Core.EditorTools
             // Libreta de campo y tarjeta de hallazgo
             var journal = new GameObject("Journal").AddComponent<JournalView>();
             var hist = HuesoOxido.Discovery.HistoricalCatalog.Default();
+            var matCat = HuesoOxido.Materials.MaterialCatalog.Default();
+            var camp = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Mochila", matCat, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", matCat));
+            foreach (var md in matCat.All) { if (camp.Personal.Total >= 5) break; camp.Personal.Add(md.Id, HuesoOxido.Materials.Grade.Normal, 2); }
+            foreach (var md in matCat.All) { camp.Shared.Add(md.Id, HuesoOxido.Materials.Grade.Good, 3); if (camp.Shared.Total > 12) break; }
             var cdx = new HuesoOxido.Discovery.Codex(hist); var leadBook = new HuesoOxido.Discovery.LeadBook(HuesoOxido.Discovery.LeadCatalog.Default());
             cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "a", ItemId = "iron_nail", Day = 2, Tier = HuesoOxido.Discovery.DiscoveryTier.Common });
             cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "b", ItemId = "bronze_axe", Day = 4, Tier = HuesoOxido.Discovery.DiscoveryTier.Exceptional });
             cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "c", ItemId = "medieval_key", Day = 5, Tier = HuesoOxido.Discovery.DiscoveryTier.Rare });
             cdx.NoteStage("bronze_axe", HuesoOxido.Discovery.ResearchStage.Identified); cdx.NoteStage("iron_nail", HuesoOxido.Discovery.ResearchStage.Cleaned);
             leadBook.Unlock("lead_smith_av"); leadBook.Unlock("lead_roman_road");
-            journal.Initialize(canvas.transform, () => new System.Collections.Generic.List<JournalSite>(), catalog, new QuestManager(), cdx, leadBook, leadBook.Catalog);
+            journal.Initialize(canvas.transform, () => new System.Collections.Generic.List<JournalSite>(), catalog, new QuestManager(), cdx, leadBook, leadBook.Catalog, camp, matCat);
             journal.Open(); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "13_libreta");
             journal.OpenTab(1); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "13b_codice");
             journal.OpenTab(2); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "13c_pistas");
+            journal.OpenTab(3); Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "13f_materiales");
             journal.Close();
             {
                 var wbk = new FindWorkbook(5); var rs = new HuesoOxido.Discovery.ResearchLog(hist); var bench = new HuesoOxido.Discovery.CleaningBench(wbk, rs, cdx);

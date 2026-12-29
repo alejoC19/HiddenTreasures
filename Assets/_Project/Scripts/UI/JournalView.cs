@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using HuesoOxido.Core;
 using HuesoOxido.Discovery;
+using HuesoOxido.Materials;
 
 namespace HuesoOxido.UI
 {
@@ -20,15 +21,17 @@ namespace HuesoOxido.UI
         RectTransform _content;
         Text _summary, _questLine;
         bool _open;
-        enum Tab { Sites, Codex, Leads }
+        enum Tab { Sites, Codex, Leads, Materials }
         Tab _tab = Tab.Sites;
         Codex _codex; LeadBook _leads; LeadCatalog _leadCat;
-        Button _tabSites, _tabCodex, _tabLeads;
+        Button _tabSites, _tabCodex, _tabLeads, _tabMaterials;
+        CampStore _camp; MaterialCatalog _matCat;
 
         public bool IsOpen => _open;
 
-        public void Initialize(Transform canvas, Func<IEnumerable<JournalSite>> sites, IItemLookup lookup, QuestManager quests, Codex codex = null, LeadBook leads = null, LeadCatalog leadCat = null)
+        public void Initialize(Transform canvas, Func<IEnumerable<JournalSite>> sites, IItemLookup lookup, QuestManager quests, Codex codex = null, LeadBook leads = null, LeadCatalog leadCat = null, CampStore camp = null, MaterialCatalog matCat = null)
         {
+            _camp = camp; _matCat = matCat;
             _sites = sites; _lookup = lookup; _quests = quests; _codex = codex; _leads = leads; _leadCat = leadCat;
             var dim = UiFactory.Panel(canvas, "JournalView", new Color(0f, 0f, 0f, 0.6f));
             _root = dim.gameObject;
@@ -57,6 +60,7 @@ namespace HuesoOxido.UI
                 _tabSites = UiFactory.MakeButton(tabs, "Sitios", () => SetTab(Tab.Sites), 150f, 30f, 18);
                 _tabCodex = UiFactory.MakeButton(tabs, "Códice", () => SetTab(Tab.Codex), 150f, 30f, 18);
                 _tabLeads = UiFactory.MakeButton(tabs, "Pistas", () => SetTab(Tab.Leads), 150f, 30f, 18);
+                if (_camp != null) _tabMaterials = UiFactory.MakeButton(tabs, "Materiales", () => SetTab(Tab.Materials), 170f, 30f, 18);
                 UiFactory.Region(list, 0.03f, 0.055f, 0.97f, 0.81f);
             }
             _root.SetActive(false);
@@ -83,8 +87,42 @@ namespace HuesoOxido.UI
             foreach (var e in sum.Finds) Entry(e);
         }
 
+        void RebuildMaterials()
+        {
+            _questLine.text = "";
+            var v = MaterialsPresenter.Build(_camp, _matCat);
+            _summary.text = "MATERIALES · Mochila " + v.PersonalKg.ToString("0.0") + " / " + v.PersonalCapKg.ToString("0") + " kg  ·  Campamento " + v.SharedKg.ToString("0.0") + " kg";
+            UiFactory.Clear(_content);
+            if (v.Rows.Count == 0)
+            {
+                var t = UiFactory.Label(_content, "Todavía no tenés materiales. Al juntar chatarra con el detector, la desarmás y se guardan acá.", 18, UiFactory.Muted, TextAnchor.UpperLeft);
+                t.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f; return;
+            }
+            MaterialGroup? last = null;
+            foreach (var r in v.Rows)
+            {
+                if (last != r.Group) { last = r.Group; Header(MaterialsPresenter.GroupName(r.Group).ToUpperInvariant(), -1, 0); }
+                var row = UiFactory.Row(_content, 46f);
+                var rr = r;
+                var name = UiFactory.RowText(row, "<b>" + r.Name + "</b>  <color=#" + UiFactory.Hex(UiFactory.Muted) + ">(" + MaterialsPresenter.GradeName(r.Grade) + ")</color>", 20);
+                var cnt = UiFactory.Label(row, "Mochila " + r.Personal + "   ·   Campamento " + r.Shared, 18, UiFactory.TextColor, TextAnchor.MiddleRight);
+                cnt.gameObject.AddComponent<LayoutElement>().preferredWidth = 300f;
+                var put = UiFactory.MakeButton(row, "Guardar", () => MoveMaterial(rr, true), 110f, 36f, 17); put.interactable = r.Personal > 0;
+                var take = UiFactory.MakeButton(row, "Retirar", () => MoveMaterial(rr, false), 110f, 36f, 17); take.interactable = r.Shared > 0;
+            }
+        }
+
+        void MoveMaterial(MaterialRow r, bool toCamp)
+        {
+            string op = "ui:" + Guid.NewGuid().ToString("N");
+            if (toCamp) _camp.Deposit(op, r.Id, r.Grade, r.Personal);
+            else _camp.Withdraw(op, r.Id, r.Grade, r.Shared);
+            Rebuild();
+        }
+
         void RebuildCodexTabs()
         {
+            if (_tab == Tab.Materials) { RebuildMaterials(); return; }
             _questLine.text = "";
             bool codexTab = _tab == Tab.Codex;
             _summary.text = codexTab ? "CÓDICE: lo que descubriste y lo que sabés de eso" : "PISTAS: lugares y líneas de investigación";
