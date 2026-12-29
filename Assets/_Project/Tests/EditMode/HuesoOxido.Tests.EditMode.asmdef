@@ -6,6 +6,7 @@
     "HuesoOxido.Inventory",
     "HuesoOxido.Economy",
     "HuesoOxido.Collection",
+    "HuesoOxido.Discovery",
     "HuesoOxido.Survival",
     "HuesoOxido.SaveSystem",
     "UnityEngine.TestRunner",

@@ -1,0 +1,16 @@
+{
+  "name": "HuesoOxido.Discovery",
+  "rootNamespace": "HuesoOxido.Discovery",
+  "references": [
+    "HuesoOxido.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}
