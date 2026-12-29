@@ -196,7 +196,7 @@ namespace HuesoOxido.Core.EditorTools
                 var keyItem = new ItemInstance("k1", "medieval_key", 0.6f); var axeItem = new ItemInstance("k2", "bronze_axe", 0.5f);
                 bp.TryAdd(keyItem); bp.TryAdd(axeItem);
                 var cv = new GameObject("Cleaning").AddComponent<CleaningView>();
-                cv.Initialize(canvas.transform, new CleaningView.Deps { Bench = bench, Backpack = bp, Trunk = tr, Lookup = catalog, Research = rs, Workbook = wbk, Clues = new ClueStore(), HasBrush = () => true, Notify = m => Debug.Log("[HUD] " + m) });
+                cv.Initialize(canvas.transform, new CleaningView.Deps { Bench = bench, Backpack = bp, Trunk = tr, Lookup = catalog, Research = rs, Workbook = wbk, Clues = new HuesoOxido.Discovery.ClueStore(), HasBrush = () => true, Notify = m => Debug.Log("[HUD] " + m) });
                 cv.Open(); Canvas.ForceUpdateCanvases();
                 Shot(cam, outDir, "13d_limpieza_vacia");
                 var f = typeof(CleaningView).GetMethod("Select", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); f.Invoke(cv, new object[] { keyItem });
