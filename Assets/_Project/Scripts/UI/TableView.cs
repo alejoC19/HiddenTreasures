@@ -305,10 +305,11 @@ namespace HuesoOxido.UI
             var name = UiFactory.Label(_detail, c.Name, 28, UiFactory.Accent, TextAnchor.MiddleCenter, FontStyle.Bold);
             UiFactory.Region(name.rectTransform, 0.04f, 0.62f, 0.96f, 0.71f);
             var desc = UiFactory.Label(_detail, c.Description, 18, UiFactory.TextColor, TextAnchor.UpperCenter);
-            UiFactory.Region(desc.rectTransform, 0.06f, 0.46f, 0.94f, 0.62f);
+            bool hasAlt = c.AltLabel != null;
+            UiFactory.Region(desc.rectTransform, 0.06f, hasAlt ? 0.52f : 0.46f, 0.94f, 0.62f);
 
             // Requisitos: una linea por cada uno, con el circulo verde o rojo del kit
-            float y = 0.44f;
+            float y = hasAlt ? 0.50f : 0.44f;
             if (c.Reqs.Count > 0)
             {
                 var head = UiFactory.Label(_detail, "Pide", 16, UiFactory.Muted, TextAnchor.MiddleLeft);
@@ -324,7 +325,7 @@ namespace HuesoOxido.UI
                     y -= 0.048f;
                 }
             }
-            if (c.Preview.Count > 0)
+            if (c.Preview.Count > 0 && !hasAlt)
             {
                 y -= 0.01f;
                 var head = UiFactory.Label(_detail, "Mejora", 16, UiFactory.Muted, TextAnchor.MiddleLeft);
@@ -341,9 +342,21 @@ namespace HuesoOxido.UI
             var act = c.Act;
             var b = UiFactory.MakeButton(_detail, c.ButtonLabel, () => { if (act != null) act(); MarkDirty(); }, 100f, 56f, 21);
             Destroy(b.GetComponent<LayoutElement>());
-            UiFactory.Region(b.GetComponent<RectTransform>(), 0.06f, 0.03f, 0.94f, 0.13f);
+            UiFactory.Region(b.GetComponent<RectTransform>(), 0.06f, 0.03f, 0.94f, hasAlt ? 0.11f : 0.13f);
             b.interactable = c.CanAct;
             if (c.CanAct) UiFactory.SetStyle(b, ButtonStyle.Green);
+            if (c.AltLabel != null)
+            {
+                var alt = c.AltAct;
+                var ab = UiFactory.MakeButton(_detail, c.AltLabel, () => { if (alt != null) alt(); MarkDirty(); }, 100f, 48f, 18);
+                Destroy(ab.GetComponent<LayoutElement>());
+                UiFactory.Region(ab.GetComponent<RectTransform>(), 0.06f, 0.12f, 0.94f, 0.19f);
+                ab.interactable = c.AltCanAct;
+                if (c.AltCanAct) UiFactory.SetStyle(ab, ButtonStyle.Green);
+                var det = UiFactory.Label(_detail, c.AltDetail ?? "", 15, c.AltCanAct ? UiFactory.Good : UiFactory.Muted, TextAnchor.UpperCenter);
+                det.horizontalOverflow = HorizontalWrapMode.Wrap; det.verticalOverflow = VerticalWrapMode.Truncate;
+                UiFactory.Region(det.rectTransform, 0.05f, 0.195f, 0.95f, 0.27f);
+            }
         }
     }
 }

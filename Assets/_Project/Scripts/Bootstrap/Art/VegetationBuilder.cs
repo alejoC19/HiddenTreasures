@@ -232,7 +232,8 @@ namespace HuesoOxido.Core
                     if (m == null) continue;
                     float y = _field.HeightAt(x, z);
                     float sc = Rnd(0.8f, 1.3f);
-                    ArtScatter.Spawn(m, root, new Vector3(x, y - 0.04f, z), Quaternion.Euler(Rnd(-3f, 3f), Rnd(0f, 360f), Rnd(-3f, 3f)), sc);
+                    var go = ArtScatter.Spawn(m, root, new Vector3(x, y - 0.04f, z), Quaternion.Euler(Rnd(-3f, 3f), Rnd(0f, 360f), Rnd(-3f, 3f)), sc);
+                    if (log && go != null) go.AddComponent<WoodLog>().Id = WoodLog.IdFor(go.transform.position);
                     placed++;
                 }
                 return;

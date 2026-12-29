@@ -28,6 +28,7 @@ namespace HuesoOxido.SaveSystem
         public FindWorkbook Workbook;
         public ContractBoard Contracts;
         public HuesoOxido.Materials.CampStore Materials;
+        public HuesoOxido.Materials.WoodSupply Wood;
         public HuesoOxido.Discovery.Codex Codex;
         public HuesoOxido.Discovery.ResearchLog Research;
         public HuesoOxido.Discovery.LeadBook Leads;
@@ -87,6 +88,7 @@ namespace HuesoOxido.SaveSystem
                 }
                 data.Codex = cx;
             }
+            if (s.Wood != null) foreach (var w in s.Wood.Snapshot()) data.WoodTaken.Add(new MaterialEntryDto { Id = w.id, Amount = w.day });
             if (s.Materials != null)
             {
                 data.Materials = new MaterialsDto { Has = true };
@@ -169,6 +171,11 @@ namespace HuesoOxido.SaveSystem
                     else s.Leads.Restore(null, null, null);
                 }
                 if (!(cx != null && cx.Has)) { s.Codex.Restore(null, null); s.Research?.Restore(null); }
+            }
+            if (s.Wood != null)
+            {
+                var rows = new List<(string, int)>(); if (data.WoodTaken != null) foreach (var w in data.WoodTaken) if (w != null) rows.Add((w.Id, w.Amount));
+                s.Wood.Restore(rows);
             }
             if (s.Materials != null)
             {

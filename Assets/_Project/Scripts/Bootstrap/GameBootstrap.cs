@@ -308,7 +308,7 @@ var gameAudio = systems.AddComponent<GameAudio>();
             var table = uiGo.AddComponent<TableView>();
             table.Initialize(canvas, new TableView.Deps
             {
-                Model = new HuesoOxido.Economy.TableModel(s.Progress, s.Pack, s.Home, s.Upgrades, s.Wallet),
+                Model = new HuesoOxido.Economy.TableModel(s.Progress, s.Pack, s.Home, s.Upgrades, s.Wallet) { HomeMaterials = s.HomeMats },
                 Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet, Belt = s.Belt, OpenCleaning = () => ctx.Ui.OpenCleaning(),
             });
             var tutorialView = uiGo.AddComponent<TutorialView>();

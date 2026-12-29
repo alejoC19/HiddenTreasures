@@ -69,6 +69,7 @@ namespace HuesoOxido.SaveSystem
         public NeedsDto Needs = new NeedsDto();
         public LoadoutDto Loadout = new LoadoutDto();
         public CodexDto Codex = new CodexDto();               // v2; guardados v1 se migran desde Collection
+        public List<MaterialEntryDto> WoodTaken = new List<MaterialEntryDto>();   // troncos ya juntados (Id) y dia (Amount); viejos: vacio
         public MaterialsDto Materials = new MaterialsDto();   // guardados viejos: vacio
         public List<FindStateDto> FindStates = new List<FindStateDto>();
         public ContractsDto Contracts = new ContractsDto();
@@ -145,6 +146,7 @@ namespace HuesoOxido.SaveSystem
                 data.Codex.Has = true;
             }
             if (data.Materials == null) data.Materials = new MaterialsDto();
+            if (data.WoodTaken == null) data.WoodTaken = new List<MaterialEntryDto>();
             if (data.Materials.Personal == null) data.Materials.Personal = new List<MaterialEntryDto>();
             if (data.Materials.Camp == null) data.Materials.Camp = new List<MaterialEntryDto>();
             if (data.Tools.Kinds == null) data.Tools.Kinds = new List<string>();

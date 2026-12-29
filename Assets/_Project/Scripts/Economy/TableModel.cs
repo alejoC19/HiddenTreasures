@@ -20,6 +20,8 @@ namespace HuesoOxido.Economy
         public string ButtonLabel;
         public bool CanAct;
         public Func<bool> Act;
+        /// <summary>Segunda forma de pagar (materiales): texto del boton, detalle, si se puede y la accion. null = no hay.</summary>
+        public string AltLabel, AltDetail; public bool AltCanAct; public Func<bool> AltAct;
     }
 
     /// <summary>Arma las tarjetas de cada pagina de la mesa a partir de los servicios (nivel, mochilas, mejoras, casa).</summary>
@@ -28,6 +30,7 @@ namespace HuesoOxido.Economy
         readonly PlayerProgress _progress;
         readonly BackpackService _pack;
         readonly HomeService _home;
+        public IHomeMaterials HomeMaterials { get; set; }
         readonly UpgradeService _upgrades;
         readonly Wallet _wallet;
 
@@ -175,6 +178,7 @@ namespace HuesoOxido.Economy
                 int idx = int.Parse(r.Id);
                 var c = new TableCard { Id = "stage" + idx, Name = r.Name, Icon = StageIcon(idx), Description = r.Description, Subtitle = "Casa", Price = r.State == HomeState.Owned ? "" : Money(r.Cost) };
                 Fill(c, r, idx == _home.Stage, () => _home.BuyNextStage());
+                if (r.State != HomeState.Owned && idx == _home.Stage + 1) AddAlt(c, "stage" + idx, r.Cost, () => _home.CanBuyNextStageWithMaterials(HomeMaterials), () => _home.BuyNextStageWithMaterials(HomeMaterials));
                 if (r.State != HomeState.Owned) c.Preview.Add("Casa  " + _home.CurrentStage.Name + "  →  " + r.Name);
                 list.Add(c);
             }
@@ -183,9 +187,18 @@ namespace HuesoOxido.Economy
                 string id = r.Id;
                 var c = new TableCard { Id = id, Name = r.Name, Icon = FeatureIcon(id), Description = r.Description, Subtitle = "Mejora", Price = r.State == HomeState.Owned ? "" : Money(r.Cost) };
                 Fill(c, r, false, () => _home.BuyFeature(id));
+                if (r.State != HomeState.Owned && r.State != HomeState.NeedsStage) AddAlt(c, id, r.Cost, () => _home.CanBuyFeatureWithMaterials(id, HomeMaterials), () => _home.BuyFeatureWithMaterials(id, HomeMaterials));
                 list.Add(c);
             }
             return list;
+        }
+
+        void AddAlt(TableCard c, string id, int cost, Func<bool> can, Func<bool> act)
+        {
+            if (HomeMaterials == null || !HomeMaterials.HasRecipe(id)) return;
+            c.AltLabel = "Con materiales  " + Money(HomeService.DiscountedCost(cost));
+            c.AltDetail = HomeMaterials.Describe(id);
+            c.AltCanAct = can(); c.AltAct = act;
         }
 
         void Fill(TableCard c, HomeRow r, bool current, Func<bool> buy)

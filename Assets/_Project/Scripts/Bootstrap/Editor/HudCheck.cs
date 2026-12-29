@@ -126,11 +126,14 @@ namespace HuesoOxido.Core.EditorTools
             var progress = new PlayerProgress(); progress.Restore(PlayerProgress.XpForLevel(4), 2);
             var pack = new BackpackService(progress, wallet); pack.Restore(1);
             var home = new HomeService(progress, wallet);
+            var matCat = HuesoOxido.Materials.MaterialCatalog.Default();
+            var camp = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Mochila", matCat, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", matCat));
+            var homeMats = new HuesoOxido.Materials.HomeMaterials(camp, matCat);
             var upgrades = new UpgradeService(DefaultUpgrades.Create());
             var table = new GameObject("Table").AddComponent<TableView>();
             table.Initialize(canvas.transform, new TableView.Deps
             {
-                Model = new TableModel(progress, pack, home, upgrades, wallet), Progress = progress, Pack = pack, Home = home, Upgrades = upgrades, Wallet = wallet, Belt = new ToolBelt(loadout),
+                Model = new TableModel(progress, pack, home, upgrades, wallet) { HomeMaterials = homeMats }, Progress = progress, Pack = pack, Home = home, Upgrades = upgrades, Wallet = wallet, Belt = new ToolBelt(loadout),
             });
             table.Preview(TablePage.Character); Canvas.ForceUpdateCanvases(); table.RenderPortrait(); Shot(cam, outDir, "06b_mesa_personaje");
             table.Preview(TablePage.Level); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "07_mesa_nivel");
@@ -138,11 +141,11 @@ namespace HuesoOxido.Core.EditorTools
             table.Preview(TablePage.Upgrades); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "09_mesa_mejoras");
             progress.Restore(PlayerProgress.XpForLevel(4)); wallet.Add(600);
             table.Preview(TablePage.Home); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "10_mesa_casa");
+            camp.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 12); camp.Shared.Add("nails", HuesoOxido.Materials.Grade.Normal, 12); camp.Shared.Add("sheet_metal", HuesoOxido.Materials.Grade.Normal, 4);
+            table.Preview(TablePage.Home); Canvas.ForceUpdateCanvases(); Shot(cam, outDir, "10b_mesa_casa_materiales");
             table.Close();
 
             // Mostrador
-            var matCat = HuesoOxido.Materials.MaterialCatalog.Default();
-            var camp = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Mochila", matCat, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", matCat));
             foreach (var md in matCat.All) { if (camp.Personal.Total >= 5) break; camp.Personal.Add(md.Id, HuesoOxido.Materials.Grade.Normal, 2); }
             foreach (var md in matCat.All) { camp.Shared.Add(md.Id, HuesoOxido.Materials.Grade.Good, 3); if (camp.Shared.Total > 12) break; }
             var lo = Loadout.GameStart(); var tbelt = new ToolBelt(lo); var toolShop = new ToolShop(lo, tbelt, wallet);

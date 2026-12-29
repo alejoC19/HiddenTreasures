@@ -3,7 +3,8 @@
   "rootNamespace": "HuesoOxido.Materials",
   "references": [
     "HuesoOxido.Core",
-    "HuesoOxido.Inventory"
+    "HuesoOxido.Inventory",
+    "HuesoOxido.Economy"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

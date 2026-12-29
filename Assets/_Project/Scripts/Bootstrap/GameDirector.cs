@@ -161,6 +161,21 @@ namespace HuesoOxido.Core
             box.isTrigger = true;
             box.size = new Vector3(2.2f, 1.6f, 1.2f);
             Add(trunk.transform, () => "Baúl: guardar la mochila (" + _s.Backpack.Items.Count + " objetos)", _ => DepositAll());
+            WireWoodLogs();
+        }
+
+        /// <summary>Los troncos caidos del mundo dan madera recuperable (se juntan una vez y vuelven a tener a los pocos dias).</summary>
+        void WireWoodLogs()
+        {
+            foreach (var log in UnityEngine.Object.FindObjectsByType<WoodLog>(FindObjectsSortMode.None))
+            {
+                string id = log.Id;
+                Add(log.transform, () => _s.Wood.Available(id, _s.Clock.Day) ? "Juntar madera (" + _s.Wood.Peek(id, _s.Clock.Day) + ")" : "Ya no queda madera útil", _ =>
+                {
+                    int got = _s.Wood.Gather(id, _s.Clock.Day, _s.Materials.Personal);
+                    _s.Notifier.Post(got > 0 ? "Juntaste " + got + " de madera recuperable." : "No llevás más peso: dejá cosas en el campamento.");
+                });
+            }
         }
 
         void Add(Transform t, Func<string> prompt, Action<GameObject> action)

@@ -19,6 +19,15 @@ namespace HuesoOxido.Economy
         public int Cost, MinLevel, MinStage;
     }
 
+    /// <summary>Pago en materiales para la casa (lo implementa el modulo de materiales; la economia no depende de el).</summary>
+    public interface IHomeMaterials
+    {
+        bool HasRecipe(string id);
+        bool CanAfford(string id);
+        string Describe(string id);
+        bool Pay(string id);
+    }
+
     public enum HomeState { Owned, Available, NeedsLevel, NeedsStage, NeedsMoney, Later }
 
     public sealed class HomeRow
@@ -98,6 +107,39 @@ namespace HuesoOxido.Economy
             var rows = new List<HomeRow>();
             foreach (var d in HomeCatalog.Features) rows.Add(new HomeRow { Id = d.Id, Name = d.Name, Description = d.Description, Cost = d.Cost, MinLevel = d.MinLevel, MinStage = d.MinStage, State = FeatureState(d.Id) });
             return rows;
+        }
+
+        public const float MaterialDiscount = 0.5f;
+        public static int DiscountedCost(int cost) => (int)Math.Round(cost * (1f - MaterialDiscount));
+
+        bool StageReadyIgnoringMoney(int index) => index == Stage + 1 && _progress.Level >= HomeCatalog.Stages[index].MinLevel;
+        bool FeatureReadyIgnoringMoney(string id) { var d = Find(id); return d != null && !_features.Contains(id) && Stage >= d.MinStage && _progress.Level >= d.MinLevel; }
+
+        public bool CanBuyNextStageWithMaterials(IHomeMaterials m)
+        {
+            var next = NextStage; if (next == null || m == null || !StageReadyIgnoringMoney(next.Index)) return false;
+            return _wallet.Money >= DiscountedCost(next.Cost) && m.CanAfford("stage" + next.Index);
+        }
+
+        public bool CanBuyFeatureWithMaterials(string id, IHomeMaterials m)
+            => m != null && FeatureReadyIgnoringMoney(id) && _wallet.Money >= DiscountedCost(Find(id).Cost) && m.CanAfford(id);
+
+        /// <summary>Compra la siguiente etapa pagando los materiales y la mitad del dinero. Si algo falla, no se cobra nada.</summary>
+        public bool BuyNextStageWithMaterials(IHomeMaterials m)
+        {
+            if (!CanBuyNextStageWithMaterials(m)) return false;
+            var next = NextStage;
+            if (!m.Pay("stage" + next.Index)) return false;
+            if (!_wallet.TrySpend(DiscountedCost(next.Cost))) return false;
+            Stage = next.Index; Changed?.Invoke(); return true;
+        }
+
+        public bool BuyFeatureWithMaterials(string id, IHomeMaterials m)
+        {
+            if (!CanBuyFeatureWithMaterials(id, m)) return false;
+            if (!m.Pay(id)) return false;
+            if (!_wallet.TrySpend(DiscountedCost(Find(id).Cost))) return false;
+            _features.Add(id); Changed?.Invoke(); return true;
         }
 
         public bool BuyNextStage()
