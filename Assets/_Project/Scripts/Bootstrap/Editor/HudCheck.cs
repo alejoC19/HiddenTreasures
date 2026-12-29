@@ -141,26 +141,34 @@ namespace HuesoOxido.Core.EditorTools
             table.Close();
 
             // Mostrador
+            var matCat = HuesoOxido.Materials.MaterialCatalog.Default();
+            var camp = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Mochila", matCat, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", matCat));
+            foreach (var md in matCat.All) { if (camp.Personal.Total >= 5) break; camp.Personal.Add(md.Id, HuesoOxido.Materials.Grade.Normal, 2); }
+            foreach (var md in matCat.All) { camp.Shared.Add(md.Id, HuesoOxido.Materials.Grade.Good, 3); if (camp.Shared.Total > 12) break; }
+            var lo = Loadout.GameStart(); var tbelt = new ToolBelt(lo); var toolShop = new ToolShop(lo, tbelt, wallet);
+            for (int w = 0; w < 40; w++) tbelt.WearFromDig(EquipmentKind.Shovel, SoilKind.Rocky);
+            camp.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 2);
+            var matRepair = new HuesoOxido.Materials.MaterialRepair(camp, tbelt, matCat);
             var shop = new GameObject("Shop").AddComponent<ShopView>();
             shop.Initialize(canvas.transform, new ShopView.Deps
             {
                 Trade = trade, Upgrades = upgrades, Permits = new PermitService(PermitService.ForBiomes()), Collection = coll, Wallet = wallet, Home = new HomeService(progress, wallet),
                 Lookup = catalog, AllItems = new System.Collections.Generic.List<IItemInfo>(), Backpack = packModel, Trunk = trunkModel,
                 CurrentBiome = () => Biomes.ForestId, Travel = _ => { }, GetSensitivity = () => 1f, SetSensitivity = _ => { },
+                Tools = toolShop, MatRepair = matRepair, MatCatalog = matCat,
             });
             shop.PreviewCounter(1); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "11_mostrador_restaurar_bloqueado");
             shop.PreviewCounter(0); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "12_mostrador_vender");
+            shop.PreviewCounter(2); Canvas.ForceUpdateCanvases();
+            Canvas.ForceUpdateCanvases(); foreach (var sr in canvas.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(false)) { UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content); sr.verticalNormalizedPosition = 0f; } Canvas.ForceUpdateCanvases();
+            Shot(cam, outDir, "12b_mostrador_equipo_reparar");
             shop.Close();
 
             // Libreta de campo y tarjeta de hallazgo
             var journal = new GameObject("Journal").AddComponent<JournalView>();
             var hist = HuesoOxido.Discovery.HistoricalCatalog.Default();
-            var matCat = HuesoOxido.Materials.MaterialCatalog.Default();
-            var camp = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Mochila", matCat, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", matCat));
-            foreach (var md in matCat.All) { if (camp.Personal.Total >= 5) break; camp.Personal.Add(md.Id, HuesoOxido.Materials.Grade.Normal, 2); }
-            foreach (var md in matCat.All) { camp.Shared.Add(md.Id, HuesoOxido.Materials.Grade.Good, 3); if (camp.Shared.Total > 12) break; }
             var cdx = new HuesoOxido.Discovery.Codex(hist); var leadBook = new HuesoOxido.Discovery.LeadBook(HuesoOxido.Discovery.LeadCatalog.Default());
             cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "a", ItemId = "iron_nail", Day = 2, Tier = HuesoOxido.Discovery.DiscoveryTier.Common });
             cdx.Register(new HuesoOxido.Discovery.CodexFind { Uid = "b", ItemId = "bronze_axe", Day = 4, Tier = HuesoOxido.Discovery.DiscoveryTier.Exceptional });

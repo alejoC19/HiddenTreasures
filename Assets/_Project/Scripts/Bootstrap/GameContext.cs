@@ -50,6 +50,7 @@ namespace HuesoOxido.Core
         /// <summary>Materiales apilables: reserva personal (con tope de peso) y compartida del campamento. Solo persistencia por ahora (D2).</summary>
         public readonly HuesoOxido.Materials.MaterialCatalog MaterialCatalog = HuesoOxido.Materials.MaterialCatalog.Default();
         public readonly HuesoOxido.Materials.CampStore Materials;
+        public HuesoOxido.Materials.MaterialRepair MatRepair;
         /// <summary>Codice de expedicion y registro de investigacion (D6): solo persistencia por ahora.</summary>
         public readonly HuesoOxido.Discovery.HistoricalCatalog Historical = HuesoOxido.Discovery.HistoricalCatalog.Default();
         public readonly FindWorkbook Workbook;
@@ -79,6 +80,7 @@ namespace HuesoOxido.Core
             Trunk.SetMaxSlots(36);
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
+            MatRepair = new HuesoOxido.Materials.MaterialRepair(Materials, Belt, MaterialCatalog);
             Workbook = new FindWorkbook(seed);
             Codex = new HuesoOxido.Discovery.Codex(Historical); Research = new HuesoOxido.Discovery.ResearchLog(Historical); Research.LeadUnlocked += id => Leads.Unlock(id); Bench = new HuesoOxido.Discovery.CleaningBench(Workbook, Research, Codex);
             Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Materiales", MaterialCatalog, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", MaterialCatalog));

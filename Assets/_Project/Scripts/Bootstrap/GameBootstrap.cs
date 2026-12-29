@@ -249,7 +249,7 @@ var gameAudio = systems.AddComponent<GameAudio>();
             var shop = uiGo.AddComponent<ShopView>();
             shop.Initialize(canvas, new ShopView.Deps
             {
-                Tools = s.Tools, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
+                Tools = s.Tools, MatRepair = s.MatRepair, MatCatalog = s.MaterialCatalog, Trade = s.Trade, Upgrades = s.Upgrades, Permits = s.Permits, Collection = s.Collection, Wallet = s.Wallet,
                 Lookup = s.Catalog, AllItems = allItems, Backpack = s.Backpack, Trunk = s.Trunk, Session = director.Session,
                 CurrentBiome = () => ctx.World.Biome.Id, Travel = director.Session.TravelTo,
                 GetSensitivity = () => ctx.Look.Sensitivity,

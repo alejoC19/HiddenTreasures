@@ -23,7 +23,7 @@ namespace HuesoOxido.UI
         public sealed class Deps
         {
             public TradingService Trade; public UpgradeService Upgrades; public PermitService Permits;
-            public CollectionLog Collection; public Wallet Wallet; public IItemLookup Lookup;
+            public CollectionLog Collection; public Wallet Wallet; public IItemLookup Lookup; public HuesoOxido.Materials.MaterialRepair MatRepair; public HuesoOxido.Materials.MaterialCatalog MatCatalog;
             public IReadOnlyList<IItemInfo> AllItems;
             public InventoryModel Backpack; public InventoryModel Trunk;
             public ISessionActions Session;
@@ -230,6 +230,17 @@ namespace HuesoOxido.UI
                     UiFactory.RowText(row, "<b>" + r.Name + "</b>  desgaste " + Mathf.RoundToInt((1f - r.Durability) * 100f) + "%", 20);
                     var b = UiFactory.MakeButton(row, "Reparar  $" + r.Cost, () => _d.Tools.Repair(kind), 170f, 42f, 18);
                     b.interactable = r.CanPay;
+                    if (_d.MatRepair != null)
+                    {
+                        var q = _d.MatRepair.Quote(kind);
+                        if (q.Needed)
+                        {
+                            var mb = UiFactory.MakeButton(row, "Con materiales:\n<size=14>" + HuesoOxido.Materials.MaterialRepair.Describe(q, _d.MatCatalog) + "</size>",
+                                                          () => { _d.MatRepair.Repair("repair:" + System.Guid.NewGuid().ToString("N"), kind); MarkDirty(); }, 300f, 46f, 17);
+                            mb.interactable = q.CanAfford;
+                            UiFactory.SetStyle(mb, q.CanAfford ? ButtonStyle.Green : ButtonStyle.Grey);
+                        }
+                    }
                 }
             }
         }
