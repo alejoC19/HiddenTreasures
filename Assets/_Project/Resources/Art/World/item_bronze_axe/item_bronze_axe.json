@@ -1,0 +1,35 @@
+{
+ "name": "item_bronze_axe",
+ "height": 0.1751752071920019,
+ "size": [
+  0.14399966886076548,
+  0.1751752071920019,
+  0.3
+ ],
+ "materials": [
+  {
+   "name": "Scene___Root",
+   "diff": "item_bronze_axe_Scene___Root_diff.png",
+   "nor": "item_bronze_axe_Scene___Root_nor.png",
+   "mr": "item_bronze_axe_Scene___Root_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 6239,
+   "ratio": 0.4
+  }
+ ]
+}

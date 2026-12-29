@@ -169,7 +169,7 @@ namespace HuesoOxido.Core
             string rarity = info != null ? RarityStyle.NameOf(info.Rarity) : "";
             string tail = res.IsDuplicate ? "duplicado" : "¡nueva en tu colección!";
             bool isRelic = item.DefinitionId != null && item.DefinitionId.StartsWith(QuestManager.RelicPrefix, StringComparison.Ordinal);
-            FindReveal.Spawn(site.transform.position, info != null ? info.Rarity : Rarity.Common, isRelic);
+            FindReveal.Spawn(site.transform.position, info != null ? info.Rarity : Rarity.Common, isRelic, item.DefinitionId, _c.Player.transform);
             if (info != null) _pendingCard = FindPresentation.BuildCard(info, _s.Trade.PriceOf(item), !res.IsDuplicate);
             string msg = "¡Hallazgo! <color=#" + color + ">" + name + "</color> (" + rarity + ") · " + tail;
 

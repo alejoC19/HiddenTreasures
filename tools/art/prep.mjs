@@ -61,7 +61,10 @@ if (process.env.PREP_BEND_R) {
 // 2) Normalizar: centro XZ, base y=0, escala a altura objetivo (con PREP_KEEP_FRAME=1 se deja el marco original: sirve para piezas que se mueven por separado).
 let mn = [1e12, 1e12, 1e12], mx = [-1e12, -1e12, -1e12];
 for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], g.pos[i+a]); mx[a] = Math.max(mx[a], g.pos[i+a]); }
-const srcH = mx[1] - mn[1]; const s = targetHeight > 0 ? targetHeight / srcH : 1;
+const srcH = mx[1] - mn[1];
+// altura > 0: la altura (eje Y) pasa a esa medida. altura < 0: la dimension MAS LARGA pasa a |altura| (piezas chatas como puntas de flecha o monedas).
+const srcMax = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]);
+const s = targetHeight > 0 ? targetHeight / srcH : (targetHeight < 0 ? -targetHeight / srcMax : 1);
 const keep = !!process.env.PREP_KEEP_FRAME;
 const cx = keep ? 0 : (mn[0] + mx[0]) / 2, cz = keep ? 0 : (mn[2] + mx[2]) / 2, baseY = keep ? 0 : mn[1];
 for (const g of groups.values()) for (let i = 0; i < g.pos.length; i += 3) { g.pos[i] = (g.pos[i] - cx) * s; g.pos[i+1] = (g.pos[i+1] - baseY) * s; g.pos[i+2] = (g.pos[i+2] - cz) * s; }

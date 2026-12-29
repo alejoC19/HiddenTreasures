@@ -1,0 +1,35 @@
+{
+ "name": "item_trilobite_slab",
+ "height": 0.22,
+ "size": [
+  0.15871847844196776,
+  0.22,
+  0.02619363998861635
+ ],
+ "materials": [
+  {
+   "name": "Material_62",
+   "diff": "item_trilobite_slab_Material_62_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.9381616368038065
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 244,
+   "ratio": 1
+  }
+ ]
+}

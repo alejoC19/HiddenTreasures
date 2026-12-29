@@ -20,8 +20,11 @@ namespace HuesoOxido.Core
         float _riseHeight;
         Color _color;
 
-        public static void Spawn(Vector3 groundPos, Rarity rarity, bool relicCube)
+        public static void Spawn(Vector3 groundPos, Rarity rarity, bool relicCube, string itemId = null, Transform hand = null)
         {
+            // Si la pieza tiene modelo 3D real, sale del pozo con fisica (rebota y cae) y vuela a la mano; el cubo dorado queda solo de respaldo.
+            float hold = relicCube ? PlayerStateMachine.PickUpSeconds + PlayerStateMachine.CleanSeconds : PlayerStateMachine.PickUpSeconds + 0.3f;
+            if (FindPop.Spawn(itemId, groundPos, hand, hold)) relicCube = false;
             var go = new GameObject("FindReveal");
             go.transform.position = groundPos;
             var fx = go.AddComponent<FindReveal>();

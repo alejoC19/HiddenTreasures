@@ -1,0 +1,35 @@
+{
+ "name": "item_relic_jade_pendant",
+ "height": 0.01565481291128152,
+ "size": [
+  0.15999997391775175,
+  0.01565481291128152,
+  0.16
+ ],
+ "materials": [
+  {
+   "name": "Test",
+   "diff": "item_relic_jade_pendant_Test_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.76
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 4479,
+   "ratio": 0.4
+  }
+ ]
+}

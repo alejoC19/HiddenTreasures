@@ -1,0 +1,52 @@
+{
+ "name": "item_golden_torc",
+ "height": 0.20007454468859073,
+ "size": [
+  0.24000000000000002,
+  0.20007454468859073,
+  0.23999998803846756
+ ],
+ "materials": [
+  {
+   "name": "TT_checker_2048x2048_UV_GRID",
+   "diff": "item_golden_torc_TT_checker_2048x2048_UV_GRID_diff.png",
+   "nor": "item_golden_torc_TT_checker_2048x2048_UV_GRID_nor.png",
+   "mr": "item_golden_torc_TT_checker_2048x2048_UV_GRID_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.8152405797808145
+  },
+  {
+   "name": "lock__0",
+   "diff": "item_golden_torc_lock__0_diff.png",
+   "nor": "item_golden_torc_lock__0_nor.png",
+   "mr": "item_golden_torc_lock__0_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.7847642964245224
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 964,
+   "ratio": 1
+  }
+ ]
+}

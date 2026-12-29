@@ -23,6 +23,9 @@ namespace HuesoOxido.Core
         ParticleSystem _puff;
         MaterialPropertyBlock _mpb;
         Mark _active; Vector3 _lastTrack; bool _lastLeft;
+        // Tierra removida: montoncito junto al pozo y labio levantado alrededor. Crecen con el progreso del cavado y se asientan al final de su vida.
+        sealed class Mound { public Transform Root, Heap, Rim; public float Born; public bool Used; public float Growth; }
+        Mound[] _mounds; int _nextMound; Mound _activeMound; Mesh[] _heapMeshes; Mesh _rimMesh; Material _soilMat;
         static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public void Initialize(WorldData world, DigController dig, VehicleController vehicle)
@@ -34,6 +37,7 @@ namespace HuesoOxido.Core
             var root = new GameObject("GroundMarks").transform; root.SetParent(transform, false);
             _holes = Pool(root, MaxHoles, _holeMat); _tracks = Pool(root, MaxTracks, _trackMat);
             BuildPuff(root);
+            BuildMounds(root);
             if (dig != null) { dig.Stroke += OnStroke; dig.FindUnearthed += (_, __) => Burst(_lastStroke + Vector3.up * 0.05f, 26); dig.DigCancelled += _ => _active = null; }
         }
 
@@ -128,6 +132,9 @@ namespace HuesoOxido.Core
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
+            // Fisica de la tierra: los terrones chocan con el suelo, rebotan un poco y se frenan (colision contra el mundo).
+            var cl = _puff.collision; cl.enabled = true; cl.type = ParticleSystemCollisionType.World; cl.mode = ParticleSystemCollisionMode.Collision3D;
+            cl.bounce = 0.18f; cl.dampen = 0.55f; cl.lifetimeLoss = 0.25f; cl.quality = ParticleSystemCollisionQuality.Medium; cl.radiusScale = 0.6f;
             var r = _puff.GetComponent<ParticleSystemRenderer>();
             var soil = Resources.Load<Texture2D>("Art/Textures/forest_floor_diff");
             r.sharedMaterial = new Material(MaterialUtil.ParticleShader()) { mainTexture = soil, color = Color.white, name = "DirtPuff" };
@@ -141,12 +148,132 @@ namespace HuesoOxido.Core
             _puff.Emit(count);
         }
 
+        // ---------- tierra removida (monton + labio) ----------
+        void BuildMounds(Transform root)
+        {
+            _soilMat = ArtMaterials.TexturedPath("Art/Textures/forest_floor_diff", "Art/Textures/forest_floor_nor", new Color(0.40f, 0.36f, 0.29f), 0.04f);
+            _heapMeshes = new Mesh[3];
+            for (int i = 0; i < 3; i++) _heapMeshes[i] = DiscMesh("MoundHeap" + i, 0.62f, 0.20f, 100 + i * 17, true);
+            _rimMesh = RingMesh("MoundRim", 0.30f, 0.52f, 0.035f);
+            _mounds = new Mound[MaxHoles];
+            for (int i = 0; i < MaxHoles; i++)
+            {
+                var m = new Mound { Root = new GameObject("Mound").transform };
+                m.Root.SetParent(root, false);
+                m.Heap = MeshObject("Heap", m.Root, _heapMeshes[i % 3]);
+                m.Rim = MeshObject("Rim", m.Root, _rimMesh);
+                m.Root.gameObject.SetActive(false);
+                _mounds[i] = m;
+            }
+        }
+
+        Transform MeshObject(string name, Transform parent, Mesh mesh)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = _soilMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            return go.transform;
+        }
+
+        /// <summary>Malla radial del monton (campana irregular). Termina un poco bajo tierra para que no se vea el borde.</summary>
+        static Mesh DiscMesh(string name, float radius, float height, int seed, bool lumpy)
+        {
+            const int rings = 9, segs = 22;
+            var v = new Vector3[1 + rings * segs]; var uv = new Vector2[v.Length];
+            v[0] = new Vector3(0f, MoundProfile.Heap(0f, radius, height, lumpy ? 0.12f : 0f), 0f); uv[0] = new Vector2(0.5f, 0.5f);
+            for (int r = 1; r <= rings; r++)
+                for (int s = 0; s < segs; s++)
+                {
+                    float a = s / (float)segs * Mathf.PI * 2f, rr = r / (float)rings * radius;
+                    float lump = lumpy ? (Mathf.PerlinNoise(seed + Mathf.Cos(a) * 1.7f + 3f, seed + Mathf.Sin(a) * 1.7f + 3f) - 0.5f) * 0.45f + (Mathf.PerlinNoise(rr * 9f + seed, a * 2f) - 0.5f) * 0.2f : 0f;
+                    float rj = rr * (1f + (lumpy ? lump * 0.35f : 0f));
+                    float h = MoundProfile.Heap(rr, radius, height, lump) - (r == rings ? 0.04f : 0f);
+                    int i = 1 + (r - 1) * segs + s;
+                    v[i] = new Vector3(Mathf.Cos(a) * rj, h, Mathf.Sin(a) * rj); uv[i] = new Vector2(v[i].x * 1.6f + 0.5f, v[i].z * 1.6f + 0.5f);
+                }
+            var t = new System.Collections.Generic.List<int>();
+            for (int s = 0; s < segs; s++) { int a = 1 + s, b = 1 + (s + 1) % segs; t.Add(0); t.Add(b); t.Add(a); }
+            for (int r = 1; r < rings; r++)
+                for (int s = 0; s < segs; s++)
+                {
+                    int a = 1 + (r - 1) * segs + s, b = 1 + (r - 1) * segs + (s + 1) % segs, c = a + segs, d = b + segs;
+                    t.Add(a); t.Add(b); t.Add(c); t.Add(b); t.Add(d); t.Add(c);
+                }
+            var m = new Mesh { name = name, vertices = v, uv = uv, triangles = t.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+
+        /// <summary>Anillo bajo de tierra levantada alrededor del hoyo.</summary>
+        static Mesh RingMesh(string name, float inner, float outer, float height)
+        {
+            const int cols = 6, segs = 24;
+            var v = new Vector3[cols * segs]; var uv = new Vector2[v.Length];
+            for (int c = 0; c < cols; c++)
+                for (int s = 0; s < segs; s++)
+                {
+                    float a = s / (float)segs * Mathf.PI * 2f, r = Mathf.Lerp(inner - 0.02f, outer, c / (cols - 1f)) * (1f + (Mathf.PerlinNoise(a * 1.5f + 40f, 7f) - 0.5f) * 0.35f);
+                    float wob = 0.55f + Mathf.PerlinNoise(Mathf.Cos(a) * 2.6f + 9f, Mathf.Sin(a) * 2.6f + 9f) * 0.9f;
+                    float h = MoundProfile.Rim(r, inner - 0.02f, outer, height) * wob;
+                    v[c * segs + s] = new Vector3(Mathf.Cos(a) * r, h, Mathf.Sin(a) * r); uv[c * segs + s] = new Vector2(v[c * segs + s].x * 1.6f + 0.5f, v[c * segs + s].z * 1.6f + 0.5f);
+                }
+            var t = new System.Collections.Generic.List<int>();
+            for (int c = 0; c < cols - 1; c++)
+                for (int s = 0; s < segs; s++)
+                {
+                    int a = c * segs + s, b = c * segs + (s + 1) % segs, cc = a + segs, d = b + segs;
+                    t.Add(a); t.Add(b); t.Add(cc); t.Add(b); t.Add(d); t.Add(cc);
+                }
+            var m = new Mesh { name = name, vertices = v, uv = uv, triangles = t.ToArray() };
+            m.RecalculateNormals(); m.RecalculateBounds(); return m;
+        }
+
+        Mound PlaceMound(Vector3 pos)
+        {
+            var m = _mounds[_nextMound]; _nextMound = (_nextMound + 1) % MaxHoles;
+            m.Born = Time.time; m.Used = true; m.Growth = 0f;
+            float ang = Random.Range(0f, Mathf.PI * 2f);
+            Vector3 hp = new Vector3(pos.x + Mathf.Cos(ang) * 0.72f, 0f, pos.z + Mathf.Sin(ang) * 0.72f);
+            m.Root.gameObject.SetActive(true);
+            m.Root.position = new Vector3(pos.x, _world.HeightAt(pos.x, pos.z), pos.z); m.Root.rotation = Quaternion.identity;
+            m.Rim.localPosition = Vector3.up * 0.01f; m.Rim.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            m.Heap.position = new Vector3(hp.x, _world.HeightAt(hp.x, hp.z), hp.z); m.Heap.localRotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            SetGrowth(m, MoundProfile.Growth(0f));
+            return m;
+        }
+
+        static void SetGrowth(Mound m, float g)
+        {
+            m.Growth = g;
+            m.Heap.localScale = new Vector3(0.55f + 0.45f * g, g, 0.55f + 0.45f * g);
+            m.Rim.localScale = new Vector3(0.7f + 0.3f * g, g, 0.7f + 0.3f * g);
+        }
+
+        void UpdateMounds()
+        {
+            foreach (var m in _mounds)
+            {
+                if (!m.Used) continue;
+                float age = (Time.time - m.Born) / HoleLife;
+                if (age >= 1f) { m.Used = false; m.Root.gameObject.SetActive(false); continue; }
+                if (age > 0.7f && m != _activeMound) SetGrowth(m, m.Growth * (1f - 0.6f * Time.deltaTime / (HoleLife * 0.3f)));   // la tierra se va asentando
+            }
+        }
+
         // ---------- eventos ----------
         void OnStroke(Vector3 pos)
         {
             _lastStroke = pos;
             Burst(pos + Vector3.up * 0.05f, 9);
-            if (_active == null || !_active.Used || (_active.T.position - pos).sqrMagnitude > 1.2f) _active = PlaceHole(pos);
+            if (_active == null || !_active.Used || (_active.T.position - pos).sqrMagnitude > 1.2f) { _active = PlaceHole(pos); _activeMound = PlaceMound(pos); }
+        }
+
+        /// <summary>Solo para las tomas de control del editor: abre un pozo con ese avance (0..1) sin necesitar el controlador de cavado.</summary>
+        public void PreviewDig(Vector3 pos, float progress)
+        {
+            var hole = PlaceHole(pos); var mound = PlaceMound(pos);
+            hole.Scale = Mathf.Lerp(0.3f, 1.05f, progress); hole.T.localScale = Vector3.one * hole.Scale;
+            SetGrowth(mound, MoundProfile.Growth(progress));
         }
 
         Mark PlaceHole(Vector3 pos)
@@ -163,6 +290,8 @@ namespace HuesoOxido.Core
         {
             if (_world == null) return;
             if (_active != null && _active.Used && _dig != null && _dig.IsDigging) { _active.Scale = Mathf.Lerp(0.3f, 1.05f, Mathf.Clamp01(_dig.Progress)); _active.T.localScale = Vector3.one * _active.Scale; }
+            if (_activeMound != null && _activeMound.Used && _dig != null && _dig.IsDigging) SetGrowth(_activeMound, MoundProfile.Growth(_dig.Progress));
+            UpdateMounds();
             Fade(_holes, HoleLife); Fade(_tracks, TrackLife);
             Tracks();
         }

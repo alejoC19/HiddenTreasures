@@ -22,9 +22,14 @@ namespace HuesoOxido.Inventory
             pickup._baseY = position.y;
 
             Color color = info != null ? RarityStyle.ColorOf(info.Rarity) : Color.white;
-            var visual = MaterialUtil.Primitive(PrimitiveType.Cube, "Visual", go.transform, MaterialUtil.Emissive(color));
-            visual.transform.localScale = new Vector3(0.22f, 0.12f, 0.16f);
-            visual.transform.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 15f);
+            var real = ItemModels.Build(item.DefinitionId, go.transform, out _);      // modelo 3D real de la pieza
+            if (real == null)
+            {
+                // Respaldo provisorio para los hallazgos que todavia no tienen modelo.
+                var visual = MaterialUtil.Primitive(PrimitiveType.Cube, "Visual", go.transform, MaterialUtil.Emissive(color));
+                visual.transform.localScale = new Vector3(0.22f, 0.12f, 0.16f);
+                visual.transform.localRotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 15f);
+            }
 
             var col = go.AddComponent<SphereCollider>();
             col.isTrigger = true;

@@ -1,0 +1,35 @@
+{
+ "name": "item_shark_tooth",
+ "height": 0.18000000000000002,
+ "size": [
+  0.12388316626691565,
+  0.18000000000000002,
+  0.042932911611166046
+ ],
+ "materials": [
+  {
+   "name": "Material_001",
+   "diff": "item_shark_tooth_Material_001_diff.jpg",
+   "nor": "item_shark_tooth_Material_001_nor.png",
+   "mr": "item_shark_tooth_Material_001_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 4190,
+   "ratio": 1
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "name": "item_relic_ceramic_vessel",
+ "height": 0.28,
+ "size": [
+  0.17703799054381594,
+  0.28,
+  0.18912700690213213
+ ],
+ "materials": [
+  {
+   "name": "Black",
+   "diff": "item_relic_ceramic_vessel_Black_diff.png",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.5
+  },
+  {
+   "name": "M_Precolumbian_Vessel_Inv_4507_gameready",
+   "diff": "item_relic_ceramic_vessel_M_Precolumbian_Vessel_Inv_4507_gameready_diff.jpg",
+   "nor": "item_relic_ceramic_vessel_M_Precolumbian_Vessel_Inv_4507_gameready_nor.png",
+   "mr": "item_relic_ceramic_vessel_M_Precolumbian_Vessel_Inv_4507_gameready_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.75
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 4570,
+   "ratio": 0.4
+  }
+ ]
+}

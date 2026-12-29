@@ -178,4 +178,23 @@ Normalizados en volumen. Siguen generados por código (provisorios): grillos de 
 | `Resources/Art/Animals/paloma.glb` | [Pigeon](https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c) | kenchoo | CC BY 4.0 |
 | `Resources/Art/Animals/pajaro.glb` | [Bird Flying Animation](https://sketchfab.com/3d-models/bird-flying-animation-c221ef6d36024feab16f4f43f4974bbb) | Rukh3D | CC BY 4.0 |
 
+### Hallazgos (modelos 3D, Sketchfab, CC BY 4.0)
+| Uso | Modelo | Autor | Licencia |
+|---|---|---|---|
+| `Resources/Art/World/item_flint_arrowhead` | [Stone Arrowhead](https://sketchfab.com/3d-models/stone-arrowhead-426396cdd5994d698386ac4a4960795e) | Kade.Wolfe | CC BY 4.0 |
+| `Resources/Art/World/item_iron_nail` | [CC0 - Nail](https://sketchfab.com/3d-models/cc0-nail-d995fda6a49b4772ad093f74801c37c2) | plaggy | CC BY 4.0 |
+| `Resources/Art/World/item_shark_tooth` | [Megalodon Teeth Fossil](https://sketchfab.com/3d-models/megalodon-teeth-fossil-a1b86e083df246d8a275a4cca683b3f1) | huykhoi2407 | CC BY 4.0 |
+| `Resources/Art/World/item_bronze_fibula` | [Wmid-0987e1 - Roman trumpet brooch](https://sketchfab.com/3d-models/wmid-0987e1-roman-trumpet-brooch-2ba09f5a65d6440790eac10643783d41) | Staffs FLO | CC BY 4.0 |
+| `Resources/Art/World/item_ammonite` | [Ammonite, Science Zone UK](https://sketchfab.com/3d-models/ammonite-science-zone-uk-d0c620986bf142bd9ccdae83bc83a59e) | Thomas Flynn | CC BY 4.0 |
+| `Resources/Art/World/item_medieval_key` | [Rusted Medieval Key](https://sketchfab.com/3d-models/rusted-medieval-key-657802a216f44573924add48df291324) | Sousinho | CC BY 4.0 |
+| `Resources/Art/World/item_roman_denarius` | [Roman Coin](https://sketchfab.com/3d-models/roman-coin-72f4c572f4134742923cc173ac00c0d2) | Yanez Designs | CC BY 4.0 |
+| `Resources/Art/World/item_bronze_axe` | [Bronze-Age Axe](https://sketchfab.com/3d-models/bronze-age-axe-b81ee521f1184a03b7982500095a5697) | Steven Janes | CC BY 4.0 |
+| `Resources/Art/World/item_expedition_journal` | [Stalker's Journal](https://sketchfab.com/3d-models/stalkers-journal-f2b8fa6d38d546d9acf9fe6d4037a57a) | Guy in a Poncho | CC BY 4.0 |
+| `Resources/Art/World/item_trilobite_slab` | [Paradoxides sp. Fossil](https://sketchfab.com/3d-models/paradoxides-sp-fossil-3db9d4b15151448d93d2d8cec9d16951) | LingthyManThatExists | CC BY 4.0 |
+| `Resources/Art/World/item_relic_ceramic_vessel` | [Pre-Columbian vessel](https://sketchfab.com/3d-models/pre-columbian-vessel-9eb34e19cec74681a09e3a3201eec67f) | Bonn Center for Digital Humanities | CC BY 4.0 |
+| `Resources/Art/World/item_relic_jade_pendant` | [Jade Paw Coin](https://sketchfab.com/3d-models/jade-paw-coin-4f1e3e830c954c4a8cc8c243502fbb54) | Lixue Lakestep | CC BY 4.0 |
+| `Resources/Art/World/item_golden_torc` | [Egyptian Bracelet (Low poly)](https://sketchfab.com/3d-models/egyptian-bracelet-low-poly-6a5b8bf2929543f0bd0291be99928c33) | Bitbom | CC BY 4.0 |
+
+Reducidos con `tools/art/prep.mjs` (escala real, LODs, texturas a 512 px). Sin modelo todavia (respaldo provisorio): pottery_shard, relic_gold_tunjo.
+
 Cambios: escalados a tamano real y texturas de color extraidas del propio modelo a `Resources/Art/Animals/Tex` (el importador no leia las incrustadas). Comportamiento propio (`WildlifeSystem`, `WanderBrain`).

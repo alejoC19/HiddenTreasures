@@ -1,0 +1,35 @@
+{
+ "name": "item_ammonite",
+ "height": 0.18163259786357797,
+ "size": [
+  0.21590043892371874,
+  0.18163259786357797,
+  0.26
+ ],
+ "materials": [
+  {
+   "name": "tex_u1_v1",
+   "diff": "item_ammonite_tex_u1_v1_diff.jpg",
+   "nor": "item_ammonite_tex_u1_v1_nor.png",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 8998,
+   "ratio": 0.3
+  }
+ ]
+}

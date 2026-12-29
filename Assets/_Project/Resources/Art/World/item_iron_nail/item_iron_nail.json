@@ -1,0 +1,52 @@
+{
+ "name": "item_iron_nail",
+ "height": 0.16,
+ "size": [
+  0.11422791296307741,
+  0.16,
+  0.0740826190382609
+ ],
+ "materials": [
+  {
+   "name": "Nail",
+   "diff": "item_iron_nail_Nail_diff.png",
+   "nor": "item_iron_nail_Nail_nor.png",
+   "mr": "item_iron_nail_Nail_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": false,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "NailRust",
+   "diff": "item_iron_nail_NailRust_diff.png",
+   "nor": "item_iron_nail_NailRust_nor.png",
+   "mr": "item_iron_nail_NailRust_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": false,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 612,
+   "ratio": 1
+  }
+ ]
+}

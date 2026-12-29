@@ -1,0 +1,35 @@
+{
+ "name": "item_flint_arrowhead",
+ "height": 0.012216967028239203,
+ "size": [
+  0.06653970911411873,
+  0.012216967028239203,
+  0.14
+ ],
+ "materials": [
+  {
+   "name": "Material_002",
+   "diff": "item_flint_arrowhead_Material_002_diff.png",
+   "nor": "item_flint_arrowhead_Material_002_nor.png",
+   "mr": "item_flint_arrowhead_Material_002_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 0.5531445429167022
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 716,
+   "ratio": 1
+  }
+ ]
+}

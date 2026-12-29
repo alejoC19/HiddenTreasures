@@ -1,0 +1,52 @@
+{
+ "name": "item_roman_denarius",
+ "height": 0.1,
+ "size": [
+  0.0967240909762379,
+  0.1,
+  0.011394137770736347
+ ],
+ "materials": [
+  {
+   "name": "01___Default",
+   "diff": "item_roman_denarius_01___Default_diff.png",
+   "nor": "item_roman_denarius_01___Default_nor.png",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.6263338414999999
+  },
+  {
+   "name": "02___Default",
+   "diff": "item_roman_denarius_02___Default_diff.png",
+   "nor": "item_roman_denarius_02___Default_nor.png",
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 0.626
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 704,
+   "ratio": 1
+  }
+ ]
+}

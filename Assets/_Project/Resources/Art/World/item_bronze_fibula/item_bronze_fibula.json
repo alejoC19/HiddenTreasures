@@ -1,0 +1,35 @@
+{
+ "name": "item_bronze_fibula",
+ "height": 0.045397844920981055,
+ "size": [
+  0.14,
+  0.045397844920981055,
+  0.08854888399041662
+ ],
+ "materials": [
+  {
+   "name": "material0",
+   "diff": "item_bronze_fibula_material0_diff.jpg",
+   "nor": null,
+   "mr": null,
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 0,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 9684,
+   "ratio": 0.3
+  }
+ ]
+}

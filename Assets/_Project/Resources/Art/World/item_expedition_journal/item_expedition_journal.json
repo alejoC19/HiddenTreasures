@@ -1,0 +1,69 @@
+{
+ "name": "item_expedition_journal",
+ "height": 0.029627651208500697,
+ "size": [
+  0.26,
+  0.029627651208500697,
+  0.1510124468808062
+ ],
+ "materials": [
+  {
+   "name": "stalker_survival_guide_bolts",
+   "diff": "item_expedition_journal_stalker_survival_guide_bolts_diff.png",
+   "nor": "item_expedition_journal_stalker_survival_guide_bolts_nor.png",
+   "mr": "item_expedition_journal_stalker_survival_guide_bolts_mr.png",
+   "alphaMode": "OPAQUE",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "stalker_survival_guide_closed",
+   "diff": "item_expedition_journal_stalker_survival_guide_closed_diff.png",
+   "nor": "item_expedition_journal_stalker_survival_guide_closed_nor.png",
+   "mr": "item_expedition_journal_stalker_survival_guide_closed_mr.png",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  },
+  {
+   "name": "stalker_survival_guide_open",
+   "diff": "item_expedition_journal_stalker_survival_guide_open_diff.png",
+   "nor": "item_expedition_journal_stalker_survival_guide_open_nor.png",
+   "mr": "item_expedition_journal_stalker_survival_guide_open_mr.png",
+   "alphaMode": "BLEND",
+   "cutoff": 0.5,
+   "doubleSided": true,
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "metallic": 1,
+   "roughness": 1
+  }
+ ],
+ "lods": [
+  {
+   "level": 0,
+   "tris": 2963,
+   "ratio": 1
+  }
+ ]
+}

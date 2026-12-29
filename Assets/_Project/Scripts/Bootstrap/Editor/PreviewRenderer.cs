@@ -71,7 +71,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
             Capture(st.Cam, Path.Combine(dir, "_warmup.png")); File.Delete(Path.Combine(dir, "_warmup.png"));
             string only = System.Environment.GetEnvironmentVariable("HT_PREVIEW_ONLY");
-            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap" || only == "fauna";
+            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap" || only == "fauna" || only == "dig";
             if (onlyVeh)
             {
                 var vt = st.Vehicle.transform;
@@ -104,6 +104,20 @@ namespace HuesoOxido.Core.EditorTools
                     Debug.Log("[RIO] i=" + di + " agua=" + rv.WaterY[di].ToString("0.00") + " terreno_centro=" + st.World.HeightAt(rv.X[di], rv.Z[di]).ToString("0.00") + " x=" + rv.X[di].ToString("0") + " z=" + rv.Z[di].ToString("0"));
                 Shot(st, dir, "52_rio_cerca", 15.5f, WeatherKind.Clear, rp + new Vector3(7f, 3.5f, 7f), rp, 60f);
                 Shot(st, dir, "53_rio_aereo", 15.5f, WeatherKind.Clear, rp + new Vector3(0f, 90f, -60f), rp, 60f);
+            }
+            if (only == "dig")
+            {
+                var gm = new GameObject("Marks").AddComponent<GroundMarks>(); gm.Initialize(st.World, null, null);
+                Vector3 c = st.World.CampPosition + new Vector3(7f, 0f, 7f); c.y = st.World.HeightAt(c.x, c.z);
+                gm.PreviewDig(c, 0.45f);
+                Shot(st, dir, "70_pozo_cavando", 11f, WeatherKind.Clear, c + new Vector3(1.3f, 1.35f, 1.6f), c + Vector3.up * 0.1f, 62f);
+                UnityEngine.Random.InitState(7);
+                string[] ids = { "bronze_axe", "medieval_key", "roman_denarius", "flint_arrowhead", "shark_tooth", "relic_ceramic_vessel", "ammonite", "expedition_journal" };
+                for (int k = 0; k < ids.Length; k++) FindPop.Spawn(ids[k], c + new Vector3(Mathf.Cos(k * 0.785f), 0.1f * k, Mathf.Sin(k * 0.785f)) * 0.6f, null, 999f);
+                Physics.simulationMode = SimulationMode.Script; Physics.SyncTransforms();
+                for (int i = 0; i < 220; i++) Physics.Simulate(0.02f);
+                Shot(st, dir, "71_hallazgos_en_el_suelo", 11f, WeatherKind.Clear, c + new Vector3(0.9f, 1.1f, 1.2f), c + Vector3.up * 0.05f, 62f);
+                Shot(st, dir, "72_pozo_lejos", 11f, WeatherKind.Clear, c + new Vector3(3.2f, 1.7f, 3.6f), c + Vector3.up * 0.2f, 55f);
             }
             if (only == "fauna")
             {
