@@ -71,7 +71,7 @@ namespace HuesoOxido.Core
             ctx.Rig.Initialize(ctx.Cam, ctx.Input, ctx.Look, ctx.Player.transform, () => ctx.Motor.EyeHeight, ctx.Character);
 
             // Supervivencia
-            var load = new InventoryLoadSource(s.Backpack);
+            var load = new HuesoOxido.Materials.LoadWithMaterials(s.Backpack, s.Materials.Personal);
             ctx.EnergyComp = systems.AddComponent<EnergyComponent>();
             ctx.Motor.Initialize(ctx.Input, ctx.Look, ctx.EnergyComp, load);
             ctx.Motor.Landed += ctx.Rig.OnLanded;

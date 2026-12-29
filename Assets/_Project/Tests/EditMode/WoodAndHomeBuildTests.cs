@@ -111,3 +111,21 @@ namespace HuesoOxido.Tests
         }
     }
 }
+
+namespace HuesoOxido.Tests
+{
+    public sealed class LoadWithMaterialsTests
+    {
+        [Test]
+        public void MaterialsCarriedAddToTheLoad_ButCampStockDoesNot()
+        {
+            var cat = MaterialCatalog.Default(); var inv = new HuesoOxido.Inventory.InventoryModel("m", 8f, new TestLookup());
+            var mats = new MaterialStash("p", cat, 6f); var camp = new MaterialStash("c", cat);
+            var load = new LoadWithMaterials(inv, mats);
+            Assert.AreEqual(0f, load.LoadFraction, 1e-5f);
+            mats.Add("timber", Grade.Normal, 5);                       // 5 x 0.6 = 3 kg de 14 kg totales
+            Assert.AreEqual(3f / 14f, load.LoadFraction, 1e-4f);
+            camp.Add("timber", Grade.Normal, 20); Assert.AreEqual(3f / 14f, load.LoadFraction, 1e-4f);
+        }
+    }
+}
