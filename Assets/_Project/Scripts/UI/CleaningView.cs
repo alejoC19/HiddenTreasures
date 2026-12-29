@@ -17,7 +17,7 @@ namespace HuesoOxido.UI
         public sealed class Deps
         {
             public CleaningBench Bench; public InventoryModel Backpack, Trunk; public IItemLookup Lookup; public ResearchLog Research;
-            public FindWorkbook Workbook; public Func<bool> HasBrush; public Action<string> Notify;
+            public FindWorkbook Workbook; public ClueStore Clues; public Func<bool> HasBrush; public Action<string> Notify;
         }
 
         const float BrushSeconds = 0.6f;
@@ -26,7 +26,6 @@ namespace HuesoOxido.UI
 
         Deps _d; GameObject _root; RectTransform _list, _detail;
         ItemInstance _item; CleaningSession _session; int _pressure = 0; string _message = "";
-        readonly Dictionary<string, List<Clue>> _clues = new Dictionary<string, List<Clue>>();
         bool _open;
         public bool IsOpen => _open;
 
@@ -132,7 +131,7 @@ namespace HuesoOxido.UI
             // pistas y mensaje
             var clues = new List<string>();
             if (_session != null) foreach (var c in _session.RevealedClues()) clues.Add("• " + c.Text);
-            else if (_clues.TryGetValue(_item.Uid, out var old)) foreach (var c in old) clues.Add("• " + c.Text);
+            else foreach (var c in _d.Clues.Get(_item.Uid)) clues.Add("• " + c.Text);
             var ct = UiFactory.Label(_detail, (clues.Count > 0 ? "Pistas encontradas:\n" + string.Join("\n", clues) : "Cepillá los sectores para descubrir pistas sobre la pieza.") + (_message.Length > 0 ? "\n\n" + _message : ""),
                                      17, UiFactory.TextColor, TextAnchor.UpperLeft);
             UiFactory.Region(ct.rectTransform, 0f, 0.12f, 1f, 0.35f);
@@ -159,7 +158,7 @@ namespace HuesoOxido.UI
         {
             if (_session == null) return;
             var rep = _d.Bench.Finish(_session, _item);
-            _clues[_item.Uid] = rep.Clues;
+            _d.Clues.Set(_item.Uid, rep.Clues);
             _message = "Limpieza: " + Mathf.RoundToInt(rep.CleanFraction * 100f) + "%" + (rep.ConditionLost > 0.001f ? " · la pieza perdió estado" : "")
                      + (rep.ReadyToIdentify ? " · ya se puede identificar." : " · todavía está muy sucia para identificarla.");
             _session = _d.Bench.Begin(_item, CleaningBench.ToolQuality(_d.HasBrush != null && _d.HasBrush()));
@@ -169,8 +168,7 @@ namespace HuesoOxido.UI
         void IdentifyNow()
         {
             if (_item == null) return;
-            _clues.TryGetValue(_item.Uid, out var clues);
-            var rep = _d.Bench.Identify(_item, clues);
+            var rep = _d.Bench.Identify(_item, _d.Clues.Get(_item.Uid));
             string nm = NameOf(_item);
             if (!rep.Ok) { _message = rep.Reason; BuildDetail(); return; }
             string opinion = rep.Opinion.BelievesAuthentic ? "parece auténtica" : "hay señales de que podría ser falsa";

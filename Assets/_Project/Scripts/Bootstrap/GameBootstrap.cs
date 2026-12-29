@@ -302,7 +302,7 @@ var gameAudio = systems.AddComponent<GameAudio>();
             var cleaning = uiGo.AddComponent<CleaningView>();
             cleaning.Initialize(canvas, new CleaningView.Deps
             {
-                Bench = s.Bench, Backpack = s.Backpack, Trunk = s.Trunk, Lookup = s.Catalog, Research = s.Research, Workbook = s.Workbook,
+                Bench = s.Bench, Backpack = s.Backpack, Trunk = s.Trunk, Lookup = s.Catalog, Research = s.Research, Workbook = s.Workbook, Clues = s.Clues,
                 HasBrush = () => s.Loadout.Owns("eq_brush"), Notify = msg => s.Notifier.Post(msg),
             });
             var table = uiGo.AddComponent<TableView>();

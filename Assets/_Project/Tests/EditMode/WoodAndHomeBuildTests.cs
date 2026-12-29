@@ -129,3 +129,47 @@ namespace HuesoOxido.Tests
         }
     }
 }
+
+namespace HuesoOxido.Tests
+{
+    public sealed class ClueStoreTests
+    {
+        static HuesoOxido.Core.Clue C(HuesoOxido.Core.ClueKind k, string t, HuesoOxido.Core.ClueTone tone = HuesoOxido.Core.ClueTone.Neutral) => new HuesoOxido.Core.Clue { Kind = k, Text = t, Tone = tone };
+
+        [Test]
+        public void CleaningAgain_NeverLosesClues_AndSurvivesRoundTrip()
+        {
+            var s = new HuesoOxido.Discovery.ClueStore();
+            s.Set("u1", new[] { C(HuesoOxido.Core.ClueKind.Patina, "Pátina pareja") });
+            s.Set("u1", new[] { C(HuesoOxido.Core.ClueKind.Wear, "Desgaste de uso", HuesoOxido.Core.ClueTone.Suspicious) });
+            s.Set("u1", new HuesoOxido.Core.Clue[0]);
+            Assert.AreEqual(2, s.Get("u1").Count);
+            var s2 = new HuesoOxido.Discovery.ClueStore(); s2.Restore(s.Snapshot());
+            Assert.AreEqual(2, s2.Get("u1").Count); Assert.AreEqual(0, s2.Get("zz").Count);
+        }
+
+        [Test]
+        public void CorruptRows_AreDropped_AndLongTextIsTrimmed()
+        {
+            var s = new HuesoOxido.Discovery.ClueStore();
+            s.Restore(new[] { ("", 0, 0, "x"), ("u", 99, 0, "x"), ("u", 0, 77, "x"), ("u", 0, 0, ""), ("u", 1, 0, new string('a', 1000)) });
+            var l = s.Get("u"); Assert.AreEqual(1, l.Count); Assert.AreEqual(HuesoOxido.Discovery.ClueStore.MaxText, l[0].Text.Length);
+        }
+
+        [Test]
+        public void ThroughTheRealCodec_AndOldSavesLoadEmpty()
+        {
+            var l = new TestLookup(); var a = new HuesoOxido.Discovery.ClueStore(); a.Set("u1", new[] { C(HuesoOxido.Core.ClueKind.Maker, "Marca de herrero") });
+            SaveBundle B(HuesoOxido.Discovery.ClueStore cs) => new SaveBundle
+            {
+                Wallet = new Wallet(0), Backpack = new HuesoOxido.Inventory.InventoryModel("m", 8f, l), Trunk = new HuesoOxido.Inventory.InventoryModel("b", 40f, l),
+                Upgrades = new UpgradeService(DefaultUpgrades.Create()), Permits = new PermitService(new[] { PermitService.ForestRuins }), Collection = new CollectionLog(),
+                Energy = new HuesoOxido.Survival.EnergyModel(100f), Clock = new HuesoOxido.Survival.GameClock(17f, 1), Weather = new HuesoOxido.Survival.WeatherModel(7),
+                Fuel = new FuelTank(40f), Quests = new QuestManager(), Clues = cs,
+            };
+            var d = new SaveData(); GameSaveCodec.Capture(d, B(a));
+            var b = new HuesoOxido.Discovery.ClueStore(); GameSaveCodec.Restore(SaveMigrator.Migrate(d), B(b)); Assert.AreEqual("Marca de herrero", b.Get("u1")[0].Text);
+            GameSaveCodec.Restore(SaveMigrator.Migrate(new SaveData()), B(b)); Assert.AreEqual(0, b.Get("u1").Count);
+        }
+    }
+}

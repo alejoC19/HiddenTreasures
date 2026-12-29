@@ -54,6 +54,7 @@ namespace HuesoOxido.Core
         public readonly HuesoOxido.Materials.CampStore Materials;
         public readonly HuesoOxido.Materials.WoodSupply Wood = new HuesoOxido.Materials.WoodSupply();
         public HuesoOxido.Materials.HomeMaterials HomeMats;
+        public readonly HuesoOxido.Discovery.ClueStore Clues = new HuesoOxido.Discovery.ClueStore();
         public HuesoOxido.Materials.MaterialRepair MatRepair;
         /// <summary>Codice de expedicion y registro de investigacion (D6): solo persistencia por ahora.</summary>
         public readonly HuesoOxido.Discovery.HistoricalCatalog Historical = HuesoOxido.Discovery.HistoricalCatalog.Default();
@@ -68,7 +69,7 @@ namespace HuesoOxido.Core
         public SaveBundle SaveState => new SaveBundle
         {
             Wallet = Wallet, Backpack = Backpack, Trunk = Trunk, Upgrades = Upgrades, Permits = Permits, Collection = Collection,
-            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, VehicleState = VehicleState, Quests = Quests, Loadout = Loadout, Materials = Materials, Wood = Wood, Codex = Codex, Research = Research, Leads = Leads, Workbook = Workbook,
+            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, VehicleState = VehicleState, Quests = Quests, Loadout = Loadout, Materials = Materials, Wood = Wood, Clues = Clues, Codex = Codex, Research = Research, Leads = Leads, Workbook = Workbook,
         };
 
         public GameServices(int seed)

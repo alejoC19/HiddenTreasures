@@ -29,6 +29,7 @@ namespace HuesoOxido.SaveSystem
         public ContractBoard Contracts;
         public HuesoOxido.Materials.CampStore Materials;
         public HuesoOxido.Materials.WoodSupply Wood;
+        public HuesoOxido.Discovery.ClueStore Clues;
         public HuesoOxido.Discovery.Codex Codex;
         public HuesoOxido.Discovery.ResearchLog Research;
         public HuesoOxido.Discovery.LeadBook Leads;
@@ -88,6 +89,7 @@ namespace HuesoOxido.SaveSystem
                 }
                 data.Codex = cx;
             }
+            if (s.Clues != null) foreach (var c in s.Clues.Snapshot()) data.Clues.Add(new ClueDto { Uid = c.uid, Kind = c.kind, Tone = c.tone, Text = c.text });
             if (s.Wood != null) foreach (var w in s.Wood.Snapshot()) data.WoodTaken.Add(new MaterialEntryDto { Id = w.id, Amount = w.day });
             if (s.Materials != null)
             {
@@ -171,6 +173,11 @@ namespace HuesoOxido.SaveSystem
                     else s.Leads.Restore(null, null, null);
                 }
                 if (!(cx != null && cx.Has)) { s.Codex.Restore(null, null); s.Research?.Restore(null); }
+            }
+            if (s.Clues != null)
+            {
+                var cr = new List<(string, int, int, string)>(); if (data.Clues != null) foreach (var c in data.Clues) if (c != null) cr.Add((c.Uid, c.Kind, c.Tone, c.Text));
+                s.Clues.Restore(cr);
             }
             if (s.Wood != null)
             {

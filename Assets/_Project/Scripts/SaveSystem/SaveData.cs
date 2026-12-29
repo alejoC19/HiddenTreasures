@@ -69,6 +69,7 @@ namespace HuesoOxido.SaveSystem
         public NeedsDto Needs = new NeedsDto();
         public LoadoutDto Loadout = new LoadoutDto();
         public CodexDto Codex = new CodexDto();               // v2; guardados v1 se migran desde Collection
+        public List<ClueDto> Clues = new List<ClueDto>();   // pistas de limpieza por pieza; viejos: vacio
         public List<MaterialEntryDto> WoodTaken = new List<MaterialEntryDto>();   // troncos ya juntados (Id) y dia (Amount); viejos: vacio
         public MaterialsDto Materials = new MaterialsDto();   // guardados viejos: vacio
         public List<FindStateDto> FindStates = new List<FindStateDto>();
@@ -146,6 +147,7 @@ namespace HuesoOxido.SaveSystem
                 data.Codex.Has = true;
             }
             if (data.Materials == null) data.Materials = new MaterialsDto();
+            if (data.Clues == null) data.Clues = new List<ClueDto>();
             if (data.WoodTaken == null) data.WoodTaken = new List<MaterialEntryDto>();
             if (data.Materials.Personal == null) data.Materials.Personal = new List<MaterialEntryDto>();
             if (data.Materials.Camp == null) data.Materials.Camp = new List<MaterialEntryDto>();
@@ -183,6 +185,9 @@ namespace HuesoOxido.SaveSystem
         public List<string> Zones = new List<string>();
         public List<ZoneFindDto> ZoneFinds = new List<ZoneFindDto>();
     }
+
+    [System.Serializable]
+    public sealed class ClueDto { public string Uid, Text; public int Kind, Tone; }
 
     [System.Serializable]
     public sealed class MaterialEntryDto { public string Id; public int Grade; public int Amount; }
