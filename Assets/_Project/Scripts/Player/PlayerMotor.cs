@@ -38,6 +38,8 @@ namespace HuesoOxido.Player
         public bool ControlEnabled { get; set; } = true;
         /// <summary>Multiplicador externo de la velocidad (vadear en agua, terreno blando). 1 = normal.</summary>
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>Agarre del suelo (barro, grava, piedra mojada): lo fija GroundFeel; independiente del vadeo (SpeedMultiplier).</summary>
+        public float GripMultiplier { get; set; } = 1f;
         public bool IsCrouched { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -93,7 +95,7 @@ namespace HuesoOxido.Player
 
             float baseSpeed = IsCrouched ? crouchSpeed : (IsSprinting ? runSpeed : walkSpeed);
             float load = _load != null ? _load.LoadFraction : 0f;
-            float speed = baseSpeed * (1f - 0.35f * load * load) * SpeedMultiplier;
+            float speed = baseSpeed * (1f - 0.35f * load * load) * SpeedMultiplier * GripMultiplier;
 
             var yaw = Quaternion.Euler(0f, _view.Yaw, 0f);
             Vector3 wish = yaw * new Vector3(move.x, 0f, move.y) * speed;

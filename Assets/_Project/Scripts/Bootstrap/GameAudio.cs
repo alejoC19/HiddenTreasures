@@ -33,6 +33,9 @@ namespace HuesoOxido.Core
         int _brushLeft;
         readonly System.Random _rng = new System.Random(77);
 
+        /// <summary>Humedad del suelo (para barro y sonido de pisadas); null = suelo seco.</summary>
+        public GroundWetness Wetness { get; set; }
+
         public void Initialize(Transform player, PlayerMotor motor, WorldData world, GameClock clock, WeatherModel weather,
                                DigController dig, PlayerStateMachine fsm, TradingService trade)
         {
@@ -174,7 +177,7 @@ namespace HuesoOxido.Core
             if (_stride < step) return;
             _stride = 0f;
             if (_world != null && _world.WaterDepthAt(p.x, p.z) > 0.12f) return;      // en el agua suena el chapoteo (WaterFx), no la pisada
-            var kind = _world != null ? _world.FootstepSurfaceAt(p.x, p.z, _weather != null && _weather.Current == WeatherKind.Rain) : SurfaceKind.Grass;
+            var kind = _world != null ? _world.FootstepSurfaceAt(p.x, p.z, Wetness != null ? Wetness.Value : 0f) : SurfaceKind.Grass;
             var set = _steps[kind];
             float vol = _motor.IsCrouched ? 0.1f : (_motor.IsSprinting ? 0.32f : 0.2f);
             var prof = SurfaceRules.ProfileOf(kind);

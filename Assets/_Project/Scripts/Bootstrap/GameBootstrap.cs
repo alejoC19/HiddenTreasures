@@ -124,11 +124,14 @@ namespace HuesoOxido.Core
                 {
                     Moving = ctx.Motor.Speed01 > 0.05f, Sprinting = ctx.Motor.IsSprinting, Crouched = ctx.Motor.IsCrouched, Digging = ctx.Dig.IsDigging,
                     InVehicle = ctx.Vehicle != null && ctx.Vehicle.HasDriver, Wading = ctx.World.WaterDepthAt(pp.x, pp.z) > 0.12f,
-                    Raining = s.Weather.Current == WeatherKind.Rain, Surface = ctx.World.FootstepSurfaceAt(pp.x, pp.z, s.Weather.Current == WeatherKind.Rain),
+                    Raining = s.Weather.Current == WeatherKind.Rain, Surface = ctx.World.FootstepSurfaceAt(pp.x, pp.z, s.Wetness.Value),
                 });
             });
             ctx.PlayerState = ctx.Player.AddComponent<PlayerStateDriver>();
-            systems.AddComponent<GameAudio>().Initialize(ctx.Player.transform, ctx.Motor, ctx.World, s.Clock, s.Weather, ctx.Dig, ctx.PlayerState.Machine, s.Trade);
+var gameAudio = systems.AddComponent<GameAudio>();
+            gameAudio.Wetness = s.Wetness;
+            gameAudio.Initialize(ctx.Player.transform, ctx.Motor, ctx.World, s.Clock, s.Weather, ctx.Dig, ctx.PlayerState.Machine, s.Trade);
+            systems.AddComponent<GroundFeel>().Initialize(ctx.World, ctx.Player.transform, ctx.Motor, s.Wetness);
             ctx.PlayerState.Initialize(ctx.Motor, ctx.Dig, ctx.Character);
             animator.Initialize(ctx.Character, ctx.Motor, ctx.Dig);
             animator.Machine = ctx.PlayerState.Machine;

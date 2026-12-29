@@ -34,11 +34,11 @@ namespace HuesoOxido.Core
         }
 
         /// <summary>Superficie que SUENA bajo los pies (suma orilla de grava y barro con lluvia a la superficie base).</summary>
-        public SurfaceKind FootstepSurfaceAt(float x, float z, bool raining)
+        public SurfaceKind FootstepSurfaceAt(float x, float z, float wetness)
         {
             float s = WaterSurfaceAt(x, z);
             bool water = !float.IsNegativeInfinity(s);
-            return SurfaceRules.Footstep(SurfaceAt(x, z), water, water ? s - HeightAt(x, z) : 0f, raining);
+            return SurfaceRules.Footstep(SurfaceAt(x, z), water, water ? s - HeightAt(x, z) : 0f, wetness);
         }
 
         /// <summary>Altura de la superficie del agua en ese punto (rio o lago); -infinito si no hay agua cerca.</summary>
