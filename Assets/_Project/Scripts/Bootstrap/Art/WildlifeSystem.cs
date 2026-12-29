@@ -55,7 +55,9 @@ namespace HuesoOxido.Core
             float h = _world.HeightAt(x, z);
             if (h < _world.WaterLevel + 0.7f) return false;
             if (_world.Field.River != null && _world.Field.River.DistanceTo(x, z) < 6f) return false;
-            return _world.Field.SlopeDegrees(x, z) < 18f;
+            if (_world.Field.SlopeDegrees(x, z) >= 18f) return false;
+            // Obstaculos reales (troncos, rocas, ruinas, camioneta, objetos del campamento): un cuerpo de ~0.5 m de radio no puede pasar por ahi.
+            return !Physics.CheckSphere(new Vector3(x, h + 1.0f, z), 0.5f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         bool TryFindSpot(Vector3 camp, float minD, float maxD, out Vector3 pos)

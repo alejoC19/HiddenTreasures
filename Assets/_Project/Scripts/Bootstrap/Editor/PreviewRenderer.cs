@@ -71,7 +71,7 @@ namespace HuesoOxido.Core.EditorTools
             st.Cam.transform.position = camp + Vector3.up * 3f; st.Day.ApplyNow(); DynamicGI.UpdateEnvironment();
             Capture(st.Cam, Path.Combine(dir, "_warmup.png")); File.Delete(Path.Combine(dir, "_warmup.png"));
             string only = System.Environment.GetEnvironmentVariable("HT_PREVIEW_ONLY");
-            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap" || only == "fauna" || only == "dig";
+            bool onlyChar = only == "char", onlyForest = only == "forest", onlyVeh = only == "vehicle", onlyHome = only == "home", onlyMap = only == "homemap" || only == "fauna" || only == "dig" || only == "phys";
             if (onlyVeh)
             {
                 var vt = st.Vehicle.transform;
@@ -104,6 +104,30 @@ namespace HuesoOxido.Core.EditorTools
                     Debug.Log("[RIO] i=" + di + " agua=" + rv.WaterY[di].ToString("0.00") + " terreno_centro=" + st.World.HeightAt(rv.X[di], rv.Z[di]).ToString("0.00") + " x=" + rv.X[di].ToString("0") + " z=" + rv.Z[di].ToString("0"));
                 Shot(st, dir, "52_rio_cerca", 15.5f, WeatherKind.Clear, rp + new Vector3(7f, 3.5f, 7f), rp, 60f);
                 Shot(st, dir, "53_rio_aereo", 15.5f, WeatherKind.Clear, rp + new Vector3(0f, 90f, -60f), rp, 60f);
+            }
+            if (only == "phys")
+            {
+                Physics.simulationMode = SimulationMode.Script; Physics.SyncTransforms();
+                var fx = new GameObject("WaterFx").AddComponent<WaterFx>(); fx.Initialize(st.World, null, null, null);
+                Debug.Log("[PHYS] props=" + PhysicalProp.All.Count);
+                var start = new System.Collections.Generic.List<Vector3>(); foreach (var pp in PhysicalProp.All) start.Add(pp.transform.position);
+                for (int i = 0; i < 250; i++) Physics.Simulate(0.02f);
+                int k = 0; foreach (var pp in PhysicalProp.All) { Debug.Log("[PHYS] reposo " + pp.name + " mov=" + (pp.transform.position - start[k]).magnitude.ToString("F2") + " vel=" + RbCompat.Velocity(pp.Body).magnitude.ToString("F3")); k++; }
+                // empujon: una fuerza horizontal sobre el barril
+                var barrel = PhysicalProp.All.Find(x => x.name.Contains("barrel"));
+                if (barrel != null) { Vector3 b0 = barrel.transform.position; barrel.Body.AddForce(barrel.transform.forward * 22f * 6f, ForceMode.Impulse); for (int i = 0; i < 100; i++) Physics.Simulate(0.02f); Debug.Log("[PHYS] empujon barril avanzo=" + (barrel.transform.position - b0).magnitude.ToString("F2") + " m"); }
+                // flotar: soltar un barril en el centro del rio
+                var river = st.World.Field.River;
+                if (river != null && barrel != null)
+                {
+                    int m = river.Count / 2; Vector3 c = new Vector3(river.X[m], river.WaterY[m] + 0.8f, river.Z[m]);
+                    barrel.Body.position = c; barrel.transform.position = c; barrel.Body.rotation = Quaternion.identity;
+                    barrel.Body.linearVelocity = Vector3.zero; Physics.SyncTransforms();
+                    float minY = 999, maxY = -999;
+                    for (int i = 0; i < 300; i++) { fx.PhysicsStep(); Physics.Simulate(0.02f); if (i > 150) { float y = barrel.Body.worldCenterOfMass.y; minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); } }
+                    Debug.Log("[PHYS] rio: superficie=" + river.WaterY[m].ToString("F2") + " profundidad=" + st.World.WaterDepthAt(river.X[m], river.Z[m]).ToString("F2") + " barril y=" + minY.ToString("F2") + ".." + maxY.ToString("F2"));
+                }
+                Debug.Log("[PHYS] wade(0.5)=" + WaterPhysics.WadeFactor(0.5f).ToString("F2"));
             }
             if (only == "dig")
             {

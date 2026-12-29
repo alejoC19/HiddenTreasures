@@ -29,7 +29,10 @@ namespace HuesoOxido.UI
 
         sealed class Medallion
         {
-            public RectTransform Root; public Image Back, Icon, Key; public Text Label;
+            public RectTransform Root;            // portador del icono (no rota)
+            public Image Back, Icon, Key;         // Back = sector del anillo (rota y se rellena en arco), Key (sin usar en este estilo)
+            public Image Arc;                     // arco fino de color del sector elegido
+            public Text Label;
         }
 
         sealed class Entry
@@ -39,7 +42,8 @@ namespace HuesoOxido.UI
             public bool Dim;
         }
 
-        const float Radius = 230f, DeadZone = 60f, MaxMedallions = 11;
+        const float Radius = 245f, OuterR = 310f, InnerR = 185f, DeadZone = 120f, MaxMedallions = 11;
+        static readonly Color Dark = new Color(0.10f, 0.085f, 0.07f, 0.80f), Orange = new Color(0.93f, 0.50f, 0.07f, 0.92f), OrangeLine = new Color(1f, 0.62f, 0.12f, 1f);
         static readonly Color IconInk = new Color(0.14f, 0.12f, 0.10f);
 
         Deps _d;
@@ -57,21 +61,11 @@ namespace HuesoOxido.UI
         public void Initialize(Transform canvas, Deps deps)
         {
             _d = deps;
-            var dim = UiFactory.Panel(canvas, "RadialMenu", new Color(0.02f, 0.03f, 0.02f, 0.62f));
+            var dim = UiFactory.Panel(canvas, "RadialMenu", new Color(0.02f, 0.02f, 0.02f, 0.18f));
             _root = dim.gameObject;
             UiFactory.Stretch(dim.rectTransform);
             _wheel = UiFactory.Rect("Wheel", dim.transform);
             UiFactory.Place(_wheel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1f, 1f));
-
-            // Fondo del anillo (circulos del kit)
-            var ring = UiFactory.Panel(_wheel, "Ring", new Color(0.07f, 0.09f, 0.06f, 0.82f));
-            var circle = UiSkin.Get("Kit/circle");
-            if (circle != null) ring.sprite = circle;
-            UiFactory.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Radius * 2f + 190f, Radius * 2f + 190f));
-            var hole = UiFactory.Panel(_wheel, "Hole", new Color(0.17f, 0.22f, 0.15f, 0.9f));
-            if (circle != null) hole.sprite = circle;
-            UiFactory.Place(hole.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Radius * 2f - 190f, Radius * 2f - 190f));
-            ring.raycastTarget = false; hole.raycastTarget = false;
 
             for (int i = 0; i < MaxMedallions; i++) _meds.Add(MakeMedallion());
 
@@ -82,26 +76,55 @@ namespace HuesoOxido.UI
             UiFactory.Place(_sub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -22f), new Vector2(360f, 36f));
             _sub.horizontalOverflow = HorizontalWrapMode.Overflow;
             _hint = UiFactory.Label(_wheel, "", 22, new Color(0.9f, 0.9f, 0.82f), TextAnchor.MiddleCenter);
-            UiFactory.Place(_hint.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, Radius + 150f), new Vector2(1500f, 40f));
-            _hint.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _hint.transform.SetParent(dim.transform, false);
+            UiFactory.Place(_hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(60f, 70f), new Vector2(430f, 90f));
+            _hint.alignment = TextAnchor.LowerLeft; _hint.horizontalOverflow = HorizontalWrapMode.Wrap; _hint.verticalOverflow = VerticalWrapMode.Overflow;
             _root.SetActive(false);
+        }
+
+        static Sprite _ringSprite, _arcSprite;
+
+        /// <summary>Mascara anular (forma del sector del anillo): se rellena en arco con Image.Filled, asi un solo sprite sirve para todos los sectores.</summary>
+        static Sprite Ring(float innerRatio, ref Sprite cache)
+        {
+            if (cache != null) return cache;
+            const int N = 512; var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, name = "RingMask" };
+            var px = new Color32[N * N]; float c = (N - 1) * 0.5f;
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / c;       // 0 centro .. 1 borde
+                    float a = Mathf.Clamp01((1f - d) * c * 0.5f) * Mathf.Clamp01((d - innerRatio) * c * 0.5f);
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            return cache = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        Image MakeSector(string name, Sprite sprite, float size)
+        {
+            var im = UiFactory.Panel(_wheel, name, Color.white);
+            im.sprite = sprite; im.type = Image.Type.Filled; im.fillMethod = Image.FillMethod.Radial360; im.fillOrigin = 2; im.fillClockwise = true;
+            im.raycastTarget = false;
+            UiFactory.Place(im.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
+            return im;
         }
 
         Medallion MakeMedallion()
         {
             var m = new Medallion();
-            m.Back = UiFactory.Panel(_wheel, "Medallion", Color.white);
-            m.Root = m.Back.rectTransform;
-            m.Back.raycastTarget = false;
-            m.Icon = UiFactory.Panel(m.Root, "Icon", IconInk);
-            UiFactory.Region(m.Icon.rectTransform, 0.2f, 0.2f, 0.8f, 0.8f);
+            m.Back = MakeSector("Sector", Ring(InnerR / OuterR, ref _ringSprite), OuterR * 2f);
+            m.Arc = MakeSector("Arco", Ring((OuterR - 7f) / (OuterR + 7f), ref _arcSprite), (OuterR + 7f) * 2f);
+            var holder = UiFactory.Rect("Icono", _wheel);
+            m.Root = holder;
+            m.Icon = UiFactory.Panel(holder, "Icon", Color.white);
+            UiFactory.Region(m.Icon.rectTransform, 0f, 0f, 1f, 1f);
             m.Icon.raycastTarget = false; m.Icon.preserveAspect = true;
-            m.Key = UiFactory.Panel(m.Root, "Key", Color.white);
-            UiFactory.Place(m.Key.rectTransform, new Vector2(0f, 1f), new Vector2(0.4f, 0.6f), Vector2.zero, new Vector2(46f, 46f));
-            m.Key.raycastTarget = false; m.Key.preserveAspect = true;
-            m.Root.gameObject.SetActive(false);
+            m.Root.gameObject.SetActive(false); m.Back.gameObject.SetActive(false); m.Arc.gameObject.SetActive(false);
             return m;
         }
+
+        void SetShown(Medallion m, bool on) { m.Root.gameObject.SetActive(on); m.Back.gameObject.SetActive(on); if (!on) m.Arc.gameObject.SetActive(false); }
 
         // ------------------------------------------------------------------ vida
 
@@ -209,7 +232,7 @@ namespace HuesoOxido.UI
             if (_state == State.Wheel)
             {
                 for (int i = 0; i < ToolBelt.SlotCount; i++) _entries.Add(EntryOfSlot(i));
-                _hint.text = "SOLTÁ Q PARA ELEGIR   ·   CLIC DERECHO: CAMBIAR LO QUE VA EN ESA TECLA";
+                _hint.text = "SOLTÁ Q PARA ELEGIR\nCLIC DERECHO: CAMBIAR ESA TECLA";
             }
             else
             {
@@ -223,9 +246,9 @@ namespace HuesoOxido.UI
                     });
                 }
                 _entries.Add(new Entry { Label = "Dejar vacía", Icon = "", Style = ButtonStyle.Grey });
-                _hint.text = "ELEGÍ QUÉ PONER EN LA TECLA " + (_slot + 1) + "   ·   CLIC DERECHO: VOLVER";
+                _hint.text = "ELEGÍ QUÉ PONER EN LA TECLA " + (_slot + 1) + "\nCLIC DERECHO: VOLVER";
             }
-            for (int i = 0; i < _meds.Count; i++) _meds[i].Root.gameObject.SetActive(i < _entries.Count);
+            for (int i = 0; i < _meds.Count; i++) SetShown(_meds[i], i < _entries.Count);
             Layout();
             Refresh();
         }
@@ -257,9 +280,18 @@ namespace HuesoOxido.UI
         void Layout()
         {
             int n = _entries.Count;
-            float r = n > 9 ? Radius + 20f : Radius;
+            float step = RadialMath.Step(n), gap = Mathf.Min(2.2f, step * 0.12f);
             for (int i = 0; i < n; i++)
-                _meds[i].Root.anchoredPosition = new Vector2(RadialMath.X(i, n, r), RadialMath.Y(i, n, r));
+            {
+                _meds[i].Root.anchoredPosition = new Vector2(RadialMath.X(i, n, Radius), RadialMath.Y(i, n, Radius));
+                float start = RadialMath.SlotAngle(i, n) - step * 0.5f + gap * 0.5f;
+                float fill = (step - gap) / 360f;
+                foreach (var im in new[] { _meds[i].Back, _meds[i].Arc })
+                {
+                    im.fillAmount = fill;
+                    im.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -start);
+                }
+            }
         }
 
         void Refresh()
@@ -269,22 +301,20 @@ namespace HuesoOxido.UI
             {
                 var e = _entries[i]; var m = _meds[i];
                 bool hov = i == _hover;
-                var style = hov ? ButtonStyle.Yellow : e.Style;
-                string spriteName = style == ButtonStyle.Yellow ? "round_yellow" : (style == ButtonStyle.Green ? "round_green" : (style == ButtonStyle.Red ? "round_red" : "round_grey"));
-                var sp = UiSkin.Get("Kit/" + spriteName);
-                if (sp != null) m.Back.sprite = sp;
-                float size = hov ? 168f : 128f;
+                Color body = Dark;
+                if (e.Style == ButtonStyle.Green) body = new Color(0.16f, 0.22f, 0.10f, 0.84f);      // la herramienta en la mano
+                else if (e.Style == ButtonStyle.Red) body = new Color(0.30f, 0.08f, 0.07f, 0.84f);
+                if (hov) body = Orange * new Color(1f, 1f, 1f, 0.55f) + new Color(0f, 0f, 0f, 0.25f);
+                float alpha = e.Dim && !hov ? 0.42f : 1f;
+                m.Back.color = new Color(body.r, body.g, body.b, body.a * (e.Dim && !hov ? 0.7f : 1f));
+                m.Arc.gameObject.SetActive(hov); m.Arc.color = OrangeLine;
+                float size = hov ? 118f : 100f;
                 m.Root.sizeDelta = new Vector2(size, size);
-                float alpha = e.Dim && !hov ? 0.45f : 1f;
-                m.Back.color = new Color(1f, 1f, 1f, alpha);
                 var icon = string.IsNullOrEmpty(e.Icon) ? UiSkin.Get("Kit/cross") : UiSkin.Icon(e.Icon);
                 m.Icon.sprite = icon; m.Icon.enabled = icon != null;
-                m.Icon.color = UiSkin.IconTint(e.Icon, IconInk, alpha);
-                var key = UiSkin.Key(e.KeyImage);
-                m.Key.sprite = key; m.Key.enabled = key != null;
-                if (hov) m.Root.SetAsLastSibling();
+                m.Icon.color = UiSkin.IconTint(e.Icon, hov ? new Color(1f, 0.72f, 0.28f) : Color.white, alpha);
             }
-            _center.transform.SetAsLastSibling(); _sub.transform.SetAsLastSibling(); _hint.transform.SetAsLastSibling();
+            _center.transform.SetAsLastSibling(); _sub.transform.SetAsLastSibling();
             if (_hover >= 0 && _hover < n)
             {
                 _center.text = _entries[_hover].Label.ToUpperInvariant();

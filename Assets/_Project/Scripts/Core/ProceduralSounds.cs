@@ -231,6 +231,31 @@ namespace HuesoOxido.Core
         }
 
         /// <summary>Barrido de cepillo: ruido de banda media con tres pasadas (modulacion ~9 Hz).</summary>
+        /// <summary>Chapoteo: rafaga de ruido filtrado con cuerpo grave, burbujeo y gotas sueltas (provisorio hasta tener una grabacion libre).</summary>
+        public static float[] Splash(int seed)
+        {
+            var r = new Random(seed);
+            var d = Alloc(0.55f);
+            float lp1 = 0f, lp2 = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float x = Noise(r);
+                lp1 += (x - lp1) * (0.55f - 0.35f * Math.Min(1f, t * 4f));   // se va apagando hacia lo grave
+                lp2 += (x - lp2) * 0.05f;
+                float body = (lp1 - lp2 * 0.6f) * (float)Math.Exp(-t * 7.5);
+                float bubble = (float)Math.Sin(2.0 * Math.PI * (260.0 + 900.0 * t) * t) * (float)Math.Exp(-t * 14.0) * 0.25f;
+                d[i] = (body + bubble) * Fade(i, d.Length, 80, 2500);
+            }
+            for (int k = 0; k < 4; k++)                                          // gotas que vuelven a caer
+            {
+                int at = (int)((0.12 + r.NextDouble() * 0.3) * Rate); float hz = 900f + (float)r.NextDouble() * 1400f;
+                for (int i = 0; i < 700 && at + i < d.Length; i++) d[at + i] += (float)Math.Sin(2.0 * Math.PI * hz * i / Rate) * (float)Math.Exp(-i / 140.0) * 0.18f;
+            }
+            Normalize(d, 0.75f);
+            return d;
+        }
+
         public static float[] Brush(int seed)
         {
             var r = new Random(seed);

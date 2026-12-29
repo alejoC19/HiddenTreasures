@@ -156,12 +156,13 @@ namespace HuesoOxido.Core
             data.MuseumPoint = Trigger(museum, "MuseumTrigger", new Vector3(0f, 1.2f, -0.6f), new Vector3(7f, 2.6f, 4.2f));
 
             // Props reales (Poly Haven, CC0).
-            PropLibrary.Spawn("wooden_crate_01", root, new Vector3(2.6f, 0f, 6.9f), 12f, 1f, true);
-            PropLibrary.Spawn("wooden_crate_02", root, new Vector3(3.9f, 0f, 7.2f), -20f, 1f, true);
-            PropLibrary.Spawn("wooden_crate_01", root, new Vector3(3.2f, 0.62f, 7.0f), 35f, 0.85f, false);
-            PropLibrary.Spawn("barrel_03", root, new Vector3(-2.9f, 0f, 7.4f), 0f, 1f, true);
-            PropLibrary.Spawn("barrel_03", root, new Vector3(-3.9f, 0f, 6.8f), 40f, 1f, true);
-            PropLibrary.Spawn("wooden_bucket_01", root, new Vector3(-1.5f, 0f, 5.4f), 25f, 1f, false);
+            // Objetos sueltos con fisica: se empujan, se caen, suenan y flotan (PhysicalProp).
+            PhysicalProp.Make(PropLibrary.Spawn("wooden_crate_01", root, new Vector3(2.6f, 0f, 6.9f), 12f, 1f, false), 9f, 0.55f, false);
+            PhysicalProp.Make(PropLibrary.Spawn("wooden_crate_02", root, new Vector3(3.9f, 0f, 7.2f), -20f, 1f, false), 9f, 0.55f, false);
+            PhysicalProp.Make(PropLibrary.Spawn("wooden_crate_01", root, new Vector3(3.2f, 0.7f, 7.0f), 35f, 0.85f, false), 6f, 0.55f, false);
+            PhysicalProp.Make(PropLibrary.Spawn("barrel_03", root, new Vector3(-2.9f, 0f, 7.4f), 0f, 1f, false), 22f, 0.7f, true);
+            PhysicalProp.Make(PropLibrary.Spawn("barrel_03", root, new Vector3(-3.9f, 0f, 6.8f), 40f, 1f, false), 22f, 0.7f, true);
+            PhysicalProp.Make(PropLibrary.Spawn("wooden_bucket_01", root, new Vector3(-1.5f, 0f, 5.4f), 25f, 1f, false), 2f, 0.4f, true);
             PropLibrary.Spawn("wooden_ladder_02", root, new Vector3(-5.2f, 0f, 14.6f), 90f, 1f, false);
             var lamp = PropLibrary.Spawn("vintage_oil_lamp", shop, new Vector3(-0.8f, 1.1f, 0.05f), 20f, 1f, false, 0.4f);
             var lantern = PropLibrary.Spawn("wooden_lantern_01", table, new Vector3(0f, 0.9f, 0f), 0f, 1f, false, 0.35f);

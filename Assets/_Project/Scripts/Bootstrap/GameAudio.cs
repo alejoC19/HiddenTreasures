@@ -171,6 +171,7 @@ namespace HuesoOxido.Core
             float step = _motor.IsCrouched ? 0.5f : (_motor.IsSprinting ? 1.05f : 0.78f);
             if (_stride < step) return;
             _stride = 0f;
+            if (_world != null && _world.WaterDepthAt(p.x, p.z) > 0.12f) return;      // en el agua suena el chapoteo (WaterFx), no la pisada
             var kind = _world != null ? _world.SurfaceAt(p.x, p.z) : SurfaceKind.Grass;
             var set = _steps[kind];
             float vol = _motor.IsCrouched ? 0.1f : (_motor.IsSprinting ? 0.32f : 0.2f);

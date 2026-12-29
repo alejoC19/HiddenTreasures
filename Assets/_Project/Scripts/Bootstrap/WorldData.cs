@@ -33,6 +33,23 @@ namespace HuesoOxido.Core
             return IsSoftGround(x, z) ? SurfaceKind.Dirt : SurfaceKind.Grass;
         }
 
+        /// <summary>Altura de la superficie del agua en ese punto (rio o lago); -infinito si no hay agua cerca.</summary>
+        public float WaterSurfaceAt(float x, float z)
+        {
+            float best = WaterLevel;
+            var r = Field != null ? Field.River : null;
+            if (r != null && r.DistanceTo(x, z, out int seg, out float t) < RiverPath.WaterHalfWidth + 2f) best = Mathf.Max(best, r.WaterAt(seg, t));
+            return best;
+        }
+
+        /// <summary>Profundidad (m) del agua sobre el suelo en ese punto; 0 en seco.</summary>
+        public float WaterDepthAt(float x, float z)
+        {
+            float s = WaterSurfaceAt(x, z);
+            if (float.IsNegativeInfinity(s)) return 0f;
+            return Mathf.Max(0f, s - HeightAt(x, z));
+        }
+
         public Vector3 CampPosition;
         public Vector3 RuinsCenter;
         public Vector3 PlayerSpawn;

@@ -36,6 +36,8 @@ namespace HuesoOxido.Player
         float _heightNow, _eyeNow;
 
         public bool ControlEnabled { get; set; } = true;
+        /// <summary>Multiplicador externo de la velocidad (vadear en agua, terreno blando). 1 = normal.</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
         public bool IsCrouched { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsMoving { get; private set; }
@@ -91,7 +93,7 @@ namespace HuesoOxido.Player
 
             float baseSpeed = IsCrouched ? crouchSpeed : (IsSprinting ? runSpeed : walkSpeed);
             float load = _load != null ? _load.LoadFraction : 0f;
-            float speed = baseSpeed * (1f - 0.35f * load * load);
+            float speed = baseSpeed * (1f - 0.35f * load * load) * SpeedMultiplier;
 
             var yaw = Quaternion.Euler(0f, _view.Yaw, 0f);
             Vector3 wish = yaw * new Vector3(move.x, 0f, move.y) * speed;
@@ -119,6 +121,17 @@ namespace HuesoOxido.Player
             Speed01 = Mathf.Clamp01(flat / runSpeed);
 
             UpdateHeight(dt);
+        }
+
+        /// <summary>Empuja los objetos sueltos (barriles, cajones) con los que se choca al caminar.</summary>
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.collider.attachedRigidbody;
+            if (rb == null || rb.isKinematic || hit.moveDirection.y < -0.3f) return;
+            Vector3 dir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+            if (dir.sqrMagnitude < 0.0001f) return;
+            float push = Mathf.Clamp(_horizontal.magnitude, 0f, 6f);
+            rb.AddForceAtPosition(dir.normalized * push * Mathf.Min(rb.mass, 60f) * 1.4f, hit.point, ForceMode.Force);
         }
 
         void ToggleCrouch()
