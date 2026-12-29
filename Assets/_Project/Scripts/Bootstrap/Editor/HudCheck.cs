@@ -171,6 +171,22 @@ namespace HuesoOxido.Core.EditorTools
             journal.OpenTab(2); Canvas.ForceUpdateCanvases();
             Shot(cam, outDir, "13c_pistas");
             journal.Close();
+            {
+                var wbk = new FindWorkbook(5); var rs = new HuesoOxido.Discovery.ResearchLog(hist); var bench = new HuesoOxido.Discovery.CleaningBench(wbk, rs, cdx);
+                var bp = new InventoryModel("Mochila", 30f, catalog); var tr = new InventoryModel("Baul", 30f, catalog);
+                var keyItem = new ItemInstance("k1", "medieval_key", 0.6f); var axeItem = new ItemInstance("k2", "bronze_axe", 0.5f);
+                bp.TryAdd(keyItem); bp.TryAdd(axeItem);
+                var cv = new GameObject("Cleaning").AddComponent<CleaningView>();
+                cv.Initialize(canvas.transform, new CleaningView.Deps { Bench = bench, Backpack = bp, Trunk = tr, Lookup = catalog, Research = rs, Workbook = wbk, HasBrush = () => true, Notify = m => Debug.Log("[HUD] " + m) });
+                cv.Open(); Canvas.ForceUpdateCanvases();
+                Shot(cam, outDir, "13d_limpieza_vacia");
+                var f = typeof(CleaningView).GetMethod("Select", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); f.Invoke(cv, new object[] { keyItem });
+                var br = typeof(CleaningView).GetMethod("Brush", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                for (int i = 0; i < 6; i++) for (int k = 0; k < 4; k++) if (i < 4) br.Invoke(cv, new object[] { i });
+                Canvas.ForceUpdateCanvases();
+                Shot(cam, outDir, "13e_limpieza_cepillando");
+                cv.Close();
+            }
             var findCard = new GameObject("FindCard").AddComponent<FindCardView>();
             findCard.Initialize(canvas.transform);
             findCard.Show(new FindCardData { Title = "Punta de flecha de silex", RarityName = "Poco comun", CategoryName = "Prehistoria", Description = "Tallada a mano hace miles de años; la punta sigue filosa.", Rarity = Rarity.Uncommon, Value = 85, IsNew = true, Seconds = 30f });

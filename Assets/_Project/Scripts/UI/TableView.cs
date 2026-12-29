@@ -17,7 +17,7 @@ namespace HuesoOxido.UI
         public sealed class Deps
         {
             public TableModel Model; public PlayerProgress Progress; public BackpackService Pack; public HomeService Home;
-            public UpgradeService Upgrades; public Wallet Wallet; public ToolBelt Belt;
+            public UpgradeService Upgrades; public Wallet Wallet; public ToolBelt Belt; public Action OpenCleaning;
         }
 
         static readonly TablePage[] Pages = { TablePage.Character, TablePage.Level, TablePage.Backpacks, TablePage.Upgrades, TablePage.Home };
@@ -65,6 +65,12 @@ namespace HuesoOxido.UI
             var v = tabCol.gameObject.AddComponent<VerticalLayoutGroup>();
             v.spacing = 8f; v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
             foreach (var p in Pages) AddTab(tabCol, p);
+            if (_d.OpenCleaning != null)
+            {
+                var clean = UiFactory.MakeButton(tabCol, "Limpiar piezas", () => _d.OpenCleaning(), 100f, 56f, 18);
+                clean.GetComponent<LayoutElement>().minHeight = 56f;
+                UiFactory.SetStyle(clean, ButtonStyle.Green);
+            }
 
             // Resumen (nivel / mochila / casa) sobre la cuadricula
             _summary = UiFactory.Label(panel.transform, "", 22, UiFactory.TextColor, TextAnchor.MiddleLeft);

@@ -12,6 +12,7 @@ namespace HuesoOxido.UI
         InventoryView _inventory;
         ShopView _shop;
         TableView _table;
+        CleaningView _cleaning;
         MapView _map;
         MenuView _menu;
         JournalView _journal;
@@ -22,7 +23,7 @@ namespace HuesoOxido.UI
         System.Action _atPeak;
 
         public Transform CanvasTransform => _canvas.transform;
-        public bool AnyOpen => (_inventory != null && _inventory.IsOpen) || (_shop != null && _shop.IsOpen) || (_table != null && _table.IsOpen) || (_map != null && _map.IsOpen) || (_menu != null && _menu.IsOpen) || (_journal != null && _journal.IsOpen);
+        public bool AnyOpen => (_inventory != null && _inventory.IsOpen) || (_shop != null && _shop.IsOpen) || (_table != null && _table.IsOpen) || (_map != null && _map.IsOpen) || (_menu != null && _menu.IsOpen) || (_journal != null && _journal.IsOpen) || (_cleaning != null && _cleaning.IsOpen);
 
         public void Initialize(GameInput input)
         {
@@ -50,8 +51,9 @@ namespace HuesoOxido.UI
         public System.Func<bool> Blocked { get; set; }
         public MenuView.Mode MenuMode => _menu != null ? _menu.Current : MenuView.Mode.None;
 
-        public void Bind(InventoryView inventory, ShopView shop, MapView map, MenuView menu, JournalView journal = null, TableView table = null)
+        public void Bind(InventoryView inventory, ShopView shop, MapView map, MenuView menu, JournalView journal = null, TableView table = null, CleaningView cleaning = null)
         {
+            _cleaning = cleaning;
             _table = table;
             _inventory = inventory; _shop = shop; _map = map; _menu = menu; _journal = journal;
         }
@@ -60,6 +62,7 @@ namespace HuesoOxido.UI
         public void OpenInventory() { CloseAll(); _inventory.Open(); _input.SetUiMode(true); }
         public void OpenShop() { CloseAll(); _shop.Open(); _input.SetUiMode(true); }
         public void OpenTable() { CloseAll(); if (_table != null) _table.Open(); _input.SetUiMode(true); }
+        public void OpenCleaning() { CloseAll(); if (_cleaning != null) _cleaning.Open(); _input.SetUiMode(true); }
         public void OpenMap() { CloseAll(); _map.Open(); _input.SetUiMode(true); }
         public void OpenJournal() { CloseAll(); if (_journal != null) _journal.Open(); _input.SetUiMode(true); }
         public void OpenMainMenu() { CloseAll(); _menu.OpenMain(); _input.SetUiMode(true); }
@@ -77,6 +80,7 @@ namespace HuesoOxido.UI
             if (_table != null) _table.Close();
             if (_map != null) _map.Close();
             if (_journal != null) _journal.Close();
+            if (_cleaning != null) _cleaning.Close();
             if (_menu != null) _menu.Close();
             _input.SetUiMode(false);
         }

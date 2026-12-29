@@ -298,15 +298,21 @@ var gameAudio = systems.AddComponent<GameAudio>();
                 Belt = s.Belt, CompassOn = () => watchCompass.CompassOn, WorkLightOn = () => _fieldTools != null && _fieldTools.WorkLight.Placed,
                 Visible = () => (radial.IsOpen || !ctx.Input.UiMode) && ctx.Ui.MenuMode != MenuView.Mode.Main,
             });
+            var cleaning = uiGo.AddComponent<CleaningView>();
+            cleaning.Initialize(canvas, new CleaningView.Deps
+            {
+                Bench = s.Bench, Backpack = s.Backpack, Trunk = s.Trunk, Lookup = s.Catalog, Research = s.Research, Workbook = s.Workbook,
+                HasBrush = () => s.Loadout.Owns("eq_brush"), Notify = msg => s.Notifier.Post(msg),
+            });
             var table = uiGo.AddComponent<TableView>();
             table.Initialize(canvas, new TableView.Deps
             {
                 Model = new HuesoOxido.Economy.TableModel(s.Progress, s.Pack, s.Home, s.Upgrades, s.Wallet),
-                Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet, Belt = s.Belt,
+                Progress = s.Progress, Pack = s.Pack, Home = s.Home, Upgrades = s.Upgrades, Wallet = s.Wallet, Belt = s.Belt, OpenCleaning = () => ctx.Ui.OpenCleaning(),
             });
             var tutorialView = uiGo.AddComponent<TutorialView>();
             tutorialView.Initialize(canvas, s.Tutorial, () => s.Belt.SlotOf(EquipmentKind.Detector) + 1);
-            ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal, table);
+            ctx.Ui.Bind(inventory, shop, ctx.Map, menu, journal, table, cleaning);
         }
     }
 }

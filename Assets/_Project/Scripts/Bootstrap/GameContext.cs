@@ -52,6 +52,8 @@ namespace HuesoOxido.Core
         public readonly HuesoOxido.Materials.CampStore Materials;
         /// <summary>Codice de expedicion y registro de investigacion (D6): solo persistencia por ahora.</summary>
         public readonly HuesoOxido.Discovery.HistoricalCatalog Historical = HuesoOxido.Discovery.HistoricalCatalog.Default();
+        public readonly FindWorkbook Workbook;
+        public readonly HuesoOxido.Discovery.CleaningBench Bench;
         public readonly HuesoOxido.Discovery.Codex Codex;
         public readonly HuesoOxido.Discovery.ResearchLog Research;
         public readonly HuesoOxido.Discovery.LeadBook Leads = new HuesoOxido.Discovery.LeadBook(HuesoOxido.Discovery.LeadCatalog.Default());
@@ -61,7 +63,7 @@ namespace HuesoOxido.Core
         public SaveBundle SaveState => new SaveBundle
         {
             Wallet = Wallet, Backpack = Backpack, Trunk = Trunk, Upgrades = Upgrades, Permits = Permits, Collection = Collection,
-            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout, Materials = Materials, Codex = Codex, Research = Research, Leads = Leads,
+            Energy = Energy, Clock = Clock, Weather = Weather, Fuel = Fuel, Quests = Quests, Loadout = Loadout, Materials = Materials, Codex = Codex, Research = Research, Leads = Leads, Workbook = Workbook,
         };
 
         public GameServices(int seed)
@@ -77,7 +79,8 @@ namespace HuesoOxido.Core
             Trunk.SetMaxSlots(36);
             Belt = new ToolBelt(Loadout);
             Tools = new Economy.ToolShop(Loadout, Belt, Wallet);
-            Codex = new HuesoOxido.Discovery.Codex(Historical); Research = new HuesoOxido.Discovery.ResearchLog(Historical); Research.LeadUnlocked += id => Leads.Unlock(id);
+            Workbook = new FindWorkbook(seed);
+            Codex = new HuesoOxido.Discovery.Codex(Historical); Research = new HuesoOxido.Discovery.ResearchLog(Historical); Research.LeadUnlocked += id => Leads.Unlock(id); Bench = new HuesoOxido.Discovery.CleaningBench(Workbook, Research, Codex);
             Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("Materiales", MaterialCatalog, 6f), new HuesoOxido.Materials.MaterialStash("Campamento", MaterialCatalog));
             Belt.TrySelect(Belt.SlotOf(EquipmentKind.Detector));   // empieza con el detector en la mano
         }
