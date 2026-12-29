@@ -47,6 +47,8 @@ namespace HuesoOxido.Digging
         public event Action<BuriedSite> DigCancelled;
         public event Action<Vector3> Stroke;
         public event Action<BuriedSite, ItemInstance> FindUnearthed;
+        /// <summary>Pieza rota: cuales trozos se recuperaron (se avisa antes que FindUnearthed).</summary>
+        public event Action<ItemInstance, bool[]> FragmentsRecovered;
 
         public void Initialize(GameInput input, MetalDetector detector, IDigPermission permission, IEnergyConsumer energy,
                                Func<bool> canAct, Func<float> speedMultiplier, int seed)
@@ -168,6 +170,14 @@ namespace HuesoOxido.Digging
             condition = Mathf.Max(0.05f, condition - DigTechnique.RollConditionLoss(ActivePlan, _rng));   // la pala puede golpear la pieza
             site.MarkExcavated(true);
             _current = null;
+            if (site.FragmentCount > 1)
+            {
+                var piece = ItemInstance.Create(site.ItemId, _rng, condition);
+                float risk = ActivePlan != null ? ActivePlan.DamageRisk : 0.5f;
+                FragmentsRecovered?.Invoke(piece, HuesoOxido.Discovery.FragmentLedger.RollFound(site.FragmentCount, risk * 0.8f, _rng.NextDouble));
+                FindUnearthed?.Invoke(site, piece);
+                return;
+            }
             int n = Mathf.Clamp(site.GroupCount, 1, 8);
             for (int i = 0; i < n; i++)
             {

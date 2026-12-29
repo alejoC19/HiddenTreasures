@@ -30,6 +30,7 @@ namespace HuesoOxido.SaveSystem
         public HuesoOxido.Materials.CampStore Materials;
         public HuesoOxido.Materials.WoodSupply Wood;
         public HuesoOxido.Discovery.ClueStore Clues;
+        public HuesoOxido.Discovery.FragmentLedger Fragments;
         public HuesoOxido.Discovery.Codex Codex;
         public HuesoOxido.Discovery.ResearchLog Research;
         public HuesoOxido.Discovery.LeadBook Leads;
@@ -89,6 +90,7 @@ namespace HuesoOxido.SaveSystem
                 }
                 data.Codex = cx;
             }
+            if (s.Fragments != null) foreach (var f in s.Fragments.Snapshot()) data.Fragments.Add(new FragmentDto { Uid = f.uid, Mask = f.mask });
             if (s.Clues != null) foreach (var c in s.Clues.Snapshot()) data.Clues.Add(new ClueDto { Uid = c.uid, Kind = c.kind, Tone = c.tone, Text = c.text });
             if (s.Wood != null) foreach (var w in s.Wood.Snapshot()) data.WoodTaken.Add(new MaterialEntryDto { Id = w.id, Amount = w.day });
             if (s.Materials != null)
@@ -173,6 +175,11 @@ namespace HuesoOxido.SaveSystem
                     else s.Leads.Restore(null, null, null);
                 }
                 if (!(cx != null && cx.Has)) { s.Codex.Restore(null, null); s.Research?.Restore(null); }
+            }
+            if (s.Fragments != null)
+            {
+                var fr = new List<(string, string)>(); if (data.Fragments != null) foreach (var f in data.Fragments) if (f != null) fr.Add((f.Uid, f.Mask));
+                s.Fragments.Restore(fr);
             }
             if (s.Clues != null)
             {

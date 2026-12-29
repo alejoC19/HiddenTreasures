@@ -32,7 +32,7 @@ namespace HuesoOxido.Core
                 Wallet = new Wallet(0), Backpack = new InventoryModel("Mochila", 8f, l), Trunk = new InventoryModel("Baul", 40f, l),
                 Upgrades = new UpgradeService(DefaultUpgrades.Create()), Permits = new PermitService(PermitService.ForBiomes()),
                 Collection = new CollectionLog(), Energy = new EnergyModel(100f), Clock = new GameClock(17f, 1), Weather = new WeatherModel(7),
-                Fuel = new FuelTank(40f), Quests = new QuestManager(), VehicleState = new VehicleCondition(), Wood = new HuesoOxido.Materials.WoodSupply(), Clues = new HuesoOxido.Discovery.ClueStore(),
+                Fuel = new FuelTank(40f), Quests = new QuestManager(), VehicleState = new VehicleCondition(), Wood = new HuesoOxido.Materials.WoodSupply(), Clues = new HuesoOxido.Discovery.ClueStore(), Fragments = new HuesoOxido.Discovery.FragmentLedger(),
                 Needs = new NeedsModel(), Loadout = new Loadout(), Workbook = new FindWorkbook(1337), Contracts = new ContractBoard(DefaultContracts.All),
                 Materials = new HuesoOxido.Materials.CampStore(new HuesoOxido.Materials.MaterialStash("p", HuesoOxido.Materials.MaterialCatalog.Default(), 6f), new HuesoOxido.Materials.MaterialStash("c", HuesoOxido.Materials.MaterialCatalog.Default())),
                 Codex = new HuesoOxido.Discovery.Codex(HuesoOxido.Discovery.HistoricalCatalog.Default()), Research = new HuesoOxido.Discovery.ResearchLog(HuesoOxido.Discovery.HistoricalCatalog.Default()),
@@ -73,7 +73,7 @@ namespace HuesoOxido.Core
                 a.Contracts.Restore(150, null, null); a.Contracts.Accept("c_village", 2);
                 a.Materials.Personal.Add("steel", HuesoOxido.Materials.Grade.Poor, 3); a.Materials.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 2);
                 a.Codex.Register(new HuesoOxido.Discovery.CodexFind { Uid = "UID-XYZ", ItemId = "roman_denarius", Territory = "forest_ruins", SiteId = "s1", Day = 4, Depth = 0.6f, Finder = "player", Tier = HuesoOxido.Discovery.DiscoveryTier.Rare });
-                a.VehicleState.Set(0.4f); a.Wood.Gather("log:3:4", 5, a.Materials.Personal); a.Clues.Set("UID-XYZ", new[] { new Clue { Kind = ClueKind.Maker, Tone = ClueTone.Consistent, Text = "Marca de herrero" } });
+                a.VehicleState.Set(0.4f); a.Wood.Gather("log:3:4", 5, a.Materials.Personal); a.Fragments.Record("UID-XYZ", new[] { true, false, true }); a.Clues.Set("UID-XYZ", new[] { new Clue { Kind = ClueKind.Maker, Tone = ClueTone.Consistent, Text = "Marca de herrero" } });
                 a.Leads.Unlock("lead_roman_road"); a.Leads.StartInvestigation("lead_roman_road", 4); a.Leads.Advance(6);
                 var data = new SaveData { BiomeId = Biomes.ForestId };
                 GameSaveCodec.Capture(data, a);
@@ -88,7 +88,7 @@ namespace HuesoOxido.Core
                 Check("materiales ida y vuelta por JSON", c.Materials.Personal.Count("steel", HuesoOxido.Materials.Grade.Poor) == 3 && c.Materials.Shared.Count("timber", HuesoOxido.Materials.Grade.Normal) == 2);
                 Check("codice ida y vuelta por JSON", c.Codex.TimesFound("roman_denarius") == 1 && c.Codex.FirstFind("roman_denarius").Day == 4);
                 Check("pistas y zonas ida y vuelta por JSON", c.Leads.ZoneOpen("roman_road") && c.Leads.StateOf("lead_roman_road") == HuesoOxido.Discovery.LeadState.Completed);
-                Check("camioneta, madera y pistas ida y vuelta por JSON", Math.Abs(c.VehicleState.Value - 0.4f) < 1e-5f && !c.Wood.Available("log:3:4", 6) && c.Clues.Get("UID-XYZ").Count == 1);
+                Check("camioneta, madera y pistas ida y vuelta por JSON", Math.Abs(c.VehicleState.Value - 0.4f) < 1e-5f && !c.Wood.Available("log:3:4", 6) && c.Clues.Get("UID-XYZ").Count == 1 && c.Fragments.IsIncomplete("UID-XYZ"));
                 Check("el dinero y la mochila siguen iguales", c.Wallet.Money == 135 && c.Backpack.Items.Count == 2);
             }
             catch (Exception e) { sb.AppendLine("FALLO excepcion: " + e); ok = false; }

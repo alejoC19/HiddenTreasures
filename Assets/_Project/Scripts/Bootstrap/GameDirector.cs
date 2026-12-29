@@ -58,6 +58,12 @@ namespace HuesoOxido.Core
             _dirt = MaterialUtil.Lit(new Color(0.3f, 0.21f, 0.12f), 0.05f);
             foreach (var site in _c.World.Sites.Sites) _initialHints[site.SiteId] = site.HasHint;
 
+            _c.Dig.FragmentsRecovered += (piece, found) =>
+            {
+                _s.Fragments.Record(piece.Uid, found);
+                var set = _s.Fragments.Get(piece.Uid);
+                if (set != null && !set.Complete) _s.Notifier.Post("Pieza rota: recuperaste " + set.Found + " de " + set.Count + " trozos. Excavar con más cuidado salva más.");
+            };
             _c.Dig.FindUnearthed += OnFound;
             _c.Dig.Stroke += _ => _s.Tutorial.Report(TutorialStep.Dig);
             _c.Dig.FindUnearthed += (_, __) => _s.Tutorial.Report(TutorialStep.Find);

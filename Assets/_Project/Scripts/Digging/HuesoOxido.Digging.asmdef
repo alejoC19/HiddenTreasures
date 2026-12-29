@@ -1,7 +1,8 @@
 {
   "name": "HuesoOxido.Digging",
   "rootNamespace": "HuesoOxido.Digging",
-  "references": ["HuesoOxido.Core", "HuesoOxido.Detection"],
+  "references": [
+    "HuesoOxido.Discovery","HuesoOxido.Core", "HuesoOxido.Detection"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

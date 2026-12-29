@@ -20,13 +20,17 @@ namespace HuesoOxido.Economy
             _lookup = lookup; _wallet = wallet; _collection = collection;
         }
 
+        /// <summary>Trozos recuperados de las piezas que estaban rotas (opcional): limitan el estado al restaurar y el precio.</summary>
+        public HuesoOxido.Discovery.FragmentLedger Fragments;
+
         public int PriceOf(ItemInstance item)
-            => _lookup.TryGet(item.DefinitionId, out var info) ? ItemPricing.ValueOf(info, item.Condition) : 0;
+            => _lookup.TryGet(item.DefinitionId, out var info) ? (int)Math.Round(ItemPricing.ValueOf(info, item.Condition) * (Fragments != null ? Fragments.IntegrityFor(item.Uid) : 1f)) : 0;
 
         public int RestoreCost(ItemInstance item)
         {
-            if (!_lookup.TryGet(item.DefinitionId, out var info) || item.Condition >= 0.999f) return -1;
-            return Math.Max(5, (int)Math.Round(info.BaseValue * 0.25f * (1f - item.Condition)));
+            float cap = Fragments != null ? Fragments.CapFor(item.Uid) : 1f;
+            if (!_lookup.TryGet(item.DefinitionId, out var info) || item.Condition >= Math.Min(0.999f, cap - 0.001f)) return -1;
+            return Math.Max(5, (int)Math.Round(info.BaseValue * 0.25f * (cap - item.Condition)));
         }
 
         /// <summary>Vende un objeto de 'from'. Devuelve lo cobrado, o -1 si no existe.</summary>
@@ -59,7 +63,7 @@ namespace HuesoOxido.Economy
             if (item == null) return false;
             int cost = RestoreCost(item);
             if (cost < 0 || !_wallet.TrySpend(cost)) return false;
-            item.Condition = 1f;
+            item.Condition = Fragments != null ? Fragments.CapFor(item.Uid) : 1f;
             return true;
         }
 

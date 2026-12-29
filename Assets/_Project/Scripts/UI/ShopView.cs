@@ -201,7 +201,7 @@ namespace HuesoOxido.UI
                     if (cost < 0) continue;
                     any = true;
                     var item = it; var inv2 = inv;
-                    Row(Name(item) + "  <color=#" + UiFactory.Hex(UiFactory.Muted) + ">(" + source.ToLower() + ")</color>", "Restaurar  $" + cost,
+                    Row(Name(item) + (_d.Trade.Fragments != null && _d.Trade.Fragments.IsIncomplete(item.Uid) ? " (incompleta " + Mathf.RoundToInt(_d.Trade.Fragments.Get(item.Uid).Completeness * 100f) + "%)" : "") + "  <color=#" + UiFactory.Hex(UiFactory.Muted) + ">(" + source.ToLower() + ")</color>", "Restaurar  $" + cost,
                         () => _d.Trade.Restore(inv2, item.Uid), _d.Wallet.Money >= cost);
                 }
             }
