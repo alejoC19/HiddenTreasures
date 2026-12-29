@@ -53,6 +53,20 @@ namespace HuesoOxido.Core
             Debug.Log("[FAUNA] terrestres=" + _land.Count + " aves=" + _birds.Count);
         }
 
+        /// <summary>Punto de la orilla (seco, junto al agua) mas cercano en un radio de 35 m; para que los animales vayan a beber.</summary>
+        (bool, float, float) FindShore(float x, float z)
+        {
+            for (float r = 6f; r <= 35f; r += 5f)
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = i * Mathf.PI * 2f / 12f + r * 0.37f, wx = x + Mathf.Cos(a) * r, wz = z + Mathf.Sin(a) * r;
+                    if (_world.WaterDepthAt(wx, wz) <= 0.15f) continue;
+                    float bx = x + Mathf.Cos(a) * (r - 1.6f), bz = z + Mathf.Sin(a) * (r - 1.6f);        // un paso antes del agua
+                    if (_world.WaterDepthAt(bx, bz) <= 0.02f && Allowed(bx, bz)) return (true, bx, bz);
+                }
+            return (false, 0f, 0f);
+        }
+
         bool Allowed(float x, float z)
         {
             if (_world.Field.EdgeValue(x, z) > 0.86f) return false;
@@ -131,7 +145,7 @@ ApplyTextures(go, asset);
             if (!Allowed(x, z)) return;
             var go = Make(root, asset, height); if (go == null) return;
             var anim = go.GetComponentInChildren<Animation>();
-            var l = new Land { T = go.transform, Anim = anim, Brain = new WanderBrain(_rng.Next(), x, z) { WalkSpeed = walkSpeed * 0.28f, RunSpeed = walkSpeed * 1.5f * runScale } };
+            var l = new Land { T = go.transform, Anim = anim, Brain = new WanderBrain(_rng.Next(), x, z) { FindWater = FindShore, WalkSpeed = walkSpeed * 0.28f, RunSpeed = walkSpeed * 1.5f * runScale } };
             if (anim != null)
             {
                 l.Idle = Pick(anim, "stand_idle", "stand_breathing", "idle", "breath");
@@ -177,7 +191,7 @@ ApplyTextures(go, asset);
                 if (!near) continue;
                 if (flee > 0f && !l.Fleeing) l.Brain.FleeDistance = flee;
                 l.Brain.Update(dt, p.x, p.z, pp.x, pp.z, Allowed);
-                if (l.Brain.Mode != WanderMode.Idle)
+                if (!l.Brain.IsStill)
                 {
                     float dx = l.Brain.TargetX - p.x, dz = l.Brain.TargetZ - p.z, len = Mathf.Sqrt(dx * dx + dz * dz);
                     if (len > 0.05f)
@@ -190,7 +204,7 @@ ApplyTextures(go, asset);
                 }
                 p.y = _world.HeightAt(p.x, p.z);
                 l.T.SetPositionAndRotation(p, Quaternion.Euler(0f, l.Yaw, 0f));
-                Play(l, l.Brain.Mode == WanderMode.Idle ? l.Idle : (l.Brain.Mode == WanderMode.Flee ? l.Run : l.Walk));
+                Play(l, l.Brain.IsStill ? l.Idle : (l.Brain.Mode == WanderMode.Flee ? l.Run : l.Walk));
             }
 
             foreach (var b in _birds)

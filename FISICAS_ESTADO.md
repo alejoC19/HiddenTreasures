@@ -6,7 +6,7 @@ Honestidad de verificacion: "tests" = logica pura probada con NUnit; "compila" =
 |---|---|---|---|
 | M1 Agua | vadeo (`WaterPhysics.WadeFactor`), salpicaduras, flotacion, corriente del rio que empuja al jugador (`RiverPath.FlowAt`, `WorldData.CurrentAt`), `WaterFx` | tests + compila | ondas, lluvia sobre el agua, hundimiento por peso |
 | M2 Superficies | `SurfaceKind` +Wood/Gravel/Mud/Leaves, pisadas reales CC0 (`Resources/Audio/Steps`), grava en orilla, barro por humedad, perfil de volumen/tono | tests + compila | nieve, huellas con tope, particulas por superficie, madera/hojas sin terreno asignado |
-| M3 Animales | oido (`HearingModel`): el ruido del jugador fija la distancia de huida | tests + compila | estados (beber, pastar), huellas, sentidos de olfato/vista |
+| M3 Animales | oido (`HearingModel`): el ruido del jugador fija la distancia de huida | tests + compila | pastar, huellas, olfato/vista (beber: camina a la orilla y se queda quieto, sin animacion propia de beber) |
 | M4 Mundo/clima | humedad del suelo -> barro y agarre del jugador (`PlayerGrip`, `GroundFeel`) | tests + compila | viento en vegetacion, charcos, rocas/ramas con fisica |
 | M5 Jugador | sacudida de camara al aterrizar (`LandingKick`) | tests + compila | medir FPS en RX 580, escena demo, PlayMode tests |
 
