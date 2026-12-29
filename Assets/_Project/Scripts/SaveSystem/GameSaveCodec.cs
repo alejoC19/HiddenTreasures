@@ -26,6 +26,7 @@ namespace HuesoOxido.SaveSystem
         public Loadout Loadout;
         public FindWorkbook Workbook;
         public ContractBoard Contracts;
+        public HuesoOxido.Materials.CampStore Materials;
     }
 
     /// <summary>
@@ -67,6 +68,12 @@ namespace HuesoOxido.SaveSystem
                 data.Loadout = new LoadoutDto { Has = true, Owned = l.owned, Equipped = l.equipped, Water = l.water, Rations = l.rations };
             }
             data.FindStates.Clear();
+            if (s.Materials != null)
+            {
+                data.Materials = new MaterialsDto { Has = true };
+                foreach (var e in s.Materials.Personal.Snapshot()) data.Materials.Personal.Add(new MaterialEntryDto { Id = e.id, Grade = e.grade, Amount = e.amount });
+                foreach (var e in s.Materials.Shared.Snapshot()) data.Materials.Camp.Add(new MaterialEntryDto { Id = e.id, Grade = e.grade, Amount = e.amount });
+            }
             if (s.Workbook != null)
                 foreach (var f in s.Workbook.Snapshot()) data.FindStates.Add(new FindStateDto { Uid = f.uid, ItemId = f.itemId, Dirt = f.dirt, Identified = f.identified, Authentic = f.authentic });
             if (s.Contracts != null)
@@ -119,6 +126,13 @@ namespace HuesoOxido.SaveSystem
                 var states = new List<(string, string, float, bool, bool)>();
                 if (data.FindStates != null) foreach (var f in data.FindStates) states.Add((f.Uid, f.ItemId, f.Dirt, f.Identified, f.Authentic));
                 s.Workbook.Restore(states);
+            }
+            if (s.Materials != null)
+            {
+                var m = data.Materials;
+                IEnumerable<(string, int, int)> Conv(List<MaterialEntryDto> l) { if (l != null) foreach (var e in l) if (e != null) yield return (e.Id, e.Grade, e.Amount); }
+                s.Materials.Personal.Restore(m != null && m.Has ? Conv(m.Personal) : null);
+                s.Materials.Shared.Restore(m != null && m.Has ? Conv(m.Camp) : null);
             }
             if (s.Contracts != null)
             {

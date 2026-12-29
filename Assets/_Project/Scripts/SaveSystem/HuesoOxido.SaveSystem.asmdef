@@ -6,7 +6,8 @@
     "HuesoOxido.Inventory",
     "HuesoOxido.Economy",
     "HuesoOxido.Collection",
-    "HuesoOxido.Survival"
+    "HuesoOxido.Survival",
+    "HuesoOxido.Materials"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

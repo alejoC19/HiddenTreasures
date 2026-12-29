@@ -67,6 +67,7 @@ namespace HuesoOxido.SaveSystem
         // Sistemas de expedicion (opcionales: un guardado anterior no los trae y se usan los valores iniciales)
         public NeedsDto Needs = new NeedsDto();
         public LoadoutDto Loadout = new LoadoutDto();
+        public MaterialsDto Materials = new MaterialsDto();   // guardados viejos: vacio
         public List<FindStateDto> FindStates = new List<FindStateDto>();
         public ContractsDto Contracts = new ContractsDto();
         public string BiomeId;         // null/vacio = bosque (guardados viejos)
@@ -126,6 +127,9 @@ namespace HuesoOxido.SaveSystem
             if (data.FindStates == null) data.FindStates = new List<FindStateDto>();
             if (data.Contracts == null) data.Contracts = new ContractsDto();
             if (data.Tools == null) data.Tools = new ToolsDto();
+            if (data.Materials == null) data.Materials = new MaterialsDto();
+            if (data.Materials.Personal == null) data.Materials.Personal = new List<MaterialEntryDto>();
+            if (data.Materials.Camp == null) data.Materials.Camp = new List<MaterialEntryDto>();
             if (data.Tools.Kinds == null) data.Tools.Kinds = new List<string>();
             if (data.Tools.Levels == null) data.Tools.Levels = new List<float>();
             if (data.Tools.Layout == null) data.Tools.Layout = new List<string>();
@@ -133,4 +137,16 @@ namespace HuesoOxido.SaveSystem
             return data;
         }
     }
-}
+}[System.Serializable]
+    public sealed class MaterialEntryDto { public string Id; public int Grade; public int Amount; }
+
+    /// <summary>Materiales apilables: reserva personal y reserva compartida del campamento. Guardados viejos: sin bloque = vacio.</summary>
+    [System.Serializable]
+    public class MaterialsDto
+    {
+        public bool Has;
+        public List<MaterialEntryDto> Personal = new List<MaterialEntryDto>();
+        public List<MaterialEntryDto> Camp = new List<MaterialEntryDto>();
+    }
+
+    

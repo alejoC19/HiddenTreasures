@@ -4,7 +4,7 @@
   "references": [
     "HuesoOxido.Core", "HuesoOxido.Player", "HuesoOxido.Camera", "HuesoOxido.Interaction",
     "HuesoOxido.Detection", "HuesoOxido.Digging", "HuesoOxido.Inventory", "HuesoOxido.Vehicle",
-    "HuesoOxido.Economy", "HuesoOxido.Collection", "HuesoOxido.Survival", "HuesoOxido.SaveSystem",
+    "HuesoOxido.Economy", "HuesoOxido.Collection", "HuesoOxido.Survival", "HuesoOxido.SaveSystem", "HuesoOxido.Materials",
     "HuesoOxido.UI", "Unity.InputSystem"
   ],
   "includePlatforms": [],
