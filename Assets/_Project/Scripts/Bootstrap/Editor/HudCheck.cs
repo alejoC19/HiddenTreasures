@@ -147,8 +147,7 @@ namespace HuesoOxido.Core.EditorTools
             foreach (var md in matCat.All) { camp.Shared.Add(md.Id, HuesoOxido.Materials.Grade.Good, 3); if (camp.Shared.Total > 12) break; }
             var lo = Loadout.GameStart(); var tbelt = new ToolBelt(lo); var toolShop = new ToolShop(lo, tbelt, wallet);
             for (int w = 0; w < 40; w++) tbelt.WearFromDig(EquipmentKind.Shovel, SoilKind.Rocky);
-            camp.Shared.Add("timber", HuesoOxido.Materials.Grade.Normal, 2);
-            camp.Shared.Add("sheet_metal", HuesoOxido.Materials.Grade.Normal, 2); camp.Shared.Add("mech_parts", HuesoOxido.Materials.Grade.Normal, 1); camp.Shared.Add("screws", HuesoOxido.Materials.Grade.Normal, 6);
+                        camp.Shared.Add("sheet_metal", HuesoOxido.Materials.Grade.Normal, 2); camp.Shared.Add("steel", HuesoOxido.Materials.Grade.Normal, 1); camp.Shared.Add("screws", HuesoOxido.Materials.Grade.Normal, 6);
             var vcond = new VehicleCondition(); vcond.Set(0.45f);
             var vrepair = new HuesoOxido.Materials.VehicleMaterialRepair(camp, vcond, matCat);
             var matRepair = new HuesoOxido.Materials.MaterialRepair(camp, tbelt, matCat);

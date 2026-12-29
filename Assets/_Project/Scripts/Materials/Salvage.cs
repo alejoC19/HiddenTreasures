@@ -28,7 +28,7 @@ namespace HuesoOxido.Materials
         {
             var l = new SalvageLibrary();
             SalvageProfile P(string id, bool hist = false) => new SalvageProfile { ItemId = id, HistoricalInterest = hist };
-            l.Add(P("junk_tin_can").Part("steel", 2));
+            l.Add(P("junk_tin_can").Part("steel", 2).Part("sheet_metal", 2));
             l.Add(P("junk_barbed_wire").Part("wire", 3).Part("steel", 1));
             l.Add(P("junk_bolt").Part("screws", 2).Part("iron", 1));
             l.Add(P("junk_shell_casing").Part("brass", 2));

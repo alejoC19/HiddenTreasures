@@ -25,8 +25,8 @@ namespace HuesoOxido.Materials
         {
             switch (k)
             {
-                case EquipmentKind.Shovel: return new[] { ("iron", 3), ("timber", 1) };
-                case EquipmentKind.Pick: return new[] { ("steel", 3), ("timber", 1) };
+                case EquipmentKind.Shovel: return new[] { ("iron", 3), ("screws", 2) };
+                case EquipmentKind.Pick: return new[] { ("steel", 3), ("screws", 2) };
                 case EquipmentKind.Trowel: return new[] { ("iron", 1), ("screws", 2) };
                 default: return new (string, int)[0];
             }

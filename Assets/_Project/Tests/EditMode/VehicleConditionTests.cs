@@ -44,7 +44,7 @@ namespace HuesoOxido.Tests
             var t = New(); Assert.IsFalse(t.r.Quote().Needed);
             t.c.Set(0.4f);
             Assert.IsFalse(t.r.Quote().CanAfford); Assert.IsNotEmpty(t.r.Quote().MissingLines); Assert.IsFalse(t.r.Repair("a"));
-            t.s.Shared.Add("sheet_metal", Grade.Normal, 5); t.s.Personal.Add("mech_parts", Grade.Poor, 3); t.s.Personal.Add("screws", Grade.Normal, 10);
+            t.s.Shared.Add("sheet_metal", Grade.Normal, 5); t.s.Personal.Add("steel", Grade.Poor, 3); t.s.Personal.Add("screws", Grade.Normal, 10);
             Assert.IsTrue(t.r.Repair("a")); Assert.AreEqual(1f, t.c.Value);
             int left = t.s.Personal.Count("screws"); Assert.Less(left, 10);
             Assert.IsFalse(t.r.Repair("a")); Assert.AreEqual(left, t.s.Personal.Count("screws"));

@@ -7,7 +7,7 @@ namespace HuesoOxido.Materials
     /// <summary>Reparar la camioneta con materiales (logica pura): receta escalada por el danio, idempotente por id, gasta primero lo de menor calidad.</summary>
     public sealed class VehicleMaterialRepair
     {
-        public static readonly (string material, int amount)[] BaseRecipe = { ("sheet_metal", 3), ("mech_parts", 2), ("screws", 4) };
+        public static readonly (string material, int amount)[] BaseRecipe = { ("sheet_metal", 3), ("steel", 2), ("screws", 4) };
         readonly CampStore _store; readonly VehicleCondition _cond; readonly MaterialCatalog _cat;
         public VehicleMaterialRepair(CampStore store, VehicleCondition cond, MaterialCatalog cat) { _store = store; _cond = cond; _cat = cat; }
 
